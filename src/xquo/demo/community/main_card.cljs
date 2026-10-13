@@ -33,8 +33,13 @@
                                                          :avatar      {:content {:type :image :image {:source assets/status}}}
                                                          :cover       (when cover? {:source assets/cover})
                                                          :permissions (when permissions?
-                                                                        {:locked? locked?
-                                                                         :groups  [{:tokens [{:source assets/status}]}]})
+                                                                        {:left    [{:type :icon
+                                                                                    :size 16
+                                                                                    :icon {:name (if locked? :icon/lock :icon/lock-open)}}]
+                                                                         :content {:type   :groups
+                                                                                   :groups [{:items [{:type  :image
+                                                                                                      :shape :rounded
+                                                                                                      :image {:source assets/status}}]}]}})
                                                          :stats       stats
                                                          :tags        tags
                                                          :loading?    loading?
@@ -45,7 +50,7 @@
       [controls/checkbox {:label ":cover" :value cover? :on-change set-cover!}]
       [controls/checkbox {:label ":loading?" :value loading? :on-change set-loading!}]
       [controls/checkbox {:label ":permissions" :value permissions? :on-change set-permissions!}]
-      [controls/checkbox {:label "[:permissions :locked?]" :value locked? :on-change set-locked!}]
+      [controls/checkbox {:label "Locked icon" :value locked? :on-change set-locked!}]
       [controls/choice {:label     "context :color"
                         :value     color
                         :on-change set-color!

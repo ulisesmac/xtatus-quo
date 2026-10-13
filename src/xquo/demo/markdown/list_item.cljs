@@ -16,10 +16,11 @@
 
 (defn- inline-control [{:keys [type blur?]}]
   (case type
-    :tag [xquo/context-tag {:size         24
-                            :blur?        blur?
-                            :image-source assets/profile-testing-1
-                            :on-press     pressed!}
+    :tag [xquo/tag {:variant  :filled
+                    :size     24
+                    :blur?    blur?
+                    :content  {:type :avatar :avatar {:content {:type :image :image {:source assets/profile-testing-1}}}}
+                    :on-press pressed!}
           "dolor"]
     :button [xquo/button {:size     24
                           :type     :outline

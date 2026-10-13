@@ -7,8 +7,7 @@
             [xquo.components.button.style :as button-style]
             [xquo.components.text.view :as text]
             [xquo.context :as context]
-            [xquo.tag.permissions.view :as permissions]
-            [xquo.tag.standard.view :as tag]))
+            [xquo.tag.view :as tag]))
 
 (defn- loading-content []
   (let [theme (context/use-theme)]
@@ -80,6 +79,10 @@
         [:rn/view {:style (add-styles style/permissions (style/skeleton theme 48 24 20 true))}]
 
         permissions
-        [permissions/permissions-tag (assoc permissions
-                                            :size  (:size permissions 24)
-                                            :style (add-styles style/permissions (:style permissions)))])]]))
+        [tag/tag (-> permissions
+                     (dissoc :label)
+                     (assoc :size (:size permissions 24)
+                            :variant (:variant permissions :filled)
+                            :shape (:shape permissions :squircle)
+                            :style (add-styles style/permissions (:style permissions))))
+         (:label permissions)])]]))

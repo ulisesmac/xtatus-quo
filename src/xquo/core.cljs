@@ -28,6 +28,14 @@
             [xquo.tag.asset.view]
             [xquo.tag.permissions.view]
             [xquo.tag.standard.view]
+            [xquo.tag.view]
+            [xquo.tag.collection]
+            [xquo.tooltip.view]
+            [xquo.progress-bar.view]
+            [xquo.tab.item.view]
+            [xquo.tab.list.view]
+            [xquo.tab.segmented-item.view]
+            [xquo.tab.segmented.view]
             [xquo.card.wallet.view]
             [xquo.card.banner.view]
             [xquo.calendar.picker.view]
@@ -87,17 +95,25 @@
             [xquo.notification.toast.view]
             [xquo.notification.in-app.view]
             [xquo.components.page-nav.view]
-            [xquo.components.text.page-top.view]
-            [xquo.components.text.combination.view]
+            [xquo.text.page-top.view]
+            [xquo.text.title.view]
+            [xquo.text.username.view]
+            [xquo.text.channel-name.view]
             [xquo.components.selectors.disclaimer.view]
             [xquo.components.selectors.filter.view]
             [xquo.components.selectors.options.view]
             [xquo.components.selectors.selector.view]
-            [xquo.components.settings.category.view]
-            [xquo.components.settings.item.view]
-            [xquo.components.settings.section-label.view]
-            [xquo.components.settings.section-title.view]
-            [xquo.components.settings.sort-item.view]
+            [xquo.selectors.button.view]
+            [xquo.settings.category.view]
+            [xquo.settings.item.view]
+            [xquo.settings.showcase-item.view]
+            [xquo.settings.showcase-item.sortable]
+            [xquo.settings.item.legacy]
+            [xquo.settings.page-setting.view]
+            [xquo.settings.section-label.view]
+            [xquo.settings.section-title.view]
+            [xquo.settings.sort-item.view]
+            [xquo.sort.header.view]
             [xquo.components.tags.context-tag.view]
             [xquo.components.text.view]
             [xquo.components.title-input.view]
@@ -174,6 +190,19 @@
        :year   xquo.calendar.year.view/calendar-year
        :picker xquo.calendar.picker.view/calendar-picker})
 
+(def tab
+  "item [props label]: :size 24/32, :type :grey/:dark-grey, tagged :content,
+  full :counter map plus :value, :notification?, :selected?, :disabled?, :blur?,
+  :label-props, native press props and :style. segmented-item shares this API at 20/28.
+  list/segmented: :items (item maps plus :id/:label), :selected, :default-selected,
+  :on-select (id index), :size 24/32, :type, :blur?, :disabled?, root :style.
+  list adds :actions (any number of full Button maps plus :label), :scroll-props.
+  segmented animates one shared selection indicator; parent owns blur and content."
+  #js {:item xquo.tab.item.view/item
+       :list xquo.tab.list.view/tabs
+       :segmented_item xquo.tab.segmented-item.view/segmented-item
+       :segmented xquo.tab.segmented.view/control})
+
 (def segmented-tab
   "Segmented tab [props label] with numeric :size 28/20, :type :grey/:dark-grey,
   :selected?, :disabled?, :blur?, :on-press, :style and :label-style.
@@ -199,28 +228,52 @@
        :wallet xquo.card.wallet.view/wallet})
 
 (def tag
-  "tag.standard [props label]: :content image/icon/emoji, :size 24/32, :selected?,
-  :disabled?, :blur?, :on-press, :style. Inherits theme/context.
-  tag.permissions: :groups of {:tokens [image-maps] :total optional-count},
-  :size 24/32, :locked?, :blur?, :more-groups?, :separator-label, optional semantic
-  :background-color and :style. Pure display; host owns permission decisions.
-  tag.asset: :variant :token/:collectible, :image, :label, :size 24/32,
-  :option nil/:hold/:add/:loading, :blur?, :on-press, :style."
-  #js {:standard    xquo.tag.standard.view/tag
-       :permissions xquo.tag.permissions.view/permissions-tag
-       :asset       xquo.tag.asset.view/asset-tag})
+  "Unified Tag [props label]. Numeric :size (14/16/20/24/32; default 24),
+  :variant (:outline default/:filled/:tinted/:plain), :shape (:rounded default/:squircle),
+  :color (semantic/customization), :content (icon/emoji/image/avatar/stack/groups/
+  count), :left/:right content entries, :badge {:icon ... :outline? ... :color ...},
+  :selected?, :disabled?, :blur?, :label-props, :gap, native props and :style.
+  Count without a value renders overflow dots. Media entries accept :size/:shape.
+  Stack accepts :items, :total and :overlap; groups adds :separator and :more?.
+  Parent owns blur. Existing tag.standard/asset/permissions and context-tag are
+  compatibility adapters to this same renderer; new calls use xquo/tag directly."
+  xquo.tag.view/tag)
+
+(aset tag "standard" xquo.tag.standard.view/tag)
+(aset tag "asset" xquo.tag.asset.view/asset-tag)
+(aset tag "permissions" xquo.tag.permissions.view/permissions-tag)
+
+(def tags
+  "Horizontal tag collection [props & children]; optional fixed :right Hiccup.
+  Owns 20px horizontal/8px vertical spacing and 8px tag gaps. Native scroll props
+  and :content-container-style pass through. Uses native Android edge fading."
+  xquo.tag.collection/tags)
+
+(def progress-bar
+  "Progress bar: :progress from 0 to 1 (default 0, clamped), optional context :color,
+  root :style/native View props. Theme-aware fill and track; 160x12 default, radius 3.
+  Override width through :style. No wallet-specific states or labels."
+  xquo.progress-bar.view/progress-bar)
+
+(def tooltip
+  "Tooltip bubble: :title, optional :description, full :title-props/:description-props,
+  root :style and native View props. Inherits theme; caller owns visibility/placement.
+  12px corners, 12px horizontal/8px vertical padding, centered bottom pointer.
+  The pointer extends 4px below the layout box; allow space and unclipped ancestors."
+  xquo.tooltip.view/tooltip)
 
 (def community
   "Community presentation components; domain/eligibility decisions stay in the host.
   community.stat [props value]: :icon map, :style.
-  community.role: :label, :tag (ContextTag props plus :label), :style.
+  community.role: :label, :tag (unified Tag props plus :label), :style.
   community.channel-action: :title, :icon, :counter, :disabled?, :on-press, :style.
   community.channel-actions: :items of action props, :columns (3), :style.
   community.main-card: :title, :description, :avatar, :cover, :permissions,
-  :stats, :tags, :loading?, :on-press, :style.
+  :stats, :tags, :loading?, :on-press, :style. :permissions and :tags entries use
+  unified Tag props (plus :label); permissions defaults to filled/squircle/24.
   community.token-gating: :variant :community/:channel-list/:channel-detail/
   :community-detail; :sections containing :groups containing :rows of :items
-  (Tag Asset props), optional row :prefix. Accepts full :header, :info, :button,
+  (unified Tag props plus :label), optional row :prefix. Accepts full :header, :info, :button,
   :information maps, :footer-text, :separator-label and :style.
   Channel/detail variants are content only; the host Xquo drawer owns its chrome."
   #js {:stat            xquo.community.stat.view/stat
@@ -416,8 +469,8 @@
   "Search field, 32 px high. :value or :default-value, :on-change-text,
   :placeholder, :clearable? (true), :disabled?, :blur?, :input-ref,
   :auto-focus?, :on-clear and native TextInput props/events. :style is the root.
-  :tags contains {:tag {...}} or {:type :context :context-tag {...}}; :type defaults
-  to :standard. Cursor and selection highlight follow the customization color;
+  :tags contains {:tag {...}} entries using unified Tag props; choose :variant
+  inside each tag. Cursor and selection highlight follow the customization color;
   tag maps accept full props plus :label, default size 32. Tags may be mixed.
   Clear emits on-change-text with an empty string, then on-clear; the host removes
   controlled tags there. Clear is hidden when text and tags are empty.
@@ -433,7 +486,7 @@
 (def profile
   "profile.card: required :name and :avatar (full Avatar props, size 48 default).
   Optional :description (15px monospace), :name-icon (full Icon props, size 20),
-  :tag (full standard Tag props plus :label), :button (full Button props plus
+  :tag (full unified Tag props plus :label), :button (full Button props plus
   :label), :color (customization family, inherited by default), :style and native
   View props. Tag/Button default to size 32 and blur treatment. Always a dark
   content context with accent fill at 40%; the parent owns any backdrop blur.
@@ -524,35 +577,76 @@
 (def page-nav xquo.components.page-nav.view/page-nav)
 (def page-nav-left-action xquo.components.page-nav.view/nav-left-action)
 (def page-nav-title xquo.components.page-nav.view/nav-title)
-(def text-combinations
-  "title: :title (string or Text children), :title-props, optional :caption and
-  :caption-props, :icons (full Icon maps), :tag (full Tag props plus :label),
-  :right {:type :button/:tag/:text/:custom, :button/:tag/:text/:view ...}, :blur?.
-  Right text accepts :value plus Text props. :type :username applies the name
-  status-icon spacing; omit for ordinary/channel titles. Font defaults to 27px.
-  Root :style/native View props pass through. Captions use measured 15px baseline.
-
-  page-top: same heading props, :content {:type :avatar/:image/:icon, ...},
-  :description (string or Hiccup), :description-props, :description-spacing (8),
-  :search (full Search Input props), or :footer Hiccup with :footer-style.
-  Adds 20px horizontal/12px vertical padding; footer adds its measured spacing
-  and a bottom divider. Use spacing 6 for collection/community identity rows.
-  Legacy :button and :leading-image remain supported by this same implementation.
-  Theme-aware; :blur? changes tokens only and the parent owns backdrop blur."
-  #js {:title    xquo.components.text.combination.view/title
-       :page_top xquo.components.text.page-top.view/page-top})
-
 (def page-top
-  "Compatibility export of text-combinations.page-top; same implementation."
-  xquo.components.text.page-top.view/page-top)
-(def category xquo.components.settings.category.view/category)
-(def settings-item xquo.components.settings.item.view/settings-item)
-(def section-label xquo.components.settings.section-label.view/section-label)
-(def section-title xquo.components.settings.section-title.view/section-title)
-(def sort-item xquo.components.settings.sort-item.view/sort-item)
+  "Page Top: Title props or :heading Hiccup, plus :content (Avatar/Image/Icon),
+  :description (string/Hiccup), :description-props, :description-spacing (8;
+  identity rows 6), :search props or :footer Hiccup/:footer-style. Horizontal
+  padding 20, vertical 12. Legacy :button/:leading-image supported. Parent owns blur."
+  xquo.text.page-top.view/page-top)
+(def category
+  "Category [props & children]: :label, :label-props (Section Label props),
+  :separated? (4px gaps instead of a shared surface/dividers), :blur?, :style
+  and native root View props. Children are ordinary Hiccup, in caller order;
+  pass blur? to children that support it. No forced item type/height or sorting.
+  Grouped surface: radius 16, 1px separators, inside border without layout inset.
+  Outer spacing: 20px sides, 12px top, 8px bottom, 12px label gap.
+  Legacy :items maps still use the settings-item compatibility adapter.
+  Parent owns blur. Compose settings.showcase-list for handle-driven reordering."
+  xquo.settings.category.view/category)
+(def settings-item
+  "Compatibility adapter for the previous Settings Item props; renders settings.item."
+  xquo.settings.item.legacy/settings-item)
+(def settings
+  "Settings list pieces.
+  showcase-item: :title/:description, :title-props/:description-props, tagged
+  :content (avatar/image/icon/custom), :title-icons, :action (privacy/icon/arrow/
+  selector with full nested props), :drag-handle Hiccup, :dragging?, :state
+  (nil/hidden/empty/drop), :empty-label, :drop-actions Button maps with :label
+  and :selected?, :blur?, :disabled?, press callbacks and root :style.
+  56px high, radius16, 32px media; parent owns blur and domain semantics.
+  showcase-list: :items of row props with stable :id, :key-fn (:id default),
+  :on-reorder (new vector after drop), :blur?, optional stable :render-item,
+  :item-props, :on-dragging-change and ScrollView props. Host supplies height.
+  item: :title, :caption, tagged :content (icon/image/avatar/emoji/custom),
+  :description string/Hiccup or {:text :icon :status}/{:parts [strings]}, :tags
+  Hiccup vector, :right slots (text/color/counter/icon/custom), :action with
+  :type :arrow/:selector/:button and full :icon/:selector/:button props.
+  Button props include :label. Selector defaults to toggle; missing selected?
+  uses internal state, supplied nil is controlled off. Row/control presses
+  toggle once; child buttons do not trigger row callbacks. :blur?, :disabled?,
+  press callbacks, :title-props, :description-props and root :style supported.
+  Parent owns blur; sizes/alignment follow content. No glass effect.
+  Other settings pieces accept root native View props/:style.
+  section-label: :label, optional :description, :counter text, :blur?.
+  section-title: :label, optional full :counter map with :value, :icon map, :blur?.
+  sort-item: :label, controlled :selected (:ascending/:descending/nil),
+  :on-select (direction), :disabled?, :blur?.
+  page-setting: :label, controlled :selected?, :on-select (boolean), :disabled?,
+  :blur?. Press callbacks/:hit-slop belong to its toggle. Parent owns backdrop blur.
+  Section label has no outer padding; title includes 20px sides and 8px top.
+  Sort item and page setting are 48px high."
+  #js {:showcase_item xquo.settings.showcase-item.view/showcase-item
+       :showcase_list xquo.settings.showcase-item.sortable/sortable
+       :item          xquo.settings.item.view/item
+       :section_label xquo.settings.section-label.view/section-label
+       :section_title xquo.settings.section-title.view/section-title
+       :sort_item     xquo.settings.sort-item.view/sort-item
+       :page_setting  xquo.settings.page-setting.view/page-setting})
+(def section-label xquo.settings.section-label.view/section-label)
+(def section-title xquo.settings.section-title.view/section-title)
+(def sort-header
+  "Sort header: :label, :direction (:ascending default, :descending, or nil to
+  hide the arrow), :on-direction-change (next direction), optional full :button
+  props plus :label. Button defaults to Outline/24 with the existing advanced icon.
+  Host owns sorting and direction state. Theme-aware 36px row, 20px horizontal
+  padding; native root props/:style pass through. Long labels truncate."
+  xquo.sort.header.view/header)
+(def sort-item xquo.settings.sort-item.view/sort-item)
 (def disclaimer
   "Disclaimer with checkbox and label child. :selected?, :disabled?, :blur?,
-  :on-select (next boolean), optional full :icon map, root :style/native props.
+  :on-select (next boolean), optional full :icon map, :text-props for string labels,
+  root :style/native View props. :on-press/:on-press-in/:on-press-out and :hit-slop
+  belong to the checkbox. Rich label children keep their own interactions.
   Includes Figma outer spacing (top 12, horizontal 20, bottom 8). Missing selected?
   is uncontrolled; a supplied nil is controlled off. Parent owns backdrop blur."
   xquo.components.selectors.disclaimer.view/disclaimer)
@@ -563,6 +657,14 @@
   Color inherits context; parent owns blur. :style applies to the control."
   xquo.components.selectors.filter.view/filter)
 (def options xquo.components.selectors.options.view/view)
+(def selector-button
+  "Selector button with label child. :selected?, :on-select (next boolean),
+  :disabled?, press callbacks, root :style/native Pressable props. Supplied selected?
+  is controlled, including nil as off; omission uses internal state. Reuses Button
+  and Checkbox; only the outer button handles presses and disabled opacity.
+  Height 32, radius 10, context accent, theme-aware Neutral 5/90 surface. For Figma's
+  Black surface, use Neutral95 through :style inside a dark context."
+  xquo.selectors.button.view/selector-button)
 (def selector
   "Selector: :type :toggle (default), :radio, :checkbox or :filled-checkbox;
   :selected?, :disabled?, :blur?, :on-select (next boolean), press callbacks,
@@ -575,6 +677,21 @@
 (def unified-tab xquo.components.unified-tab.view/view)
 (def unified-tab-content xquo.components.unified-tab.view/unified-tab-content)
 (def text xquo.components.text.view/text)
+(def title
+  "Standard Title: :title, :title-props, optional :caption/:caption-props,
+  :icons, :tag (full Tag props plus :label), :right tagged Button/Tag/Text/custom
+  slot, :blur?, root :style/native props. Defaults to Semibold27/32."
+  xquo.text.title.view/title)
+(def username
+  "Username: :name, optional :nickname, :status (:verified/:untrustworthy/
+  :blocked), :contact?, plus Title props. Nickname becomes the heading and name
+  its caption. Semantic status colors; contact inherits customization color.
+  Additional :icons preserved. No ENS-specific flag or emoji hash."
+  xquo.text.username.view/username)
+(def channel-name
+  "Channel name: bare :name, :prefix (default #, nil hides it), :locked?,
+  :muted?, plus Title props. Uses Figma's open-lock glyph for its lock flag."
+  xquo.text.channel-name.view/channel-name)
 
 (def markdown
   "markdown.text: :type defaults to :body; also :body-bold, :h1, :h2, :h3,

@@ -1,7 +1,7 @@
 (ns xquo.divider.label.style
   (:require [react-native.utils :refer [defstyle style]]
             [xquo.components.button.style :as button-style]
-            [xquo.components.settings.item.style :as settings-item-style]
+            [xquo.settings.item.style :as settings-item-style]
             [xquo.foundations.animations :as animations]
             [xquo.foundations.colors :as colors]
             [react-native.core :as rn]))
@@ -71,7 +71,7 @@
 
 (defn overlay-color [theme blur?]
   (if blur?
-    (settings-item-style/pressed-overlay-color-style theme blur?)
+    (settings-item-style/overlay-color (= theme :theme/dark) blur?)
     (button-style/pressable-type-style theme :ghost :none :color/primary false true)))
 
 (defn overlay-state [pressed?]

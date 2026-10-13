@@ -15,13 +15,21 @@ defaulting to the existing alert symbol; existing calls need no migration.
 
 | Component | Library status | Application migration |
 | --- | --- | --- |
+| [Tabs](#tabs) | Unified scrolling/action list and animated segmented control; standalone items | New `tab.*`; segmented/unified legacy adapters retained |
+| [Progress bar](#progress-bar) | Native 12px bar and configurable showcase | New `progress-bar`; no existing callers to migrate |
 | [Button](#button) | Implemented; Photo now includes real backdrop blur | Active `src/fc` callers migrated |
 | [Effect view](#effect-view) | Blur uses only `:blur-amount` | Active blur callers migrated |
 | [Page navigation](#page-navigation) | New `navigation.page-nav` with composable slots and title press feedback | Active app and demo callers migrated; legacy exports retained |
 | [Bottom nav tab](#bottom-nav-tab) | Scroll variants implemented; Soon excluded | New `navigation.bottom-nav-tab`; app navigation unchanged |
 | [Bottom nav](#bottom-nav) | Blurred, symmetric bar with up to five tabs | New `navigation.bottom-nav`; host owns navigation and safe-area placement |
+| [Showcase item](#showcase-item) | Composable 56px row and handle-driven list; Category demo updated | New `settings.showcase-item` and `settings.showcase-list` |
+| [Category](#category) | Unified, composable grouped/separated layouts; showcase added | Existing `:items` maps retained; new usage passes Hiccup children |
+| [Settings item](#settings-item) | Unified renderer with composable content, values, tags and actions; showcase added | `settings-item` translates legacy props into `settings.item`; no duplicate renderer |
+| [Settings pieces](#settings-pieces) | Section label/title and Sort item unified; Page setting added; four showcases | Old flat exports alias the new implementations; Section Title uses counter/icon maps |
+| [Sort header](#sort-header) | Implemented with showcase | New `sort-header`; existing settings `sort-item` is a different component |
+| [Selector button](#selector-button) | Implemented with showcase | New `selector-button`; reuses Button and Checkbox |
 | [Selectors](#selectors) | Base selector, Disclaimer and Filter corrected; showcases added | `:background` → `:blur?`; `:glass?` removed; library consumers migrated |
-| [Text combinations](#text-combinations) | Shared Title/Username/Channel composition and reworked Page Top | Existing `page-top` export points to the new implementation |
+| [Text combinations](#text-combinations) | `title`, `username`, `channel-name`, and merged `page-top` | Existing `page-top` export points to the new implementation |
 | [Input](#input) | Main Input reworked; showcase added | Content union, root/field styles, full button maps and native text ownership; active callers migrated |
 | [Search input](#search-input) | Implemented with Input reuse and showcase | New `search-input`; existing public `input` remains unchanged |
 | [Link card](#link-card) | Corrected Profile Link card geometry, gradient and showcase | Active contact cards migrated to neutral content props |
@@ -47,6 +55,7 @@ defaulting to the existing alert symbol; existing calls need no migration.
 | [Calendar](#calendar) | Implemented; A14 captures shared | New grouped API; device English/Spanish locale |
 | [Camera](#camera) | Implemented; A14 captures shared | New grouped API + Segmented tab; host owns capture |
 | [Cards](#cards) | Implemented; A14 captures shared | New grouped API; actual illustration assets |
+| [Unified tags](#unified-tags) | Single `tag` renderer, separate `tags` collection, gallery/configuration showcase | Old standard/asset/permissions/context APIs translate into the unified component |
 | [Community and Tags](#community-and-tag-dependencies) | Implemented; A14 captures shared | New grouped APIs; host owns permission decisions |
 | [dApps](#dapps-and-avatar-dependency-corrections) | Implemented; A14 captures shared | New grouped API; Avatar fixes and activity statuses |
 | [Code](#code--postponed) | Postponed by user | No implementation in this pass |
@@ -100,6 +109,73 @@ for the inline-tag row; fractional differences reflect the Fold's pixel rounding
 Scoped lint passed and the active watcher compiled these namespaces. Screenshots
 were captured for review; this does not claim a pixel comparison of every variant.
 
+## Sort header
+
+```clojure
+[xquo/sort-header {:label               "Name"
+                   :direction           direction
+                   :on-direction-change set-direction!
+                   :button              {:on-press open-sort-options!}}]
+```
+
+`:direction` defaults to `:ascending`; `:descending` points down, explicit nil
+hides the arrow. Pressing the label requests the opposite direction through
+`:on-direction-change`; without it the label is display-only. The host owns the
+sort operation and state. `:button` accepts the entire Button map plus optional
+`:label`, defaulting to Outline/24 and `:icon/advanced`. Omit it to hide the action.
+Native root props and `:style` pass through; long labels truncate before the arrow.
+Implementation: `xquo.sort.header.*`, reusing Text, Icon and Button.
+
+Figma `34299:18447` defines Light and Dark only: 375×36 reference, horizontal
+padding20, top4/bottom8, gap4. Text is Regular13/18; arrow16; text/arrow use
+Neutral40 in light and Neutral50 in dark. Button24/radius8 uses its own outline
+and icon tokens. Wider buttons can be supplied explicitly; those extend the
+reference layout. No background blur or Figma motion is defined. Interactive
+label and Button retain shared press feedback. Existing settings `sort-item`
+(label with two direction filters) remains a separate component.
+
+Demo: **Sort header**, alphabetically listed, editable label, both directions,
+hidden arrow, optional action, and light/dark theme switching.
+A14 light/ascending and dark/descending captures checked; pressing the label
+changed direction and the options Button invoked its callback. No component
+runtime errors were recorded. Scoped lint and the development build passed
+(698 namespaces, zero warnings). Metro/Shadow and USB forwarding were restarted;
+a development root refresh resolved the startup splash without app source edits.
+
+## Selector button
+
+```clojure
+[xquo/selector-button {:selected? selected?
+                       :on-select set-selected!
+                       :disabled? disabled?}
+ "Select"]
+```
+
+`xquo.selectors.button.*` composes the existing Button and Checkbox. The entire
+button toggles once through `:on-select` (next boolean); `:on-press` also receives
+the native event. Supplied `:selected?` is controlled (nil is off); omission uses
+internal state. Press-in/out, `:disabled?`, native Pressable props and root `:style`
+are preserved. The inner checkbox is display-only so it does not create a second
+press target, callback, animation or disabled fade.
+
+Figma `11509:217154`: height32, radius10, left8/right12 padding, vertical5,
+8px gap, Checkbox20 centered at y6, Medium15/22 label at y5. Source label “Select”
+produces the reference width93; width otherwise follows content and long labels
+truncate. Surface is Neutral5 in light and Neutral90 in dark; selecting changes
+only the checkbox, using the customization color at50/light and60/dark.
+The Black variant is a Neutral95 surface with dark content styling; obtain it
+with a background-color style override inside a dark context, not a third global
+theme. Figma defines no blur treatment or motion. Shared Button press animation
+is retained; no new press-state animation implementation is introduced.
+
+Showcase: **Selector button**, with editable label, selected/disabled controls,
+Black surface and customization-color choices. No new bundled assets.
+A14 captured light/off, dark/on, and Black/on. Pressing the checkbox area invoked
+the outer callback once and changed selection; a disabled press produced no
+alert or state change. No component runtime errors appeared. An initial demo
+navigation attempted before entering its parent was corrected. Scoped lint and
+the watcher passed with zero warnings (703 namespaces).
+
 ## Selectors
 
 Existing public names stay: `xquo/selector`, `xquo/disclaimer`, `xquo/filter`.
@@ -142,6 +218,23 @@ Disclaimer forwards disabled state to its checkbox and applies opacity once.
 It includes the source's outer padding: top 12/horizontal 20/bottom 8. Root `:style`
 now targets that outer layout; the inner surface is radius 12 with a 1px border
 and effective 12px insets (native padding 11 plus border 1). Text is Regular13/18.
+Disclaimer follow-up review checked every light, dark and dark+blur on/off/icon
+surface against Figma. The existing geometry, typography and tokens were already
+correct after the first pass, so they are preserved. One implementation remains
+at `xquo.components.selectors.disclaimer.view/disclaimer`, exported as
+`xquo/disclaimer`; there is no parallel replacement.
+
+API corrections: checkbox `:on-press`, `:on-press-in`, `:on-press-out` and
+`:hit-slop` now reach the Selector instead of being forwarded to the outer View.
+`:selected?` presence is preserved by forwarding the existing keys, retaining
+controlled nil/off and omitted/uncontrolled behavior. Optional `:text-props`
+customizes string labels through the existing Text component; default remains
+Regular13/18. Hiccup labels remain unchanged and can contain their own links.
+The existing Disclaimer showcase now has editable text and demonstrates the
+separate selection callback and press alert. A14 verified light, dark, and dark+blur,
+selection plus the forwarded press callback, and suppression of both when disabled.
+Runtime logs stayed empty. Scoped lint and the watcher passed with zero warnings.
+
 Light+blur has no separate Disclaimer design; it retains the light surface while
 its Checkbox uses the supported light+blur tokens.
 
@@ -156,7 +249,7 @@ Medium 13/18 at 24 and Medium 15/22 at 32, preserving source widths/insets.
 Shared Button pressing and existing toggle/radio transition timings remain.
 Figma motion inventory is complete with no animated nodes. Indeterminate-labelled
 variants have opacity 0 and are excluded, pending clarification. Reaction,
-Formatting, Reactions Selector and Selector Button are separate future components.
+Formatting and Reactions Selector are separate future components.
 
 Showcases: **Selector**, **Disclaimer**, **Filter selector**, alphabetically listed.
 Controls cover type/size/content, selected, disabled, blur and customization color.
@@ -172,69 +265,77 @@ screenshot comparison of all Figma variants.
 
 ## Text combinations
 
-All text renders through the existing `xquo.components.text.view/text`. Shared
-composition lives alongside it under `xquo.components.text.combination.*` and
-`xquo.components.text.page-top.*`. The old Page Top implementation is removed;
-`xquo/page-top` is a compatibility export of the new function. Existing app calls
-and the Community token-gating consumer use that one implementation.
+Implementation namespaces stay nested under `xquo.text.title.*`,
+`xquo.text.page-top.*`, `xquo.text.username.*`, and `xquo.text.channel-name.*`.
+Public names are flat: `xquo/title`, `xquo/page-top`, `xquo/username`, and
+`xquo/channel-name`. They all reuse the unchanged `xquo/text` component.
+
+Replace the earlier `text-combinations.*` or `text.*` public calls with these
+flat names. Existing `xquo/page-top` callers retain the same merged implementation
+and legacy `:button`/`:leading-image` props. No duplicate Page Top implementation.
 
 ```clojure
-[xquo/text-combinations.title
- {:title "Alex"
-  :type :username
-  :caption "Alex Morgan"
-  :icons [{:name :icon/check-verified
-           :color (colors/get-color :color/success)}]}]
+[xquo/title {:title "Members"
+             :tag   {:label "New"}}]
 
-[xquo/text-combinations.page-top
- {:title "Community"
-  :content {:type :avatar
-            :avatar {:content {:type :image :image {:source portrait}}}}
-  :description "Share updates and ideas with your community."
-  :right {:type :button
-          :button {:icon {:name :icon/add} :on-press add!}}
-  :search {:value query :on-change-text set-query!}}]
+[xquo/username {:name     "Alex Morgan"
+                :nickname "Alex"
+                :status   :verified
+                :contact? true}]
+
+[xquo/channel-name {:name    "general"
+                    :locked? true
+                    :muted?  true}]
+
+[xquo/page-top {:title       "Community"
+                :description "Share updates and ideas."
+                :search      {:value query :on-change-text set-query!}}]
 ```
 
-- Title accepts `:title` and full `:title-props`, optional `:caption` and
-  `:caption-props`, `:icons` (full Icon maps), `:tag` (full standard Tag props plus
-  `:label`), and `:right` (`:button`, `:tag`, `:text`, or `:custom`). Right text's
-  map accepts `:value` and native Text props; custom content uses `:view`.
-- Omit `:type` for standard/channel headings. `:type :username` selects the
-  measured status-icon spacing; nicknames are the title, full names the caption.
-  Plain names/ENS strings need no special enum. Caller-supplied status icons and
-  semantic colors keep combinations open; no verification/business logic lives here.
-- Page Top adds `:content` with standard `:avatar`/`:image`/`:icon` maps,
-  `:description` (string or Hiccup), `:description-props`, and
-  `:description-spacing` (8 default; use 6 for collection/community identity rows).
-  `:search` accepts the existing Search Input's full map. `:footer` accepts other
-  controls as Hiccup, with `:footer-style` for their spacing; choose either search
-  or footer. Custom descriptions can compose tags and summary rows without fixed
-  crypto/domain names. Address/recovery input components are not reimplemented here.
-- Both accept `:blur?` and native root props/`:style`. Blur changes text/child tokens;
-  the host owns the backdrop. `:button` and `:leading-image` remain supported for
-  existing Page Top callers, mapped to right Button and image content respectively.
+- `title` is Standard Title: `:title` and full `:title-props`, optional
+  `:caption`/`:caption-props`, full `:icons` maps, `:tag` (standard Tag props plus
+  `:label`), and tagged `:right` (`:button`, `:tag`, `:text`, `:custom`). Right text
+  uses `:text {:value ...}` with native Text props; custom content uses `:view`.
+- Username: `:name` (plain/ENS), optional `:nickname`, `:status` nil/`:verified`/
+  `:untrustworthy`/`:blocked`, and independent `:contact?`. The nickname becomes
+  the 27px heading, with name as the 15px caption. Without nickname, name is the
+  heading. Existing verified, alert-octagon, block and user-circle icons are reused;
+  Success/Danger tokens style status and customization color styles contact.
+  Additional `:icons` and other Title props remain available. No emoji hashes.
+- Channel Name: bare `:name`, optional `:prefix` (default `"#"`; nil hides it),
+  `:locked?`, `:muted?`, and Title props. The Figma Lock=True variant uses an open
+  lock glyph, preserved through `:icon/lock-open`. Mute uses its measured secondary
+  token. Additional icons remain available.
+- Page Top composes **Standard Title by default**. It accepts the same heading
+  props, `:content` with Avatar/Image/Icon maps, `:description` string/Hiccup,
+  `:description-props`, `:description-spacing` (8; use6 for identity rows),
+  `:search` (full Search Input map), or `:footer` Hiccup/`:footer-style`.
+  Optional `:heading` Hiccup allows direct Username/Channel Name composition:
+  `{:heading [xquo/username {:name "Alex Morgan" :status :verified}]}`.
+- `:blur?` styles tokens only; parent owns blur. Root native props and `:style`
+  pass through. Status is supplied by the host; these components never verify it.
 
-Figma roots: Username `8737:148440`, Channel Name `8737:151293`, Standard Title
-`8824:151325`, Page Top `8737:151877`. The small Avatar set reuses existing Avatar
-rather than introducing another avatar abstraction. Emoji hashes/dashes excluded.
-All four complete motion inventories contain no animations; composed Buttons keep
-shared pressing behavior.
+Measured Figma roots: Username `8737:148440`, Channel Name `8737:151293`,
+Standard Title `8824:151325`, Page Top `8737:151877`. Heading Semibold27/32;
+caption Medium15/22 at y10; status icons20 at y8 (y10 with caption); channel
+icon gap4/title gap6; username status gap4, with gap6 only for dark+blur nickname
+variants. This corrects the earlier generic row's gap6 on plain-dark nicknames.
+Adjacent tag24 at y6; right action/tag32; counter Regular13/18 at y12.
+Page Top padding20 horizontally/12 vertically, leading32/gap8, description15/22.
+Existing captured Page Top geometry is preserved by the namespace move.
 
-Measured geometry: 27px Semibold/32px line, caption Medium15/22 at y=10; status
-icons20 at y=8 (y=10 with caption); channel icon gap4 and title gap6; username
-status gap4 (dark caption gap6); adjacent tag24 at y=6; right action/tag32;
-right counter Regular13/18 at y=12 and 20px separation. Page Top uses horizontal
-padding20, vertical12, leading32/gap8, description Regular15/22 and gap8.
-Search adds 8/20/12 padding and a 1px bottom overlay divider without changing height.
-Plain Page Top is56 high; two-line description108; with Search160.
-
-The **Text combinations** demo offers Title, Username, Channel, Page Top,
-editable text, all right-slot examples, title tag, Avatar, Search, and theme-aware blur.
-A14 captures cover Username in light mode and Page Top with Avatar, two-line
-description and Search in light and dark+blur. Runtime logs remained empty;
-scoped lint and the active Shadow build passed. Other compositions are source-grounded,
-not claimed as an exhaustive device comparison of every Figma permutation.
+Showcases reuse one configuration screen, with direct alphabetical entries for
+**Standard title**, **Username**, **Channel name**, and **Page top**. Username
+controls cover nickname/status/contact; Channel controls cover lock/mute.
+A14 verified the dedicated Username and Channel Name routes and merged Page Top.
+The previous runtime identity check confirmed that both Page Top export names
+pointed to the same function. The public API now retains only flat exports;
+`xquo/text` remains unchanged. Status icons use a per-layer
+palette so their white foreground is not overwritten by the semantic fill.
+Namespace-move hot reload initially missed Page Top's style file; refreshing all
+moved namespaces and navigator consumers resolved it. Scoped lint and the watcher
+passed (700 namespaces, zero warnings). These are representative device checks,
+not an exhaustive screenshot comparison of every status/theme permutation.
 
 ## Showcase card
 
@@ -1490,3 +1591,379 @@ structure yields the same marker alignment, so neither requires additional UI.
 Fold captures confirm the corrected close in dark/light and Profile’s 42px layout.
 This is a source audit plus representative device inspection, not an exhaustive
 pixel-diff across all variants.
+
+## Settings pieces
+
+Canonical namespaces are `xquo.settings.section-label`, `.section-title`, `.sort-item`,
+and `.page-setting` (each with `view`/`style`). Public exports are
+`xquo/settings.section-label`, `settings.section-title`, `settings.sort-item`, and
+`settings.page-setting`. Existing flat `section-label`, `section-title`, and
+`sort-item` exports point at the same functions; internal consumers were moved.
+
+- **Section label:** `:label`, optional `:description`, `:counter` text, `:blur?`.
+  No outer padding. Label is Medium 13/18; with description, Medium 15/22 above
+  Regular 15/22 with a 2px gap. Counter remains available with a description.
+  Dark counter corrected from Neutral 30 to Neutral 50; dark blur uses White 40.
+- **Section title:** `:label`, optional full `:counter` map with `:value`, optional
+  full `:icon` map (defaults to Info outline/20), `:blur?`. Replaces `:counter?` plus
+  `:counter-value` with `:counter {:value n}`, and `:right-icon?` with
+  `:icon {:name :icon/info-outline}`. Removed the red placeholder; reuses Counter with
+  Grey styling, Secondary for dark blur. Semibold 15/22, 20px sides, 8px top,
+  4px title/counter gap. No active callers used the replaced boolean props.
+- **Sort item:** existing `:label`, controlled `:selected` (nil, `:ascending`,
+  `:descending`), `:on-select` receiving the direction. Adds `:disabled?` and
+  `:blur?` forwarding to Filter controls; these are extensions beyond its two
+  Figma themes. 48px row, left 16/right 12, gap 12, two 24px Filters 8px apart.
+- **Page setting:** `:label`, controlled `:selected?`, `:on-select` receiving the
+  next boolean, `:disabled?`, `:blur?`. The toggle owns press callbacks and
+  `:hit-slop`; the label is not a separate action. Uses the existing Toggle.
+  48px high, radius 16, inside 1px border, effective 12px sides/13px vertical
+  padding, 12px gap. Dark blur uses White 5/10 surface/border; selected toggle
+  retains the context color at level 60 as in the source instance.
+
+All four accept root native View props and `:style`. The host supplies labels,
+values and state. Parent owns backdrop blur. Long single-line labels truncate;
+Section Label descriptions may wrap. Dedicated showcases share theme controls.
+
+## Settings item
+
+`xquo/settings.item` is the canonical renderer in `xquo.settings.item.view`.
+`xquo/settings-item` remains a compatibility adapter in `xquo.settings.item.legacy`;
+Category and existing app/demo consumers use the same new renderer through that adapter.
+Removed the old component/style implementation. Divider Label and Result List imports
+were updated to preserve their existing shared feedback dependencies.
+
+```clojure
+[xquo/settings.item {:title       "Communities"
+                     :description "Manage memberships"
+                     :content     {:type :icon
+                                   :icon {:name :icon/users}}
+                     :right       [{:type :counter
+                                    :counter {:value 3}}]
+                     :action      {:type :arrow}
+                     :on-press    open-communities!}]
+```
+
+- `:title`, optional inline `:caption`, `:title-props`.
+- `:content`: tagged `:icon`, `:image`, `:avatar`, `:emoji` (`:text`), or `:custom`
+  (`:view`). Icon/Image/Avatar use their full nested props maps. Missing content
+  has no leading slot. Defaults are Icon/Image 20, Avatar 32; emoji occupies 20.
+- `:description`: string, Hiccup, `{:text ... :icon {...}}`,
+  `{:text ... :status :color/success}`, or `{:parts ["8.2 GWEI" "€1.45"]}`.
+  `:description-props` applies to built-in text; parts use the measured dot separator.
+- `:tags`: Hiccup vector; children own their content/style and receive context,
+  the item owns the 8px gap above and the wrapping row. Tag examples use size 24.
+- `:right`: ordered slots using `:type :text/:color/:counter/:icon/:custom`.
+  Text uses `:text {:value ... ...TextProps}`, color uses `:color`, Counter uses
+  `:counter {:value ... ...CounterProps}`, Icon uses `:icon`, custom uses `:view`.
+- `:action`: `{:type :arrow :icon {...}}`, `{:type :selector :selector {...}}`,
+  or `{:type :button :button {... :label "Button"}}`. Full component props pass
+  through; Arrow defaults to chevron-right/20, Button to Outline/24, Selector
+  to Toggle. The host can supply both values and any action without hidden content.
+- `:blur?`, `:disabled?`, row press callbacks and native root props/`:style`.
+  Parent owns backdrop blur; no `:glass?`. Theme/customization use Xquo context.
+
+Selector selection is owned once by the row: supplied `:selected?` is controlled
+(including nil as off), omission is internal. Pressing the selector or row calls
+`:on-select` once, then selector and row `:on-press` callbacks if supplied.
+Child Button callbacks are isolated from row callbacks. Disabled rows block children
+and use one disabled opacity. Press feedback reuses Button transitions and the
+existing theme-dependent pressed overlay.
+
+Figma geometry: 48px single-line rows; 64px descriptions; tagged Icon/Image rows
+100px and tagged Avatar/no-leading rows 96px for a single 24px tag line. Text uses
+Medium 15/22 and Regular 13/18, radius 12, main gap 12, leading inset 12 (16 without
+content). Tagged actions align with the title. Extra lines/tags grow naturally.
+Figma context/semantic tokens are resolved through the current palette.
+
+Migration: `:image` becomes `:content`; `:description {:type :text :text ...}`
+becomes a string; `:right :label` becomes `:right` slots; `:right :action` moves to
+`:action` with nested full Selector/Button props; `:tag` becomes real Hiccup in
+`:tags`. Legacy counter labels now render Counter instead of Step. Avatar/tag red
+placeholders were removed. Missing image sources no longer create red rectangles.
+
+`PREVIEW_LIST_SLOT_PENDING`: preview Hiccup remains supported; replace the showcase
+preview with `preview-list` and update this adapter when that separate pass happens.
+
+Verification: scoped clj-kondo and the running Shadow development watcher pass
+without warnings. On the USB A14, checked the basic/description, tagged Icon,
+tagged Avatar + Button, emoji + Radio, breakdown, and image/preview examples.
+Measured row bounds correspond to 48/64/96/100px. Checked child-button isolation
+and a single selector state change from a control press, plus dark+blur rendering.
+These representative checks do not constitute an exhaustive screenshot comparison
+of all 570 Figma instances. Screenshots are attached to the implementation chat.
+
+## Category
+
+`xquo/category` now points to `xquo.settings.category.view/category`; the previous
+Category implementation was removed. Children are ordinary Hiccup, so Settings
+Item and future Showcase Item need no component registry or hardcoded item enum.
+
+```clojure
+[xquo/category {:label "Preferences"
+                 :blur? blur?}
+ [xquo/settings.item {:title "Appearance"
+                      :action {:type :arrow}
+                      :blur? blur?
+                      :on-press open-appearance!}]
+ [xquo/settings.item {:title "Notifications"
+                      :action {:type :selector
+                               :selector {:selected? enabled?
+                                          :on-select set-enabled!}}
+                      :blur? blur?}]]
+```
+
+Props: `:label`, optional full Section Label `:label-props`, `:separated?`,
+`:blur?`, root native View props and `:style`. Use `into` for generated children;
+conditional nil/false children are ignored without creating stray separators.
+Children retain their own props, sizing, callbacks, surfaces and blur flags.
+Category does not inspect/rewrite arbitrary child Hiccup or sort the collection.
+
+- Default: shared radius-16 surface and 1px separators. White/Neutral10 in light,
+  Neutral95/Neutral80 in dark; White5 surface and separators with no border in
+  dark+blur. The solid-theme border overlays the inside edge, fixing the previous
+  1px content inset and 2px extra height/width consumption.
+- `:separated? true`: 4px vertical gaps, no shared fill, border, dividers or clipping.
+  This is Category's Figma Reorder layout. Children own their individual surfaces.
+- Both: 20px sides, 12px top, 8px bottom, 12px gap after the existing Section Label.
+  Empty content creates no empty surface; omitted label creates no label gap.
+- `:blur?` styles Category and its label only; pass it explicitly to Hiccup children.
+  The parent supplies the actual blurred backdrop. Removed `:glass?`/`:intensity`.
+- Existing `:items` accepts the old Settings Item maps through the existing
+  compatibility adapter, including inherited blur. Those calls use the same
+  Category renderer; no application migration is required immediately.
+
+Category initially implemented only the separated layout. Showcase Item and handle
+reordering are now available through `settings.showcase-item` and `settings.showcase-list`;
+Category itself still only handles composition and layout. The demo
+uses real Settings Items in both layouts, with a mixed-row option to demonstrate
+content-driven heights and selectors. The Category showcase now also offers the real 56px Showcase rows and their drag handles.
+
+Category verification: scoped clj-kondo and the development compiler passed with
+no warnings. A14 screenshots checked grouped light, separate mixed-height Settings
+Items, dark solid and grouped dark+blur. The five basic rows retain their 48px
+height with 1px separators (244px surface, 294px Category including the label).
+No runtime errors were recorded during the check. Showcase Item has its own subsequent verification below.
+
+## Showcase item
+
+`xquo/settings.showcase-item` is the presentation component; no account/network or
+community enums are required. Height 56, radius 16, horizontal padding 12,
+vertical padding 8, main gap 12; 32px default media, Medium15/22 title,
+Regular13/18 description, 20px actions with 4px gaps.
+
+- `:title`, `:description` (string or inline Hiccup), full `:title-props` and
+  `:description-props`. Use `:font :font/monospace-13` for addresses and inline
+  Text spans for caller-owned network colors. No address parsing or shortening.
+- `:content`: `{:type :avatar :avatar {...}}`, `:image` with full image props,
+  `:icon` with Icon props, or `:custom :view`. Shapes/colors/badges belong to
+  Avatar props; image border radius can be overridden through its style.
+- `:title-icons`: Icon props vector for watch-only/warning indicators.
+- `:action`: `{:type :privacy :icon {...} :arrow {...}}`, `:arrow`, `:icon`, or
+  `{:type :selector :selector {...}}`. Privacy defaults to globe + chevron,
+  with no privacy policy baked in. Optional action `:on-press` is independent
+  of the row. Selector supports controlled nil/off or omitted internal state.
+- `:drag-handle`: Hiccup supplied by a sorting host. Its presence selects Reorder
+  surface colors. `:dragging?` blocks row/action presses during a drag.
+- `:state`: omitted for normal, `:hidden` (dashed border + hide icon), `:empty`
+  (centered `:empty-label` and dashed border), or `:drop` (vacant drop surface).
+  Hidden stays interactive; it is not a disabled state.
+- `:drop-actions`: equal-width Button props maps with `:label`, `:icon`,
+  `:selected?`, and callbacks. Uses existing Buttons in the 48px targets,
+  with 4px outer padding/gaps and exact 3/4 dashed borders on unselected targets.
+  The host owns hover/drop decisions and marks the selected target.
+- `:blur?`, `:disabled?`, native root props, press callbacks and `:style`.
+  Blur styling never creates an internal EffectView. Reorder surface uses
+  Neutral2.5/Neutral90/White5; normal rows have no fill. Empty/hidden borders
+  and drop backgrounds follow the inspected theme tokens. No emoji hashes/rings.
+
+```clojure
+[xquo/settings.showcase-item {:title "Travel fund"
+                              :description "0x39c…Bd2"
+                              :description-props {:font :font/monospace-13}
+                              :content {:type :avatar
+                                        :avatar {:shape :rounded-square
+                                                 :variant :solid
+                                                 :content {:type :emoji :text "🏝️"}}}
+                              :action {:type :privacy}
+                              :on-press open-item!}]
+```
+
+`xquo/settings.showcase-list` wires continuous handle dragging, animated row
+placement, scrolling, cancellation and a single reorder callback after release.
+Props: `:items` (Showcase Item props maps with stable unique `:id`), `:key-fn`
+(default `:id`), `:on-reorder` (new item vector), `:blur?`, optional stable
+`:render-item` component, `:item-props`, `:on-dragging-change`, and ScrollView props.
+Render component receives `:item`, `:drag-handle`, `:dragging?`, `:blur?`.
+The host supplies a bounded height. It works inside separated Category:
+
+```clojure
+[xquo/category {:label "Showcase" :separated? true :blur? blur?}
+ [:rn/view {:style {:height 296}}
+  [xquo/settings.showcase-list {:items items
+                                :on-reorder set-items!
+                                :blur? blur?}]]]
+```
+
+The existing app sorting worklet was moved unchanged from
+`src/fc/xfc/sortable_list/animation.js` into `xquo/worklets/sortable_list.js`.
+The app adapter and existing test import now reference that one implementation.
+No native dependency changes. The precise 20px drag glyph is registered through
+Xquo's SVG icon map rather than substituting the larger menu icon.
+
+Verification: scoped clj-kondo and the running Shadow compiler pass. USB A14
+checks covered the normal 56px row, hidden/empty dashed frames, drop actions in
+light and dark+blur, and a continuous handle drag from first to last. The new
+order remained after release and the moved row could be pressed again. A null
+animated-color error found in the drop-action check was corrected to explicit
+transparency and that state was rechecked successfully. These are representative
+checks, not an exhaustive image diff of all 184 component variants. No release
+build or dependency upgrade was required.
+
+## Unified tags
+
+The Tags page is consolidated into callable `xquo/tag`; all individual tag families
+use `xquo.tag.view/tag`. `xquo/tags` is a separate horizontal collection, including
+the fixed trailing-action layout from Tags Swipe. Summary, Axe and Nav tags are
+excluded. See [Tag usage](tag-usage.md) for the API, complete family-to-prop mapping,
+media/group/count shapes, examples and compatibility rules.
+
+Visual recipes use numeric sizes, `:variant :outline/:filled/:tinted/:plain`,
+`:shape :rounded/:squircle`, semantic/context `:color`, tagged `:content`, optional
+`:left`/`:right` content, badge props, selection/disabled state and `:blur?`.
+There is no `:token-tag`, `:collectible-tag`, account or network business enum.
+Shape/media size and text props express those differences. Images remain host
+provided. Collections receive ordinary Hiccup children and optional fixed `:right`.
+
+The previous standard, asset, permissions and context tag renderers/styles were
+removed. Their namespace entry points are compatibility adapters, and the existing
+`tag.standard`, `tag.asset`, `tag.permissions` properties and `context-tag` export
+remain available. Existing app callers therefore render through the unified path;
+new integrations should use `xquo/tag` and the documented generic props.
+
+Corrected details include outline border compensation, media-specific padding,
+24/32px caption metrics, 16px tiny tags, 14px stacks, numeric rounded/squircle geometry,
+semantic fills/text, theme-aware blur colors, selected outside outlines, exact
+badge cutouts and one-pixel separation of clipped image stacks. Permission-like
+groups infer totals when omitted, display overflow counts and reuse generic stacks.
+Legacy raw-image context tags preserve their tighter gap and trailing inset.
+
+The demo index now exposes one Tag screen with a gallery and configurable family
+examples. Legacy demo routes remain valid. Press callbacks use shared Button
+feedback; disabled blocks interaction. No internal blur view or new image assets.
+
+Verification: scoped clj-kondo reports zero errors/warnings; the running Shadow
+watch compiles the updated namespaces. USB A14 checks cover representative
+light and dark+blur gallery examples, channel composition and a horizontally
+scrolling collection with a fixed action. These are representative device
+checks, not an exhaustive screenshot diff of every Figma combination. Android
+collection fading is implemented; iOS edge fading is not yet supplied.
+
+### Unified-tag consumer migration
+
+Rewritten Drawer Top/Bottom Actions, List Item, Search Input, In-app Notification,
+Community Role/Main Card/Token Gating, Profile Card and Text Title now import the
+unified tag renderer directly. Their showcases, Markdown inline content, profile
+footers, settings tags and Dapp activity examples use the new props too.
+
+Outer slot names remain unchanged. Nested tag props now follow `xquo/tag` plus
+`:label`: `:content` replaces old image/icon fields, generic `:groups` content
+replaces token lists, and `:badge` replaces asset options. Search entries uniformly
+use `{:tag {...}}`; the former `:type :context`/`:context-tag` entry is replaced by
+`{:tag {:variant :filled ...}}`. See [Tag usage](tag-usage.md).
+
+Standalone legacy exports and their compatibility showcase routes remain available.
+Validation for this migration is scoped lint and whitespace checks; no device run.
+
+Tag shape names: `:rounded` is the default fully rounded shape; `:squircle` is
+the rounded-square shape. The former `:pill` is renamed to `:rounded`, and the
+former `:rounded` to `:squircle`. Tag media and stack count shapes use the same
+names. Rendering geometry is unchanged; consumers and showcase options are migrated.
+
+## Tooltip
+
+New `xquo/tooltip` (`xquo.tooltip.view/tooltip`); no previous Xquo Tooltip existed.
+
+```clojure
+[xquo/tooltip {:title       "75 ETH"
+              :description "11 ETH remaining"}]
+```
+
+`:title` is the primary text; `:description` is optional. `:title-props` and
+`:description-props` accept full Xquo Text props. Root native View props and
+`:style` pass through. The caller controls mounting, placement and dismissal;
+there is no implicit timer, portal, gesture, backdrop blur or positioning system.
+The centered pointer extends 4px below the measured body, so ancestors should
+allow overflow and leave space beneath it.
+
+Figma Tooltip set `22655:205156` has Light/Dark variants only, with no motion.
+Both use 12px smoothed corners, 12px horizontal and 8px vertical padding, title
+Semibold15/22 and description Regular13/18. The reference body is 129×56 for the
+sample labels; width adapts to content. A single SVG contour joins body and pointer,
+with a 1px inside border and the shared Light/02 shadow in both themes. Text uses
+Xquo Text. Light fill/border are White100/Neutral10; dark fill/border are
+Neutral80-40/Neutral80, using Xquo palette values. Title is Neutral100/White100;
+description is Neutral50/Neutral40. Content is generic, not tied to currency.
+
+The alphabetized demo index includes Tooltip with editable title/description,
+optional description, theme switching and a show/hide button.
+
+Validation: scoped clj-kondo and the running Shadow watcher pass without warnings.
+The USB A14 renders the light/dark reference content with the continuous pointer,
+inside border and shadow; no runtime errors were logged during those checks.
+iOS has not been device-validated.
+
+## Progress bar
+
+New `xquo/progress-bar` (`xquo.progress-bar.view/progress-bar`) implements only
+Wallet's Progress bar set `32905:23181`. Progress Step, Transaction Progress and
+Confirmation Progress are outside this pass.
+
+```clojure
+[xquo/progress-bar {:progress 0.5}]
+[xquo/progress-bar {:progress 0.75
+                   :color    :color/success
+                   :style    {:width "100%"}}]
+```
+
+`:progress` is a fraction from 0–1, defaults to zero, and is clamped to that range.
+`:color` inherits the customization color; root `:style` and native View props pass
+through. Default dimensions are 160×12 with 3px corners and 1px inside borders.
+Width can adapt to its parent through `:style`. It uses native views, with no labels,
+wallet-specific status enum, blur, interaction or timer inside the component.
+
+Light: Neutral5 track, Neutral80-5 border, context50 fill with Neutral80-5 border.
+Dark: Neutral80 track, Neutral70 border, context60 fill with White5 border.
+The filled segment covers exactly the requested fraction of the complete width.
+The Figma set contains no motion. The showcase includes the five reference values,
+a configurable preview, inherited/semantic colors, theme switching and full width.
+
+Validation: scoped lint and Shadow compilation pass without warnings. USB A14
+checks covered the five reference values in light/dark themes and changing the
+controlled preview to 75%. No Progress bar runtime errors were logged.
+
+## Tabs
+
+Implemented `tab.item`, `tab.segmented-item`, `tab.list` and `tab.segmented` under
+`xquo.tab.*`. Tabs and Tabs Swipe are one list API, with an optional arbitrary-length
+`:actions` vector. Segmented controls use an animated shared indicator. Account
+Selector is excluded. See [Tab usage](tab-usage.md) for the API and migration.
+
+Fixed the dark selected segment fill (Neutral60), compact control gap (0px),
+24/32 outer versus 20/28 segment geometry, notification cutout, counter spacing,
+content colors and blur compositing. Standalone 20px disabled segments in dark
+retain the source's full-opacity treatment; presses remain disabled.
+
+Existing segmented/unified renderers now forward to the new implementation.
+Camera zoom consumes the canonical segmented item. The old unified pager keeps
+its gesture/content worklet and continuous selection-indicator tracking. No new
+native dependency or media asset is needed. Four configurable showcases are listed
+alphabetically, with item counts and zero-to-four action examples.
+
+Validation: scoped clj-kondo and Shadow compilation passed; the x86_64 development
+APK built successfully. Android emulator checks covered all four showcase routes,
+three fixed actions with their trailing padding, the trailing-only fade, and
+selection changes in the dark+blur segmented control. A native recording confirms
+intermediate positions of the sliding indicator. This is representative validation,
+not an exhaustive pixel diff of every variant. iOS was not device-tested, and the
+Tabs Swipe trailing fade remains Android-only.

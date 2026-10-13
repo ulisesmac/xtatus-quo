@@ -150,7 +150,12 @@
                                          :verified [{:type :icon :icon {:name :icon/id-verified :color (colors/get-color :color/success)}}
                                                     {:type :icon :icon {:name :icon/chevron-right}}]
                                          :permissions [{:type :custom
-                                                        :view [xquo/tag.permissions {:size 24 :groups [{:tokens [{:source assets/illustration}]}]}]}]
+                                                        :view [xquo/tag {:size    24
+                                                                         :variant :filled
+                                                                         :shape   :squircle
+                                                                         :left    [{:type :icon :size 16 :icon {:name :icon/lock-open}}]
+                                                                         :content {:type   :groups
+                                                                                   :groups [{:items [{:type :image :shape :rounded :image {:source assets/illustration}}]}]}}]}]
                                          nil)
                                 :caption (when caption? {:text "Can't be invited due to their privacy settings"
                                                          :icon {:name :icon/info}})

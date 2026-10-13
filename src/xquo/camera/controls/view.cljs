@@ -5,7 +5,7 @@
             [xquo.camera.shutter.view :as shutter]
             [xquo.camera.style :as camera-style]
             [xquo.components.button.view :as button]
-            [xquo.components.segmented-tab.view :as segmented-tab]
+            [xquo.tab.segmented-item.view :as segmented-tab]
             [xquo.context :as context]))
 
 (defn- zoom-option [{:keys [option zoom on-zoom-change orientation]}]
@@ -13,13 +13,13 @@
         selected? (= value zoom)
         select!   (react/use-callback #(on-zoom-change value) [on-zoom-change value])]
     [:rn/view {:style (style/zoom-slot orientation)}
-     [segmented-tab/segmented-tab {:size        28
+     [segmented-tab/segmented-item {:size        28
                                    :type        :dark-grey
                                    :blur?       true
                                    :selected?   selected?
                                    :on-press    select!
                                    :style       (style/zoom-tab orientation selected?)
-                                   :label-style (style/zoom-label selected?)}
+                                   :label-props {:style (style/zoom-label selected?)}}
       (:label option)]]))
 
 (defn controls [{:keys         [zoom zoom-options on-zoom-change flash? orientation]

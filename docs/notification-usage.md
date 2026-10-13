@@ -51,7 +51,7 @@ them with blur 40. No `:glass?` or opt-in `:blur?` is needed.
   Avatar receives its full props map, defaulting to size 32.
 - `:attachment`: `{:type :photos :images [{:source ...}]}`, or
   `{:type :sticker :image {...}}` / `{:type :gif :image {...}}`.
-- `:context-tag`: full Context Tag map plus `:label`.
+- `:context-tag`: unified Tag props plus `:label`; defaults to filled/24 with blur styling.
 - `:buttons`: full Button maps plus `:label`, default size 24.
 - `:on-press`, `:style`, and other native pressable/view props.
 

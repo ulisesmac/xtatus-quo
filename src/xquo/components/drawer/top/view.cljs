@@ -3,7 +3,7 @@
             [xquo.components.button.view :as button]
             [xquo.components.drawer.top.style :as style]
             [xquo.components.icon.view :as icon]
-            [xquo.components.settings.section-label.view :as section-label]
+            [xquo.settings.section-label.view :as section-label]
             [xquo.components.text.view :as text]
             [xquo.context :as context]))
 

@@ -8,7 +8,7 @@
             [xquo.components.counter.view :as counter]
             [xquo.components.icon.view :as icon]
             [xquo.components.selectors.selector.view :as selector]
-            [xquo.components.tags.context-tag.view :as context-tag]
+            [xquo.tag.view :as tag]
             [xquo.components.text.view :as text]
             [xquo.context :as context]
             [xquo.foundations.colors :as colors]
@@ -158,7 +158,7 @@
 
     :tag
     (let [{:keys [label] tag-blur? :blur? :or {tag-blur? blur?} :as props} (:tag entry)]
-      [context-tag/context-tag (-> props (dissoc :label) (assoc :blur? tag-blur?)) label])
+      [tag/tag (-> props (dissoc :label) (assoc :variant (:variant props :filled) :blur? tag-blur?)) label])
 
     :custom
     (:view entry)

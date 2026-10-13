@@ -4,7 +4,7 @@
             [xquo.components.button.view :as button]
             [xquo.components.counter.view :as counter]
             [xquo.components.icon.view :as icon]
-            [xquo.components.tags.context-tag.view :as context-tag]
+            [xquo.tag.view :as tag]
             [xquo.components.text.view :as text]
             [xquo.context :as context]
             [xquo.drawer.style :as drawer-style]
@@ -29,9 +29,10 @@
 (defn- tag [{:keys [item blur?]}]
   (if (string? item)
     [text/text {:font :font/regular-13} item]
-    [context-tag/context-tag (-> item
-                                 (dissoc :label)
-                                 (assoc :blur? (:blur? item blur?)))
+    [tag/tag (-> item
+                 (dissoc :label)
+                 (assoc :variant (:variant item :filled)
+                        :blur? (:blur? item blur?)))
      (:label item)]))
 
 (defn top [{:keys [title description content title-icon description-icon trailing-icon

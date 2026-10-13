@@ -2,34 +2,21 @@
   (:require [applied-science.js-interop :as j]
             [react-native.react.core :as react]
             [react-native.utils :as rn.utils]
-            [xquo.components.tags.context-tag.view :as context-tag]
             [xquo.components.text.view :as text]
             [xquo.context :as context]
             [xquo.input.search.style :as style]
             [xquo.input.text.view :as input]
-            [xquo.tag.standard.view :as tag]))
+            [xquo.tag.view :as tag]))
 
 (defn- tag-view [{:keys [entry blur?]}]
-  (let [{:keys [type] :or {type :standard}} entry
-        {:keys [light-theme?]}              (context/use-theme-color)]
-    (case type
-      :standard
-      (let [{:keys [label] :as props} (:tag entry)]
-        [tag/tag (-> props
-                     (dissoc :label)
-                     (assoc :size  (:size props 32)
-                            :blur? (:blur? props blur?)))
-         label])
-
-      :context
-      (let [{:keys [label] :as props} (:context-tag entry)]
-        [context-tag/context-tag (-> props
-                                     (dissoc :label)
-                                     (assoc :size  (:size props 32)
-                                            :blur? (:blur? props (or light-theme? blur?))))
-         label])
-
-      nil)))
+  (let [{:keys [label variant] :or {variant :outline} :as props} (:tag entry)
+        {:keys [light-theme?]}                                   (context/use-theme-color)]
+    [tag/tag (-> props
+                 (dissoc :label)
+                 (assoc :size (:size props 32)
+                        :variant variant
+                        :blur? (:blur? props (or blur? (and light-theme? (= variant :filled))))))
+     label]))
 
 (defn search-input [{:keys [default-value]}]
   (let [last-value (atom (or default-value ""))]

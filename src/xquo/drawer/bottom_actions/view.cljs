@@ -2,7 +2,7 @@
   (:require [react-native.utils :as rn.utils]
             [xquo.components.button.view :as button]
             [xquo.components.icon.view :as icon]
-            [xquo.components.tags.context-tag.view :as context-tag]
+            [xquo.tag.view :as tag]
             [xquo.components.text.view :as text]
             [xquo.context :as context]
             [xquo.drawer.bottom-actions.style :as style]))
@@ -19,9 +19,10 @@
                    :color (.-color text-style)}])
      [text/text {:font :font/regular-13 :style text-style} text]
      (when context-tag
-       [context-tag/context-tag (-> context-tag
-                                    (dissoc :label)
-                                    (assoc :blur? (:blur? context-tag blur?)))
+       [tag/tag (-> context-tag
+                    (dissoc :label)
+                    (assoc :variant (:variant context-tag :filled)
+                           :blur? (:blur? context-tag blur?)))
         (:label context-tag)])]))
 
 (defn bottom-actions [{:keys [buttons description context-tag blur? scroll?] :as props}]

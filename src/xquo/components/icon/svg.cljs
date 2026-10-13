@@ -512,6 +512,12 @@
                  :stroke-width 0.34
                  :mask         "url(#keycard-outline)"}]]))
 
+(defn- drag-20 [{:keys [color size]}]
+  [:svg/svg {:width size :height size :view-box "0 0 20 20"}
+   [:svg/path {:d            "M4.5 6H15.5M4.5 10H15.5M4.5 14H15.5"
+               :stroke       (icon-color color)
+               :stroke-width 1.2}]])
+
 (def icons
   {12 {:icon/bridge  bridge-12
        :icon/loading loading-12}
@@ -519,7 +525,8 @@
        :icon/loading  loading-16
        :icon/positive #(direction-icon :positive %)
        :icon/negative #(direction-icon :negative %)}
-   20 {:icon/arrow-down-fade        arrow-down-fade-20
+   20 {:icon/drag                   drag-20
+       :icon/arrow-down-fade        arrow-down-fade-20
        :icon/arrow-top-fade          arrow-up-fade-20
        :icon/arrows-left-right-fade arrows-left-right-fade-20
        :icon/arrows-top-bottom-fade arrows-top-bottom-fade-20

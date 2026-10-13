@@ -33,8 +33,11 @@
                                         :avatar {:type :avatar :avatar dapp-data/account-avatar}
                                         nil)
                         :context-tags (when (= leading :tags)
-                                        [{:type :default :image-source assets/illustration :label "Aave" :on-press pressed!}
-                                         "and" {:type :icon :icon {:name :icon/users} :label "Members" :on-press pressed!}])
+                                        [{:content  {:type   :avatar
+                                                     :avatar {:content {:type :image :image {:source assets/illustration :resize-mode :contain}}}}
+                                          :label    "Aave"
+                                          :on-press pressed!}
+                                         "and" {:content {:type :icon :icon {:name :icon/users}} :label "Members" :on-press pressed!}])
                         :counter      (when (= leading :counter) "00/00")
                         :blur?        blur?}]
 
@@ -67,7 +70,11 @@
       :permissions-context
       [xquo/drawer.permissions-context {:blur? blur?}
        "Hold"
-       [xquo/tag.asset {:image {:source assets/illustration} :label "10 ETH" :blur? blur? :on-press pressed!}]
+       [xquo/tag {:variant  :filled
+                  :content  {:type :image :image {:source assets/illustration}}
+                  :blur?    blur?
+                  :on-press pressed!}
+        "10 ETH"]
        "to post"]
 
       :bottom-context
@@ -95,7 +102,7 @@
                                                                :else
                                                                "Joining the community will reveal your public addresses to the node owner")})
                                    :context-tag (when (and (= description-position :top) (not error?))
-                                                  {:type :icon :icon {:name :icon/users} :label "Member" :on-press pressed!})}])))
+                                                  {:content {:type :icon :icon {:name :icon/users}} :label "Member" :on-press pressed!})}])))
 
 (defn screen [{params :route-params}]
   (let [pieces (cond-> (:pieces params)

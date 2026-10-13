@@ -4,7 +4,7 @@
             [react-native.utils :as rn.utils]
             [xquo.components.icon.view :as icon]
             [xquo.components.list-items.result-list.style :as style]
-            [xquo.components.settings.item.style :as settings-item.style]
+            [xquo.components.button.style :as button-style]
             [xquo.components.text.view :as text]
             [xquo.context :as context]))
 
@@ -91,8 +91,8 @@
                         :style          [style/overlay-base
                                          (style/pressed-color-style theme background overlay-color)]}])
      [:animated/view {:style [(if pressed-now?
-                               settings-item.style/row-pressed-state-style
-                               settings-item.style/row-default-state-style)
+                               button-style/pressable-pressed-state-style
+                               button-style/pressable-default-state-style)
                               style/content-row]}
      (when (or image-source (:name icon))
        [:rn/view {:style style/image-slot}

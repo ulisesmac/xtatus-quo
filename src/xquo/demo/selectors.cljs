@@ -26,10 +26,7 @@
         [size set-size!]          (react/use-state 32)
         [label? set-label!]       (react/use-state true)
         [icon? set-icon!]         (react/use-state true)
-        select!                   (react/use-callback (fn [selected?]
-                                                        (set-selected! selected?)
-                                                        (js/alert "Pressed"))
-                                                      [])]
+        [content set-content!]   (react/use-state "I agree with the community rules")]
     [screen/screen {:title   (titles kind)
                     :blur?   blur?
                     :preview [context/provider {:color color}
@@ -64,8 +61,9 @@
                                                    :disabled? disabled?
                                                    :blur?     blur?
                                                    :icon      (when icon? {:name :icon/lock})
-                                                   :on-select select!}
-                                  "I agree with the community rules"])]]}
+                                                   :on-select set-selected!
+                                                   :on-press  pressed!}
+                                  content])]]}
      (when (= kind :selector)
        [controls/choice {:label     "Type"
                          :value     type
@@ -82,7 +80,9 @@
                           :options   [{:value 24 :label "24"} {:value 32 :label "32"}]}]
         [controls/checkbox {:label "Label" :value label? :on-change set-label!}]])
      (when (= kind :disclaimer)
-       [controls/checkbox {:label "Icon" :value icon? :on-change set-icon!}])
+       [:<>
+        [xquo/input {:label "Text" :value content :on-change-text set-content!}]
+        [controls/checkbox {:label "Icon" :value icon? :on-change set-icon!}]])
      [controls/checkbox {:label "Selected" :value selected? :on-change set-selected!}]
      [controls/checkbox {:label "Disabled" :value disabled? :on-change set-disabled!}]
      [controls/checkbox {:label "Blur" :value blur? :on-change set-blur!}]

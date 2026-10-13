@@ -3,14 +3,14 @@
             [xquo.components.button.view :as button]
             [xquo.components.icon.view :as icon]
             [xquo.components.info.information-box.view :as information-box]
-            [xquo.components.text.page-top.view :as page-top]
+            [xquo.text.page-top.view :as page-top]
             [xquo.components.text.view :as text]
             [xquo.community.token-gating.style :as style]
             [xquo.context :as context]
             [xquo.divider.label.view :as divider-label]
             [xquo.divider.line.view :as divider-line]
             [xquo.foundations.colors :as colors]
-            [xquo.tag.asset.view :as asset]))
+            [xquo.tag.view :as tag]))
 
 (defn- heading [{:keys [section variant index info dark-theme?]}]
   [:rn/view {:style (style/heading variant index)}
@@ -38,7 +38,10 @@
       (:prefix row)])
    (for [[index item] (map-indexed vector (:items row))]
      ^{:key (or (:id item) index)}
-     [asset/asset-tag (dissoc item :id)])])
+     [tag/tag (-> item
+                  (dissoc :id :label)
+                  (assoc :variant (:variant item :filled)))
+      (:label item)])])
 
 (defn- requirement-group [{:keys [group variant first? last? dark-theme?]}]
   (into [:rn/view (-> group

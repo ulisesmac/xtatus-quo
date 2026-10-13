@@ -4,6 +4,7 @@
             [react-native.safe-area-context.core :as safe-area]
             [react-native.utils :refer [asset-require style]]
             [xquo.context :as context]
+            [xquo.core :as xquo]
             [xquo.demo.navbar :as navbar]
             [xquo.demo.style :as styles]))
 
@@ -23,10 +24,7 @@
      [:rn/keyboard-avoiding-view {:behavior (when rn/ios? :padding)
                                   :style    (styles/root theme 0 bottom)}
       (if preview
-        [:rn/scroll-view {:style                             styles/body
-                          :content-container-style           (styles/scroll-content top)
-                          :keyboard-should-persist-taps      :handled
-                          :content-inset-adjustment-behavior :never}
+        [:rn/view {:style [styles/body (style {:padding-top (+ top 56)})]}
          [context/provider {:theme preview-theme}
           [:rn/view {:style (styles/preview preview-height)}
            (if (or shell? blur? photo?)
@@ -44,10 +42,12 @@
                                  :nested-scroll-enabled        true}
                 preview]]]
              preview)]]
-         (into [:rn/view {:style [(styles/panel theme)
-                                  styles/content
-                                  (style {:min-height preview-height})]}]
-               children)]
+         (into [:rn/scroll-view {:style                             [styles/body (styles/panel theme)]
+                                :content-container-style           styles/configuration-content
+                                :keyboard-should-persist-taps      :handled
+                                :content-inset-adjustment-behavior :never}]
+               (interpose [xquo/divider.line])
+               (filter identity children))]
         (into [:rn/scroll-view {:style                             styles/body
                                 :content-container-style           [styles/content (style {:padding-top (+ top 56 20)})]
                                 :keyboard-should-persist-taps      :handled

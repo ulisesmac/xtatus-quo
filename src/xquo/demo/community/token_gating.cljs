@@ -5,7 +5,8 @@
             [xquo.core :as xquo]
             [xquo.demo.assets :as assets]
             [xquo.demo.controls :as controls]
-            [xquo.demo.screen :as screen]))
+            [xquo.demo.screen :as screen]
+            [xquo.foundations.colors :as colors]))
 
 (defstyle ^:private preview
   {:height "100%"})
@@ -26,37 +27,75 @@
 
 (def ^:private not-met-group
   {:rows [{:style {:column-gap 10}
-           :items [{:image {:source assets/illustration} :label "20 USDC" :option :hold :on-press on-press!}
-                   {:image {:source assets/illustration} :label "200 Dai" :style {:opacity 0.3} :on-press on-press!}
-                   {:image {:source assets/illustration} :label "20 BLZ" :style {:opacity 0.3} :on-press on-press!}]}
-          {:items [{:image {:source assets/illustration} :label "1 eth" :style {:opacity 0.3} :on-press on-press!}
-                   {:image {:source assets/illustration} :label "10,000 DOGE" :style {:opacity 0.3} :on-press on-press!}]}]})
+           :items [{:content  {:type :image :shape :rounded :image {:source assets/illustration}}
+                    :label    "20 USDC"
+                    :badge    {:color :color/success :outline? true :icon {:name :icon/check-circle}}
+                    :on-press on-press!}
+                   {:content  {:type :image :shape :rounded :image {:source assets/illustration}}
+                    :label    "200 Dai"
+                    :style    {:opacity 0.3}
+                    :on-press on-press!}
+                   {:content  {:type :image :shape :rounded :image {:source assets/illustration}}
+                    :label    "20 BLZ"
+                    :style    {:opacity 0.3}
+                    :on-press on-press!}]}
+          {:items [{:content  {:type :image :shape :rounded :image {:source assets/illustration}}
+                    :label    "1 eth"
+                    :style    {:opacity 0.3}
+                    :on-press on-press!}
+                   {:content  {:type :image :shape :rounded :image {:source assets/illustration}}
+                    :label    "10,000 DOGE"
+                    :style    {:opacity 0.3}
+                    :on-press on-press!}]}]})
 
 (def ^:private met-group
   {:style {:row-gap 12}
    :rows  [{:style {:column-gap 10}
-            :items [{:image {:source assets/illustration} :label "10 RARI" :option :hold :on-press on-press!}
-                    {:image {:source assets/illustration} :label "10 ETH" :option :hold :on-press on-press!}
-                    {:image {:source assets/illustration} :label "20 RARE" :option :hold :on-press on-press!}]}
+            :items [{:content  {:type :image :shape :rounded :image {:source assets/illustration}}
+                     :label    "10 RARI"
+                     :badge    {:color :color/success :outline? true :icon {:name :icon/check-circle}}
+                     :on-press on-press!}
+                    {:content  {:type :image :shape :rounded :image {:source assets/illustration}}
+                     :label    "10 ETH"
+                     :badge    {:color :color/success :outline? true :icon {:name :icon/check-circle}}
+                     :on-press on-press!}
+                    {:content  {:type :image :shape :rounded :image {:source assets/illustration}}
+                     :label    "20 RARE"
+                     :badge    {:color :color/success :outline? true :icon {:name :icon/check-circle}}
+                     :on-press on-press!}]}
            {:style {:column-gap 10}
-            :items [{:image {:source assets/illustration} :label "50 LRC" :option :hold :on-press on-press!}
-                    {:image {:source assets/illustration} :label "10 BQX" :option :hold :on-press on-press!}]}]})
+            :items [{:content  {:type :image :shape :rounded :image {:source assets/illustration}}
+                     :label    "50 LRC"
+                     :badge    {:color :color/success :outline? true :icon {:name :icon/check-circle}}
+                     :on-press on-press!}
+                    {:content  {:type :image :shape :rounded :image {:source assets/illustration}}
+                     :label    "10 BQX"
+                     :badge    {:color :color/success :outline? true :icon {:name :icon/check-circle}}
+                     :on-press on-press!}]}]})
 
 (def ^:private alternative-group
-  {:rows [{:items [{:image {:source assets/illustration} :label "20 USDC" :on-press on-press!}
-                   {:image {:source assets/illustration} :label "200 Dai" :on-press on-press!}]}
+  {:rows [{:items [{:content  {:type :image :shape :rounded :image {:source assets/illustration}}
+                    :label    "20 USDC"
+                    :on-press on-press!}
+                   {:content  {:type :image :shape :rounded :image {:source assets/illustration}}
+                    :label    "200 Dai"
+                    :on-press on-press!}]}
           {:prefix "or"
-           :items  [{:image {:source assets/illustration} :label "10 ETH" :on-press on-press!}
-                    {:image {:source assets/illustration} :label "20 RARE" :on-press on-press!}]}]})
+           :items  [{:content  {:type :image :shape :rounded :image {:source assets/illustration}}
+                     :label    "10 ETH"
+                     :on-press on-press!}
+                    {:content  {:type :image :shape :rounded :image {:source assets/illustration}}
+                     :label    "20 RARE"
+                     :on-press on-press!}]}]})
 
 (def ^:private role-section
   {:title       "You’re eligible to join as Owner"
    :description "You hodl:"
    :groups      [{:style {:padding-top 4}
-                  :rows  [{:items [{:variant  :collectible
-                                    :image    {:source assets/illustration}
+                  :rows  [{:items [{:shape    :squircle
+                                    :content  {:type :image :shape :rounded :image {:source assets/illustration}}
                                     :label    "Collectible #123"
-                                    :option   :hold
+                                    :badge    {:color :color/success :outline? true :icon {:name :icon/check-circle}}
                                     :on-press on-press!}]}]}]})
 
 (def ^:private titles
@@ -64,6 +103,28 @@
    :channel-list     {:met "View only requirements met" :not-met "View only requirements not met"}
    :channel-detail   {:met "Post requirements met" :not-met "Post requirements not met"}
    :community-detail {:met "You’re eligible to join as Member" :not-met "You’re not eligible to join as Member"}})
+
+(defn- requirement-tag [props dark-theme?]
+  (cond-> props
+    (:badge props) (assoc-in [:badge :icon :color]
+                             [(colors/get-color :color/success (if dark-theme? 60 50))
+                              (colors/get-color :color/white)])
+    (and dark-theme? (= (:shape props) :squircle)) (assoc-in [:style :opacity] 0.8)))
+
+(defn- gating-preview [{:keys [sections] :as props}]
+  (let [{:keys [dark-theme?]} (context/use-theme-color)]
+    [xquo/community.token-gating (assoc props :sections
+                                        (mapv (fn [section]
+                                                (update section :groups
+                                                        (fn [groups]
+                                                          (mapv (fn [group]
+                                                                  (update group :rows
+                                                                          (fn [rows]
+                                                                            (mapv (fn [row]
+                                                                                    (update row :items #(mapv (fn [item] (requirement-tag item dark-theme?)) %)))
+                                                                                  rows))))
+                                                                groups))))
+                                              sections))]))
 
 (defn screen [_]
   (let [[variant set-variant!]          (react/use-state :community)
@@ -93,24 +154,24 @@
                      :preview [:rn/scroll-view {:style                        preview
                                                 :content-container-style      preview-content
                                                 :keyboard-should-persist-taps :handled}
-                               [xquo/community.token-gating {:variant         variant
-                                                             :sections        sections
-                                                             :header          {:title "# onboarding" :leading-image assets/illustration}
-                                                             :info            (when (= variant :community) {:on-press on-info!})
-                                                             :separator-label separator
-                                                             :button          (when button?
-                                                                                {:label     (if (= variant :channel-detail)
-                                                                                              "Manage shared addresses"
-                                                                                              "Join community")
-                                                                                 :icon      (when (not= variant :channel-detail)
-                                                                                              {:name (if met? :icon/lock-open :icon/lock)
-                                                                                               :side :left})
-                                                                                 :disabled? (and (not met?) (= variant :community))
-                                                                                 :on-press  on-action!})
-                                                             :information     (when information?
-                                                                                {:description "Connect an address that holds these tokens to meet the requirements."})
-                                                             :footer-text     (when (= variant :channel-list)
-                                                                                "You can view this channel, but must meet the post requirements to send messages.")}]]}
+                               [gating-preview {:variant         variant
+                                                :sections        sections
+                                                :header          {:title "# onboarding" :leading-image assets/illustration}
+                                                :info            (when (= variant :community) {:on-press on-info!})
+                                                :separator-label separator
+                                                :button          (when button?
+                                                                   {:label     (if (= variant :channel-detail)
+                                                                                 "Manage shared addresses"
+                                                                                 "Join community")
+                                                                    :icon      (when (not= variant :channel-detail)
+                                                                                 {:name (if met? :icon/lock-open :icon/lock)
+                                                                                  :side :left})
+                                                                    :disabled? (and (not met?) (= variant :community))
+                                                                    :on-press  on-action!})
+                                                :information     (when information?
+                                                                   {:description "Connect an address that holds these tokens to meet the requirements."})
+                                                :footer-text     (when (= variant :channel-list)
+                                                                   "You can view this channel, but must meet the post requirements to send messages.")}]]}
       [controls/choice {:label     ":variant"
                         :value     variant
                         :on-change set-variant!

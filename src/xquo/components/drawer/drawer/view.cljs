@@ -5,7 +5,7 @@
             [xquo.components.drawer.drawer.style :as style]
             [xquo.components.drawer.drawer-action.view :as drawer-action]
             [xquo.components.drawer.top.view :as drawer-top]
-            [xquo.components.settings.section-label.view :as section-label]
+            [xquo.settings.section-label.view :as section-label]
             [xquo.components.text.view :as text]
             [xquo.context :as context]
             [xquo.foundations.colors :as colors]))

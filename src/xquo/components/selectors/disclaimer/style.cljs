@@ -8,12 +8,12 @@
 (defn surface [{:keys [dark-theme?]} blur? disabled?]
   (let [fill   (cond
                  (and dark-theme? blur?) :color/white-5
-                 dark-theme?             :color/neutral-80-40
-                 :else                   :color/neutral-5)
+                 dark-theme?            :color/neutral-80-40
+                 :else                  :color/neutral-5)
         border (cond
                  (and dark-theme? blur?) :color/white-10
-                 dark-theme?             :color/neutral-80
-                 :else                   :color/neutral-20)]
+                 dark-theme?            :color/neutral-80
+                 :else                  :color/neutral-20)]
     (style {:padding          11
             :border-width     1
             :border-radius    12
@@ -34,7 +34,8 @@
   {:line-height 18 :include-font-padding false})
 
 (defn icon-color [{:keys [dark-theme?]} blur?]
-  (colors/get-color (cond
-                      (and dark-theme? blur?) :color/white-70
-                      dark-theme?             :color/neutral-40
-                      :else                   :color/neutral-50)))
+  (let [color (cond
+                (and dark-theme? blur?) :color/white-70
+                dark-theme?            :color/neutral-40
+                :else                  :color/neutral-50)]
+    (colors/get-color color)))

@@ -24,16 +24,22 @@
   [xquo/button {:type :outline :size 24 :on-press pressed! :style accounts-button}
    [:rn/view {:style accounts}
     [xquo/avatar {:size 16 :content {:type :image :image {:source assets/profile-testing-1}}}]
-    [xquo/avatar {:size 16 :content {:type :image :image {:source assets/profile-testing-2}} :style (style {:margin-left -4})}]
-    [xquo/avatar {:size 16 :content {:type :image :image {:source assets/profile-testing-3}} :style (style {:margin-left -4})}]]])
+    [xquo/avatar {:size    16
+                  :content {:type :image :image {:source assets/profile-testing-2}}
+                  :style   (style {:margin-left -4})}]
+    [xquo/avatar {:size    16
+                  :content {:type :image :image {:source assets/profile-testing-3}}
+                  :style   (style {:margin-left -4})}]]])
 
 (defn- joined-footer []
-  (let [color (colors/get-color :color/success 50)]
-    [xquo/tag.standard {:size    24
-                        :content {:type :icon :icon {:name :icon/check :color color}}
-                        :style   (style {:background-color (colors/get-color :color/success 50 10)
-                                         :border-color     (colors/get-color :color/success 50 20)})}
-     [xquo/text {:font :font/medium-13 :style (style {:color color})} "You’re there too"]]))
+  (let [{:keys [dark-theme?]} (context/use-theme-color)
+        color                 (colors/get-color :color/success (if dark-theme? 60 50))]
+    [xquo/tag {:size    24
+               :variant :tinted
+               :color   :color/success
+               :content {:type :icon
+                         :icon {:name :icon/check :color color}}}
+     "You’re there too"]))
 
 (defn screen [_]
   (let [[example set-example!]         (react/use-state :community)
@@ -68,7 +74,12 @@
                                                    :footer            (cond
                                                                         (not community?) [accounts-footer]
                                                                         (= footer :joined) [joined-footer]
-                                                                        (= footer :permissions) [xquo/tag.permissions {:size 24 :locked? true :groups [{:tokens [{:source preview-assets/ceramics}]}]}]
+                                                                        (= footer :permissions) [xquo/tag {:size    24
+                                                                                                           :variant :filled
+                                                                                                           :shape   :squircle
+                                                                                                           :left    [{:type :icon :size 16 :icon {:name :icon/lock}}]
+                                                                                                           :content {:type   :groups
+                                                                                                                     :groups [{:items [{:type :image :shape :rounded :image {:source preview-assets/ceramics}}]}]}}]
                                                                         :else nil)
                                                    :loading?          loading?
                                                    :disabled?         disabled?

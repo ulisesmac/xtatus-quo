@@ -7,7 +7,7 @@
             [xquo.context :as context]
             [xquo.foundations.colors :as colors]
             [xquo.profile.card.style :as style]
-            [xquo.tag.standard.view :as tag]))
+            [xquo.tag.view :as tag]))
 
 (defn card [{:keys [name description avatar name-icon tag button color] :as props}]
   (let [context-color (context/use-color)

@@ -52,10 +52,13 @@
           :background-color (colors/themed theme :color/white :color/neutral-95)}))
 
 (defstyle content
-  {:padding 20 :gap 16})
+  {:padding 20 :gap 24})
+
+(defstyle configuration-content
+  {:padding 20})
 
 (defstyle field
-  {:gap 8})
+  {:gap 12})
 
 (defstyle choices
   {:flex-direction :row :flex-wrap :wrap :gap 8})

@@ -8,27 +8,45 @@
             [xquo.demo.screen :as screen]))
 
 (def ^:private uniswap
-  {:props {:type :default :image-source assets/illustration} :label "app.uniswap.org"})
+  {:props {:variant :filled
+           :content {:type   :avatar
+                     :avatar {:content {:type :image :image {:source assets/illustration :resize-mode :contain}}}}}
+   :label "app.uniswap.org"})
 
 (def ^:private account
-  {:props {:type :image :shape :squircle :image-source assets/illustration}
+  {:props {:variant :filled
+           :shape   :squircle
+           :gap     4
+           :content {:type :image :shape :squircle :image {:source assets/illustration :resize-mode :contain}}}
    :label "Trip to Vegas"})
 
 (def ^:private savings
-  {:props {:type :image :shape :squircle :image-source assets/illustration}
+  {:props {:variant :filled
+           :shape   :squircle
+           :gap     4
+           :content {:type :image :shape :squircle :image {:source assets/illustration :resize-mode :contain}}}
    :label "My savings"})
 
 (def ^:private optimism
-  {:props {:type :default :image-source assets/illustration} :label "Optimism"})
+  {:props {:variant :filled
+           :content {:type   :avatar
+                     :avatar {:content {:type :image :image {:source assets/illustration :resize-mode :contain}}}}}
+   :label "Optimism"})
 
 (def ^:private usdt
-  {:props {:type :default :image-source assets/illustration} :label "100 USDT"})
+  {:props {:variant :filled
+           :content {:type   :avatar
+                     :avatar {:content {:type :image :image {:source assets/illustration :resize-mode :contain}}}}}
+   :label "100 USDT"})
 
 (def ^:private examples
   {:connection       {:title "Connected"
                       :icon  :icon/link
                       :parts [uniswap "connected to " account "via"
-                              {:props {:type :default :image-source assets/illustration} :label "WalletConnect"}]}
+                              {:props {:variant :filled
+                                       :content {:type   :avatar
+                                                 :avatar {:content {:type :image :image {:source assets/illustration :resize-mode :contain}}}}}
+                               :label "WalletConnect"}]}
    :sign             {:title "Sign in"
                       :icon  :icon/signature
                       :parts [uniswap "via" optimism]}
@@ -44,8 +62,11 @@
    :gas              {:title "Gas only transaction"
                       :icon  :icon/gas
                       :parts ["From" account "to"
-                              {:props {:type :default} :label "0x1a2...B45"}
-                              "via" {:props {:type :default :image-source assets/illustration} :label "Ethereum"}]}
+                              {:props {:variant :filled} :label "0x1a2...B45"}
+                              "via" {:props {:variant :filled
+                                             :content {:type   :avatar
+                                                       :avatar {:content {:type :image :image {:source assets/illustration :resize-mode :contain}}}}}
+                                     :label "Ethereum"}]}
    :revoke           {:title "Revoke approval"
                       :icon  :icon/unlink
                       :parts ["From" savings "to" uniswap]}
@@ -54,13 +75,14 @@
                       :counter "x3"
                       :unread? true
                       :parts   ["From"
-                                {:props {:type          :multi
-                                         :shape         :squircle
-                                         :image-sources [assets/illustration
-                                                         assets/illustration
-                                                         assets/illustration]}}
+                                {:props {:variant :filled
+                                         :shape   :squircle
+                                         :content {:type  :stack
+                                                   :items [{:type :image :image {:source assets/illustration :resize-mode :contain}} {:type :image :image {:source assets/illustration :resize-mode :contain}} {:type :image :image {:source assets/illustration :resize-mode :contain}}]}}}
                                 "to"
-                                {:props {:type :multi :image-sources [assets/illustration assets/illustration assets/illustration]}}]}})
+                                {:props {:variant :filled
+                                         :content {:type  :stack
+                                                   :items [{:type :image :image {:source assets/illustration :resize-mode :contain}} {:type :image :image {:source assets/illustration :resize-mode :contain}} {:type :image :image {:source assets/illustration :resize-mode :contain}}]}}}]}})
 
 (defn- preview [{:keys [example title timestamp status blur?]}]
   (let [fixture (examples example)]
@@ -75,7 +97,7 @@
           (map (fn [part]
                  (if (string? part)
                    part
-                   [xquo/context-tag (assoc (:props part) :blur? blur? :on-press data/press!) (:label part)])))
+                   [xquo/tag (assoc (:props part) :blur? blur? :on-press data/press!) (:label part)])))
           (:parts fixture))))
 
 (defn screen [_]

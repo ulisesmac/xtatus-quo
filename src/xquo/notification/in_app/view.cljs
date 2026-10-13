@@ -3,7 +3,7 @@
             [xquo.components.avatar.view :as avatar]
             [xquo.components.button.view :as button]
             [xquo.components.icon.view :as icon]
-            [xquo.components.tags.context-tag.view :as context-tag]
+            [xquo.tag.view :as tag]
             [xquo.components.text.view :as text]
             [xquo.context :as context]
             [xquo.notification.in-app.style :as styles]
@@ -63,10 +63,11 @@
           [attachment-view attachment])
         (when context-tag
           [:rn/view {:style styles/footer}
-           [context-tag/context-tag (-> context-tag
-                                        (dissoc :label)
-                                        (assoc :size  (:size context-tag 24)
-                                               :blur? (:blur? context-tag true)))
+           [tag/tag (-> context-tag
+                        (dissoc :label)
+                        (assoc :variant (:variant context-tag :filled)
+                               :size  (:size context-tag 24)
+                               :blur? (:blur? context-tag true)))
             (:label context-tag)]])
         (when (seq buttons)
           (into [:rn/view {:style styles/footer}]

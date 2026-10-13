@@ -52,3 +52,10 @@ Within a page, shared dependencies are implemented first.
 
 A component is ready for user review only after its showcase runs on the connected A14
 and its screenshot has been shown in chat. Compilation alone is not visual acceptance.
+
+## Category / Showcase Item
+
+Resolved: the user chose Category's Reorder layout only for this pass; actual drag
+reordering will be addressed with Showcase Item. Category accepts Hiccup children
+and imposes no row type or fixed height. The Showcase Item pass now supplies real rows and handle-driven sorting in the
+Category showcase; Settings Item examples are retained.
