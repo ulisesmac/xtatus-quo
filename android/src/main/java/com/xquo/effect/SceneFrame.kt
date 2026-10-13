@@ -36,6 +36,7 @@ internal class SceneFrame(
   }
 
   private data class Layer(val view: View, val backgroundOnly: Boolean)
+  private class CoverageBudget(var remaining: Int = 64)
   private data class Content(val signature: Long, val recording: Long, val effects: Set<EffectView>, val requiresFreshSource: Boolean)
   private val children = HashMap<ViewGroup, List<View>>()
   private val contents = HashMap<View, Content>()
@@ -53,10 +54,17 @@ internal class SceneFrame(
 
   fun orderedChildren(parent: ViewGroup): List<View> = children.getOrPut(parent) {
     ArrayList<View>(parent.childCount).apply {
+      var needsSort = false
+      var previousZ = Float.NEGATIVE_INFINITY
       for (index in 0 until parent.childCount) {
-        parent.getChildAt(parent.getChildDrawingOrder(index))?.let(::add)
+        parent.getChildAt(parent.getChildDrawingOrder(index))?.let { child ->
+          val z = child.z
+          if (java.lang.Float.compare(z, previousZ) < 0) needsSort = true
+          previousZ = z
+          add(child)
+        }
       }
-      sortBy { it.z }
+      if (needsSort) sortBy { it.z }
     }
   }
 
@@ -122,9 +130,10 @@ internal class SceneFrame(
       }
     }
     // Anything behind a proven opaque cover cannot contribute to this backdrop.
+    val coverageBudget = CoverageBudget()
     val start = layers.indexOfLast { layer ->
       if (layer.backgroundOnly) opaqueRect(layer.view)?.contains(region) == true
-      else covers(layer.view, region)
+      else covers(layer.view, region, coverageBudget)
     }.coerceAtLeast(0)
     // The target changes sampling/output, not the scene drawn before it.
     var signature = 0L
@@ -146,15 +155,23 @@ internal class SceneFrame(
     return Plan(effect, paint, signature, dependencies)
   }
 
-  private fun covers(view: View, area: Rect): Boolean {
+  private fun covers(view: View, area: Rect, budget: CoverageBudget): Boolean {
+    // This is only an optimization proof. When a large subtree cannot prove
+    // coverage cheaply, keep the earlier layers instead of scanning every row.
     if (!drawable(view)) return false
     if (opaqueRect(view)?.contains(area) == true) return true
-    return view is ViewGroup && orderedChildren(view).asReversed().any { covers(it, area) }
+    if (view !is ViewGroup) return false
+    for (child in orderedChildren(view).asReversed()) {
+      if (budget.remaining-- <= 0) break
+      if (covers(child, area, budget)) return true
+    }
+    return false
   }
 
   private fun content(view: View): Content = contents.getOrPut(view) {
-    var hash = geometry(view, placement = false)
-    val effects = LinkedHashSet<EffectView>()
+    val recordingGeometry = recordingGeometry(view)
+    var hash = recordingGeometry
+    var effects: LinkedHashSet<EffectView>? = null
     var requiresFreshSource = view is android.widget.ScrollView ||
       view is android.widget.HorizontalScrollView || view.hasTransientState() ||
       view.animation?.hasEnded() == false
@@ -165,16 +182,19 @@ internal class SceneFrame(
       // ancestors need individual background-property fingerprints.
       if (view is EffectView) {
         hash = hash * 31 + view.configurationVersion
-        effects.add(view)
+        effects = linkedSetOf(view)
       }
       if (view is ViewGroup) for (child in orderedChildren(view)) {
         val source = content(child)
         hash = hash * 31 + source.signature
-        effects.addAll(source.effects)
+        if (source.effects.isNotEmpty()) {
+          if (effects == null) effects = LinkedHashSet()
+          effects.addAll(source.effects)
+        }
         requiresFreshSource = requiresFreshSource || source.requiresFreshSource
       }
     }
-    Content(geometry(view) * 31 + hash, hash, effects, requiresFreshSource)
+    Content(geometry(view, recordingGeometry) * 31 + hash, hash, effects ?: emptySet(), requiresFreshSource)
   }
 
   fun rasterSources(plans: List<Plan>): Map<View, Long> {
@@ -218,25 +238,31 @@ internal class SceneFrame(
     hash
   }
 
-  private fun geometry(view: View, placement: Boolean = true): Long =
-    (if (placement) geometries else recordingGeometries).getOrPut(view) {
-      var hash = System.identityHashCode(view).toLong()
-      if (placement) { hash = hash * 31 + view.left; hash = hash * 31 + view.top }
-      hash = hash * 31 + view.width; hash = hash * 31 + view.height
-      hash = hash * 31 + view.scrollX; hash = hash * 31 + view.scrollY
-      hash = hash * 31 + view.visibility
-      if (placement) { hash = hash * 31 + view.alpha.toBits(); hash = hash * 31 + view.z.toBits() }
-      hash = hash * 31 + view.layoutDirection
-      hash = hash * 31 + if (view.getClipBounds(clipBounds)) clipBounds.hashCode() else 0
-      hash = hash * 31 + view.paddingLeft; hash = hash * 31 + view.paddingTop
-      hash = hash * 31 + view.paddingRight; hash = hash * 31 + view.paddingBottom
-      if (view is ViewGroup) {
-        hash = hash * 31 + if (view.clipChildren) 1 else 0
-        hash = hash * 31 + if (view.clipToPadding) 1 else 0
-      }
-      if (view is ReactViewGroup) hash = hash * 31 + (view.overflow?.hashCode() ?: 0)
-      if (placement) {
-        view.matrix.getValues(values)
+  private fun recordingGeometry(view: View): Long = recordingGeometries.getOrPut(view) {
+    var hash = System.identityHashCode(view).toLong()
+    hash = hash * 31 + view.width; hash = hash * 31 + view.height
+    hash = hash * 31 + view.scrollX; hash = hash * 31 + view.scrollY
+    hash = hash * 31 + view.visibility
+    hash = hash * 31 + view.layoutDirection
+    hash = hash * 31 + if (view.getClipBounds(clipBounds)) clipBounds.hashCode() else 0
+    hash = hash * 31 + view.paddingLeft; hash = hash * 31 + view.paddingTop
+    hash = hash * 31 + view.paddingRight; hash = hash * 31 + view.paddingBottom
+    if (view is ViewGroup) {
+      hash = hash * 31 + if (view.clipChildren) 1 else 0
+      hash = hash * 31 + if (view.clipToPadding) 1 else 0
+    }
+    if (view is ReactViewGroup) hash = hash * 31 + (view.overflow?.hashCode() ?: 0)
+    hash
+  }
+
+  private fun geometry(view: View, recording: Long = recordingGeometry(view)): Long =
+    geometries.getOrPut(view) {
+      var hash = recording
+      hash = hash * 31 + view.left; hash = hash * 31 + view.top
+      hash = hash * 31 + view.alpha.toBits(); hash = hash * 31 + view.z.toBits()
+      val matrix = view.matrix
+      if (!matrix.isIdentity) {
+        matrix.getValues(values)
         for (value in values) hash = hash * 31 + value.toBits()
       }
       hash
