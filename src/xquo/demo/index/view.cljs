@@ -11,7 +11,7 @@
 (defn- item [{:keys [title screen]}]
   (let [{:keys [navigate]} (navigation/use-navigation)
         open!              (react/use-callback #(navigate (name screen)) [navigate screen])]
-    [xquo/settings.item {:title    title
+    [xquo/settings-item {:title    title
                          :action   {:type :arrow}
                          :style    styles/grouped-item
                          :on-press open!}]))
@@ -47,8 +47,8 @@
                       :blur-amount    40
                       :theme          theme
                       :style          (styles/backdrop theme)}]
-       [xquo/navigation.page-nav {:blur? true
-                                  :left  {:icon {:name :icon/arrow-left} :on-press go-back}
-                                  :right [{:icon     {:name (if dark-theme? :icon/light :icon/dark)}
-                                           :on-press toggle-theme!}]}]
+       [xquo/page-nav {:blur? true
+                       :left  {:icon {:name :icon/arrow-left} :on-press go-back}
+                       :right [{:icon     {:name (if dark-theme? :icon/light :icon/dark)}
+                                :on-press toggle-theme!}]}]
        [xquo/page-top {:title "Xquo components" :blur? true}]]]]))

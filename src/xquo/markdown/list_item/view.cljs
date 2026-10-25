@@ -17,7 +17,7 @@
                    part)))
           parts)))
 
-(defn list-item [{:keys [title description title-props description-props step blur?]
+(defn list-item [{:keys [title description title-props description-props step blur? color]
                   :as   props}]
   (let [{:keys [dark-theme?]}   (context/use-theme-color)
         {:keys [value type]
@@ -27,7 +27,7 @@
         rich?                   (some vector? parts)
         highlighted?            (and step (not= type :neutral))]
     [:rn/view (-> props
-                  (dissoc :title :description :title-props :description-props :step :blur?)
+                  (dissoc :title :description :title-props :description-props :step :blur? :color)
                   (assoc :style (rn.utils/add-styles (style/container dark-theme? title description rich? step highlighted?)
                                                      (:style props))))
      (if step
@@ -36,7 +36,7 @@
                       (assoc :blur? (:blur? step blur?)))
         value]
        [:rn/view {:style style/marker}
-        [:rn/view {:style (style/bullet dark-theme? blur?)}]])
+        [:rn/view {:style (style/bullet dark-theme? blur? color)}]])
      [:rn/view {:style style/content}
       (when title
         [text-content {:content title :font :font/semibold-13 :props title-props}])

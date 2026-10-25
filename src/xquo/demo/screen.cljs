@@ -43,10 +43,10 @@
                 preview]]]
              preview)]]
          (into [:rn/scroll-view {:style                             [styles/body (styles/panel theme)]
-                                :content-container-style           styles/configuration-content
-                                :keyboard-should-persist-taps      :handled
-                                :content-inset-adjustment-behavior :never}]
-               (interpose [xquo/divider.line])
+                                 :content-container-style           styles/configuration-content
+                                 :keyboard-should-persist-taps      :handled
+                                 :content-inset-adjustment-behavior :never}]
+               (interpose [xquo/divider-line])
                (filter identity children))]
         (into [:rn/scroll-view {:style                             styles/body
                                 :content-container-style           [styles/content (style {:padding-top (+ top 56 20)})]

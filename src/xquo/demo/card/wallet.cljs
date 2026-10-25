@@ -16,7 +16,7 @@
         [description set-description!] (react/use-state "Bring your funds here")
         [dismiss? set-dismiss!]        (react/use-state true)]
     [screen/screen {:title   "Card wallet"
-                    :preview [xquo/card.wallet {:title       title
+                    :preview [xquo/card-wallet {:title       title
                                                 :description description
                                                 :image       {:source assets/receive}
                                                 :on-press    on-press!

@@ -17,7 +17,7 @@
         [color set-color!]        (react/use-state nil)]
     [context/provider {:color color}
      [screen/screen {:title   "Community channel action"
-                     :preview [xquo/community.channel-action {:title     title
+                     :preview [xquo/community-channel-action {:title     title
                                                               :icon      {:name :icon/placeholder}
                                                               :counter   (when counter? counter)
                                                               :disabled? disabled?

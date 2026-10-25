@@ -8,7 +8,7 @@
 
 (declare view)
 
-(defn- stack-image [{:keys [image shape cut-shape size overlap]}]
+(defn- stack-media [{:keys [entry shape cut-shape size overlap]} options]
   [:svg/svg {:width    size
              :height   size
              :view-box (str "0 0 " size " " size)}
@@ -28,18 +28,25 @@
                  :height (+ size 2)
                  :rx     (inc (styles/corner cut-shape size))
                  :fill   :black}]]]
-   [:svg/image {:href                  (or (:source image) {:uri (:url image)})
-                :width                 size
-                :height                size
-                :preserve-aspect-ratio (if (= (:resize-mode image) :contain) "xMidYMid meet" "xMidYMid slice")
-                :clip-path             "url(#tag-stack-shape)"
-                :mask                  "url(#tag-stack-gap)"}]])
+   (if (= (:type entry) :image)
+     (let [{:keys [image]} entry]
+       [:svg/image {:href                  (or (:source image) {:uri (:url image)})
+                    :width                 size
+                    :height                size
+                    :preserve-aspect-ratio (if (= (:resize-mode image) :contain) "xMidYMid meet" "xMidYMid slice")
+                    :clip-path             "url(#tag-stack-shape)"
+                    :mask                  "url(#tag-stack-gap)"}])
+     [:svg/g {:mask "url(#tag-stack-gap)"}
+      [:svg/foreign-object {:width size :height size}
+       [:rn/view {:collapsable false
+                  :style       (style {:width size :height size})}
+        [view (assoc entry :size size) options]]]])])
 
 (defn- stack [{:keys [items total size overlap shape count-shape overflow]}
               options]
   (let [size      (or size (:media-size options))
         shape     (or shape (:shape options) :rounded)
-        overlap   (or overlap (if (= size 28) 8 4))
+        overlap   (or overlap (get styles/stack-overlap size 4))
         overflow? (and total (> total (count items)))
         entries   (cond-> (vec items)
                     overflow? (conj (assoc overflow
@@ -51,12 +58,13 @@
           (map-indexed (fn [index entry]
                          (let [next-entry (get entries (inc index))]
                            [:rn/view {:style (style {:margin-left (when (pos? index) (- overlap))})}
-                            (if (and (= (:type entry) :image) next-entry)
-                              [stack-image {:image     (:image entry)
+                            (if (and (#{:image :avatar} (:type entry)) next-entry)
+                              [stack-media {:entry     entry
                                             :shape     (:shape entry shape)
                                             :cut-shape (:shape next-entry shape)
                                             :size      size
-                                            :overlap   overlap}]
+                                            :overlap   overlap}
+                               (assoc options :media-size size)]
                               [view (assoc entry :size (:size entry size))
                                (assoc options :media-size size)])])))
           entries)))
@@ -89,7 +97,8 @@
     (case type
       :icon
       (let [{props :icon} content]
-        [:rn/view {:style (styles/media size shape background)}
+        [:rn/view {:style (rn.utils/add-styles (styles/media size shape background)
+                                              (when-not background styles/unclipped-icon))}
          [icon/view (assoc props :size (:size props size) :color (:color props (:icon-color options foreground)))]])
 
       :emoji

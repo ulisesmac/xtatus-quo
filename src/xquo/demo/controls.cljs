@@ -4,7 +4,7 @@
             [xquo.demo.style :as style]))
 
 (defn checkbox [{:keys [label value on-change]}]
-  [xquo/settings.item {:title  label
+  [xquo/settings-item {:title  label
                        :action {:type     :selector
                                 :selector {:type      :toggle
                                            :selected? value

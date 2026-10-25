@@ -2,6 +2,7 @@
   (:require [applied-science.js-interop :as j]
             [react-native.react-navigation.native-stack :as native-stack]
             [xquo.core :as xquo]
+            [xquo.demo.blur-comparison.view :as blur-comparison]
             [xquo.demo.index.view :as index]
             [xquo.demo.audio.player :as audio-player]
             [xquo.demo.audio.soundtrack :as audio-soundtrack]
@@ -83,6 +84,7 @@
   (j/call (native-stack/create-native-stack-navigator {:initial-route-name :screen/xquo-demo.index
                                                        :screen-options     {:header-shown false}
                                                        :screens            {:screen/xquo-demo.index                     #'index/screen
+                                                                            :screen/xquo-demo.blur-comparison           #'blur-comparison/screen
                                                                             :screen/xquo-demo.audio-player              #'audio-player/screen
                                                                             :screen/xquo-demo.audio-soundtrack          #'audio-soundtrack/screen
                                                                             :screen/xquo-demo.audio-recorder            #'audio-recorder/screen
@@ -177,5 +179,5 @@
           :getComponent))
 
 (defn screen [_]
-  [xquo/notification.provider
+  [xquo/notification-provider
    [:> navigator]])

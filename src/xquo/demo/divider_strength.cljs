@@ -27,7 +27,7 @@
                                                  [])]
     [screen/screen {:title   "Divider strength"
                     :preview [:rn/view {:style background}
-                              [xquo/divider.strength {:status status :title title}]]}
+                              [xquo/divider-strength {:status status :title title}]]}
      [controls/choice {:label     ":status"
                        :value     status
                        :on-change on-status-change!

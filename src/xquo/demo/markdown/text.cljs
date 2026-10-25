@@ -18,7 +18,7 @@
         [content set-content!]        (react/use-state "Make yourself at home.")
         [selectable? set-selectable!] (react/use-state false)]
     [screen/screen {:title   "Markdown text"
-                    :preview [xquo/markdown.text {:type       type
+                    :preview [xquo/markdown-text {:type       type
                                                   :selectable selectable?
                                                   :style      preview}
                               content]}

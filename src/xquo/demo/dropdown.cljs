@@ -41,7 +41,7 @@
                      :blur?   blur?
                      :photo?  photo?
                      :preview (if input?
-                                [xquo/dropdown.input {:label     (when label? label)
+                                [xquo/dropdown-input {:label     (when label? label)
                                                       :content   leading
                                                       :active?   active?
                                                       :disabled? disabled?
@@ -49,7 +49,7 @@
                                                       :on-press  pressed!
                                                       :style     input-preview}
                                  value]
-                                [xquo/dropdown.button {:type      type
+                                [xquo/dropdown-button {:type      type
                                                        :size      size
                                                        :content   leading
                                                        :active?   active?

@@ -17,7 +17,7 @@
         [color set-color!] (react/use-state nil)]
     [context/provider {:color color}
      [screen/screen {:title   "Divider new"
-                     :preview [xquo/divider.new {:title title}]}
+                     :preview [xquo/divider-new {:title title}]}
       [xquo/input {:label ":title" :value title :on-change-text set-title!}]
       [controls/choice {:label     "context :color"
                         :value     color

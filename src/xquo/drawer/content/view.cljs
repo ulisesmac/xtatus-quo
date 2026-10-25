@@ -9,7 +9,7 @@
                & children]
   (let [{:keys [theme]} (context/use-theme-color (if blur? :theme/dark theme))
         bottom          (safe-area/use-bottom)]
-    [context/provider {:theme theme}
+    [context/provider {:theme theme :drawer? true}
      (into [:rn/view (-> props
                          (dissoc :theme :blur? :handle?)
                          (assoc :style (rn.utils/add-styles style/content

@@ -4,6 +4,7 @@
 
 (defstyle ^:private container
   {:padding-horizontal 20
+   :padding-top        4
    :padding-bottom     12})
 
 (defn body [props & children]
@@ -12,6 +13,6 @@
                       (assoc :style (rn.utils/add-styles container (:style props))))]
         (map (fn [child]
                (if (string? child)
-                 [text/text {:font :font/regular-13} child]
+                 [text/text {:font :font/regular-15} child]
                  child)))
         children))

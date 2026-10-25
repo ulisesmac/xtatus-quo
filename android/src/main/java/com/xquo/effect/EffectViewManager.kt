@@ -21,7 +21,7 @@ class EffectViewManager : ReactViewManager(), MTREffectViewManagerInterface<Reac
     @Suppress("DEPRECATION", "ACCIDENTAL_OVERRIDE")
     override fun setProperty(view: ReactViewGroup, propName: String, value: Any?) {
       when (propName) {
-        "effect", "intensity", "theme", "blurIntensity", "blurAmount", "interactive" ->
+        "effect", "intensity", "theme", "blurIntensity", "blurAmount", "blurEdgeMode", "interactive" ->
           effectDelegate.setProperty(view, propName, value)
         // The generated base delegate does not include ReactViewManager's border/overflow props.
         else -> ViewManagerPropertyUpdater.updateProps(
@@ -43,6 +43,9 @@ class EffectViewManager : ReactViewManager(), MTREffectViewManagerInterface<Reac
 
   @ReactProp(name = "blurAmount", defaultFloat = -1f)
   override fun setBlurAmount(view: ReactViewGroup, value: Float) { (view as EffectView).blurAmount = value }
+
+  @ReactProp(name = "blurEdgeMode")
+  override fun setBlurEdgeMode(view: ReactViewGroup, value: String?) { (view as EffectView).blurEdgeMode = value ?: "clamp" }
 
   @ReactProp(name = "intensity")
   override fun setIntensity(view: ReactViewGroup, value: String?) { (view as EffectView).material = value ?: "regular" }

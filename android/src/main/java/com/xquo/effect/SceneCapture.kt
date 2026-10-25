@@ -13,11 +13,14 @@ internal class SceneCapture(private val frame: SceneFrame, plans: List<SceneFram
   private val rasterCache: SourceRasterCache, retainSources: Boolean) {
   private val sources = HashMap<View, RenderNode>()
   private val layers = plans.associate { it.effect to it.layers }
+  private val scrollSources = plans.associate { it.effect to it.scrollSource }
   // A disappearing native screen still draws its retained backdrop. Do not
   // evict/change pixel layers referenced by that snapshot during its exit;
   // any live capture in the meantime uses the original fresh-node path.
   private val rasterSources = if (retainSources) emptyMap()
     else frame.rasterSources(plans).also { rasterCache.retain(it.keys) }
+
+  fun scrollSource(target: EffectView): View? = scrollSources[target]
 
   fun recordBehind(root: View, target: EffectView, canvas: Canvas) {
     val path = ArrayList<View>()

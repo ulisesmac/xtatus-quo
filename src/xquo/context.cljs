@@ -8,12 +8,13 @@
 (defonce ^:private theme-atom (r/atom nil))
 (defonce ^:private color-atom (r/atom :color/primary))
 
-(defn provider [{new-theme :theme new-color :color} & children]
+(defn provider [{new-theme :theme new-color :color :keys [drawer?]} & children]
   (let [prev-context   (react/use-context app-context)
         theme          (or new-theme (j/get prev-context :theme))
         value          (or new-color (j/get prev-context :color))
-        provider-value (react/use-memo (fn [] #js{:theme theme :color value})
-                                       [theme value])]
+        drawer?        (or drawer? (j/get prev-context :drawer))
+        provider-value (react/use-memo (fn [] #js{:theme theme :color value :drawer drawer?})
+                                       [theme value drawer?])]
     (into [:> (j/get app-context :Provider) {:value provider-value}]
           children)))
 
@@ -35,6 +36,9 @@
 
 (defn use-color []
   (:color (use-theme-color)))
+
+(defn use-in-drawer? []
+  (j/get (react/use-context app-context) :drawer))
 
 (defn use-current-theme []
   (or @theme-atom (rn/use-color-scheme)))

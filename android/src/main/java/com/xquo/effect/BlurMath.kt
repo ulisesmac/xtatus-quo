@@ -1,8 +1,13 @@
 package com.xquo.effect
 
 internal object BlurMath {
-  // Figma's uniform blur amount is twice Gaussian sigma in design units.
-  fun sigmaPixels(amount: Float, density: Float): Float = amount * density / 2f
+  // Optical calibration at amount 40 against Messenger and Composer references.
+  // Color (Delta E 2000) and patch-spread comparisons favor 82% of nominal
+  // amount / 2 sigma. This is an empirical fit, not a Figma formula.
+  private const val FIGMA_SIGMA_SCALE = 0.82f
+
+  fun sigmaPixels(amount: Float, density: Float): Float =
+    amount * density / 2f * FIGMA_SIGMA_SCALE
 
   // AOSP RenderEffect uses sigma = 0.57735 * radius + 0.5 for positive radii.
   // Invert it AFTER downsampling, including its additive half-pixel term.

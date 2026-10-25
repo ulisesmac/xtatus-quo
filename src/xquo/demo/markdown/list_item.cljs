@@ -30,7 +30,7 @@
     nil))
 
 (defn- preview-item [{:keys [title description numbered? highlighted? value inline blur?]}]
-  [xquo/markdown.list-item {:title       (when (seq title) title)
+  [xquo/markdown-list-item {:title       (when (seq title) title)
                             :description (cond
                                            inline            [description
                                                               [inline-control {:type inline :blur? blur?}]]

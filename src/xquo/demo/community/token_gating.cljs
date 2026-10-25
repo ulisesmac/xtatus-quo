@@ -113,7 +113,7 @@
 
 (defn- gating-preview [{:keys [sections] :as props}]
   (let [{:keys [dark-theme?]} (context/use-theme-color)]
-    [xquo/community.token-gating (assoc props :sections
+    [xquo/community-token-gating (assoc props :sections
                                         (mapv (fn [section]
                                                 (update section :groups
                                                         (fn [groups]

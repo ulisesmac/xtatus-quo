@@ -20,7 +20,7 @@
                                                    [])]
     [screen/screen {:title   "Tag asset"
                     :blur?   blur?
-                    :preview [xquo/tag.asset {:variant  variant
+                    :preview [xquo/asset-tag {:variant  variant
                                               :size     size
                                               :option   option
                                               :image    {:source assets/illustration}

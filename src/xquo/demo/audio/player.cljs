@@ -17,7 +17,7 @@
                                                      [state])]
     [context/provider {:color color}
      [screen/screen {:title   "Audio player"
-                     :preview [xquo/audio.player {:state    state
+                     :preview [xquo/audio-player {:state    state
                                                   :time     time
                                                   :progress progress
                                                   :on-press on-press!

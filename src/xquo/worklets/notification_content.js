@@ -13,7 +13,7 @@ import {scheduleOnRN, scheduleOnUI} from 'react-native-worklets';
 
 const SPRING = {damping: 28, stiffness: 180, mass: 1};
 const ENTER = {duration: 440, easing: Easing.out(Easing.cubic)};
-const EXIT = {duration: 400, easing: Easing.inOut(Easing.cubic)};
+const EXIT = {duration: 520, easing: Easing.inOut(Easing.quad)};
 
 export function useNotificationMotion(
   duration,

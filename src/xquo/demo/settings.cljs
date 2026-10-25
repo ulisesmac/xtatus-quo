@@ -15,10 +15,10 @@
         [blur? set-blur!]                       (react/use-state nil)]
     [screen/screen {:title   "Section label"
                     :blur?   blur?
-                    :preview [xquo/settings.section-label {:label       label
-                                                           :description (when description? description)
-                                                           :counter     (when counter? "00/00")
-                                                           :blur?       blur?}]}
+                    :preview [xquo/section-label {:label       label
+                                                  :description (when description? description)
+                                                  :counter     (when counter? "00/00")
+                                                  :blur?       blur?}]}
      [xquo/input {:label "Label" :value label :on-change-text set-label!}]
      [controls/checkbox {:label "Description" :value description? :on-change set-description-visible!}]
      (when description?
@@ -33,10 +33,10 @@
         [blur? set-blur!]       (react/use-state nil)]
     [screen/screen {:title   "Section title"
                     :blur?   blur?
-                    :preview [xquo/settings.section-title {:label   label
-                                                           :counter (when counter? {:value 3})
-                                                           :icon    (when icon? {:name :icon/info-outline})
-                                                           :blur?   blur?}]}
+                    :preview [xquo/section-title {:label   label
+                                                  :counter (when counter? {:value 3})
+                                                  :icon    (when icon? {:name :icon/info-outline})
+                                                  :blur?   blur?}]}
      [xquo/input {:label "Label" :value label :on-change-text set-label!}]
      [controls/checkbox {:label "Counter" :value counter? :on-change set-counter!}]
      [controls/checkbox {:label "Info icon" :value icon? :on-change set-icon!}]
@@ -53,11 +53,11 @@
                                                       [])]
     [screen/screen {:title   "Sort item"
                     :blur?   blur?
-                    :preview [xquo/settings.sort-item {:label     label
-                                                       :selected  selected
-                                                       :on-select select!
-                                                       :disabled? disabled?
-                                                       :blur?     blur?}]}
+                    :preview [xquo/sort-item {:label     label
+                                              :selected  selected
+                                              :on-select select!
+                                              :disabled? disabled?
+                                              :blur?     blur?}]}
      [xquo/input {:label "Label" :value label :on-change-text set-label!}]
      [controls/choice {:label     "Selected"
                        :value     selected
@@ -77,12 +77,12 @@
     [screen/screen {:title   "Page setting"
                     :blur?   blur?
                     :preview [context/provider {:color color}
-                              [xquo/settings.page-setting {:label     label
-                                                           :selected? selected?
-                                                           :on-select set-selected!
-                                                           :on-press  pressed!
-                                                           :disabled? disabled?
-                                                           :blur?     blur?}]]}
+                              [xquo/page-setting {:label     label
+                                                  :selected? selected?
+                                                  :on-select set-selected!
+                                                  :on-press  pressed!
+                                                  :disabled? disabled?
+                                                  :blur?     blur?}]]}
      [xquo/input {:label "Label" :value label :on-change-text set-label!}]
      [controls/checkbox {:label "Selected" :value selected? :on-change set-selected!}]
      [controls/checkbox {:label "Disabled" :value disabled? :on-change set-disabled!}]

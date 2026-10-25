@@ -86,7 +86,7 @@
     [screen/screen {:title   "Settings item"
                     :blur?   blur?
                     :preview [context/provider {:color color}
-                              [xquo/settings.item {:title       title
+                              [xquo/settings-item {:title       title
                                                    :caption     (when (seq caption) caption)
                                                    :content     content
                                                    :description description-value

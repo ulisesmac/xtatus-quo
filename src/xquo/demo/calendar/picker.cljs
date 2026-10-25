@@ -36,7 +36,7 @@
                                                        [])]
     [context/provider {:color color}
      [screen/screen {:title   "Calendar picker"
-                     :preview [xquo/calendar.picker {:month             month
+                     :preview [xquo/calendar-picker {:month             month
                                                      :mode              mode
                                                      :value             value
                                                      :on-change         on-change!

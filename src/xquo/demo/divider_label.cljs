@@ -20,7 +20,7 @@
                                                       [])]
     [screen/screen {:title   "Divider label"
                     :blur?   blur?
-                    :preview [xquo/divider.label {:title         title
+                    :preview [xquo/divider-label {:title         title
                                                   :compact?      compact?
                                                   :chevron       chevron
                                                   :counter       (when counter? counter)

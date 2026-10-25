@@ -11,21 +11,23 @@
             [xquo.tag.media :as media]
             [xquo.tag.style :as styles]))
 
-(defn- cap-path [size shape width radius inset]
+(defn- cap-path [size shape width radius inset left]
   (if (= shape :rounded)
-    (str "M0 " (- inset)
+    (str "M" left " " (- inset) "H0"
          "A" (+ width inset) " " (+ (/ size 2) inset) " 0 0 1 " (+ width inset) " " (/ size 2)
-         "A" (+ width inset) " " (+ (/ size 2) inset) " 0 0 1 0 " (+ size inset) "Z")
-    (str "M0 " (- inset) "H" (- width radius)
+         "A" (+ width inset) " " (+ (/ size 2) inset) " 0 0 1 0 " (+ size inset)
+         "H" left "Z")
+    (str "M" left " " (- inset) "H" (- width radius)
          "A" (+ radius inset) " " (+ radius inset) " 0 0 1 " (+ width inset) " " radius
          "V" (- size radius)
          "A" (+ radius inset) " " (+ radius inset) " 0 0 1 " (- width radius) " " (+ size inset)
-         "H0Z")))
+         "H" left "Z")))
 
-(defn- badge-background [{:keys [size shape fill border outline? border-inset]}]
+(defn- badge-background [{:keys [size shape fill border outline? border-inset border-overlap]}]
   (let [width       (get styles/badge-cap-width size)
         radius      (get (if (pos? border-inset) styles/radius styles/badge-radius) size)
-        path        (cap-path size shape width radius 0)
+        path        (cap-path size shape width radius 0 0)
+        border-left (- border-overlap)
         center-x    (- width (if (= size 24) 2 4))
         center-y    (if (= size 24) 2 4)
         fill-radius (if (= shape :rounded) 7.75 8)]
@@ -63,8 +65,8 @@
         [:svg/circle {:cx center-x :cy center-y :r 8 :fill :black}]]]
       [:svg/path {:d path :fill fill :mask "url(#tag-badge-fill)"}]
       (when outline?
-        [:svg/path {:d         (str (cap-path size shape width radius (- 1 border-inset))
-                                    (cap-path size shape width radius (- border-inset)))
+        [:svg/path {:d         (str (cap-path size shape width radius (- 1 border-inset) border-left)
+                                    (cap-path size shape width radius (- border-inset) border-left))
                     :fill      border
                     :fill-rule :evenodd
                     :mask      "url(#tag-badge-border)"}])]]))
@@ -78,6 +80,7 @@
    (let [{context-color :color :as theme-color} (context/use-theme-color)
          color                                  (or color context-color)
          count?                                 (= (:type content) :count)
+         small-label?                           (and (<= size 20) (not= (:type content) :avatar))
          variant                                (or variant (when count? :filled) :outline)
          pressable?                             (or on-press (:on-long-press props))
          component                              (if pressable? :animated/pressable :rn/view)
@@ -93,9 +96,9 @@
          badge-border                           (if (and (:outline? badge) (not selected?))
                                                   (colors/get-color (:color badge color) (if (:dark-theme? theme-color) 60 50))
                                                   border)
-         foreground                             (if (and blur? (or count? (<= size 20) (and (= variant :tinted) (= color :color/neutral))))
+         foreground                             (if (and blur? (or count? small-label? (and (= variant :tinted) (= color :color/neutral))))
                                                   (styles/secondary theme-color blur?)
-                                                  (styles/foreground theme-color variant color (<= size 20) count?))
+                                                  (styles/foreground theme-color variant color small-label? count?))
          font                                   (:font label-props (if count? (styles/count-font size) (styles/font size)))
          height                                 (min size (js/Math.round (j/get (typography/get-style font) :lineHeight)))
          options                                {:theme-color theme-color
@@ -134,12 +137,13 @@
                                     :on-press-in press-in!
                                     :on-press-out press-out!))
       (when badge
-        [badge-background {:size         size
-                           :shape        shape
-                           :fill         fill
-                           :border       badge-border
-                           :outline?     badge-outline?
-                           :border-inset border-inset}])
+        [badge-background {:size           size
+                           :shape          shape
+                           :fill           fill
+                           :border         badge-border
+                           :outline?       badge-outline?
+                           :border-inset   border-inset
+                           :border-overlap (if (or selected? (:outline? badge)) 1 0)}])
       (when (and (not badge) (or (and selected? (= variant :filled)) (and (= variant :tinted) (= shape :rounded))))
         [:rn/view {:pointer-events :none
                    :style          (styles/outline size shape border true true)}])

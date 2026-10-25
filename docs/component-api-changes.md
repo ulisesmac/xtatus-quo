@@ -1,5 +1,29 @@
 # Xquo component API changes
 
+## Flat public exports
+
+Every public component is a Clojure Var in `xquo.core`, for example
+`xquo/page-nav`, `xquo/bottom-nav`, `xquo/list-item`, `xquo/settings-item`,
+`xquo/drawer-content`, and `xquo/option-card`. Implementation namespaces stay
+nested. Component props and callbacks are unchanged by this export migration.
+
+JavaScript grouping objects and function-attached exports have been removed.
+App/showcase callers and the usage examples below use the flat names. The
+listing container is `xquo/list`; individual rows are `xquo/list-item`.
+
+Old APIs whose names conflicted with canonical components remain explicit:
+
+| Previous flat export | Compatibility export | Canonical component |
+| --- | --- | --- |
+| `page-nav` | `legacy-page-nav` | `page-nav` |
+| `settings-item` | `legacy-settings-item` | `settings-item` |
+| `drawer-top` | `legacy-drawer-top` | `drawer-top` |
+| `drawer-action` | `legacy-drawer-action` | `drawer-action` |
+| `drawer-label` | `legacy-drawer-label` | `drawer-label` |
+
+Existing callers of these old prop shapes use the compatibility export until
+their component migration. No second implementation was added.
+
 Track this integration's library changes here before migrating application callers.
 **Proposed** entries describe the intended API, not behavior already available in code.
 Preserve unrelated work and migrate the app separately after the relevant library change lands.
@@ -19,12 +43,12 @@ defaulting to the existing alert symbol; existing calls need no migration.
 | [Progress bar](#progress-bar) | Native 12px bar and configurable showcase | New `progress-bar`; no existing callers to migrate |
 | [Button](#button) | Implemented; Photo now includes real backdrop blur | Active `src/fc` callers migrated |
 | [Effect view](#effect-view) | Blur uses only `:blur-amount` | Active blur callers migrated |
-| [Page navigation](#page-navigation) | New `navigation.page-nav` with composable slots and title press feedback | Active app and demo callers migrated; legacy exports retained |
-| [Bottom nav tab](#bottom-nav-tab) | Scroll variants implemented; Soon excluded | New `navigation.bottom-nav-tab`; app navigation unchanged |
-| [Bottom nav](#bottom-nav) | Blurred, symmetric bar with up to five tabs | New `navigation.bottom-nav`; host owns navigation and safe-area placement |
-| [Showcase item](#showcase-item) | Composable 56px row and handle-driven list; Category demo updated | New `settings.showcase-item` and `settings.showcase-list` |
+| [Page navigation](#page-navigation) | New `page-nav` with composable slots and title press feedback | Active app and demo callers migrated; legacy exports retained |
+| [Bottom nav tab](#bottom-nav-tab) | Scroll variants implemented; Soon excluded | New `bottom-nav-tab`; app navigation unchanged |
+| [Bottom nav](#bottom-nav) | Blurred, symmetric bar with up to five tabs | New `bottom-nav`; host owns navigation and safe-area placement |
+| [Showcase item](#showcase-item) | Composable 56px row and handle-driven list; Category demo updated | New `showcase-item` and `showcase-list` |
 | [Category](#category) | Unified, composable grouped/separated layouts; showcase added | Existing `:items` maps retained; new usage passes Hiccup children |
-| [Settings item](#settings-item) | Unified renderer with composable content, values, tags and actions; showcase added | `settings-item` translates legacy props into `settings.item`; no duplicate renderer |
+| [Settings item](#settings-item) | Unified renderer with composable content, values, tags and actions; showcase added | `settings-item` translates legacy props into `settings-item`; no duplicate renderer |
 | [Settings pieces](#settings-pieces) | Section label/title and Sort item unified; Page setting added; four showcases | Old flat exports alias the new implementations; Section Title uses counter/icon maps |
 | [Sort header](#sort-header) | Implemented with showcase | New `sort-header`; existing settings `sort-item` is a different component |
 | [Selector button](#selector-button) | Implemented with showcase | New `selector-button`; reuses Button and Checkbox |
@@ -35,20 +59,20 @@ defaulting to the existing alert symbol; existing calls need no migration.
 | [Link card](#link-card) | Corrected Profile Link card geometry, gradient and showcase | Active contact cards migrated to neutral content props |
 | [Link preview](#link-preview) | Implemented; Fold showcase checked | New `link-preview`; separate from Profile `link-card` |
 | [URL preview](#url-preview) | Implemented; Fold showcase checked | New `url-preview`; host owns metadata/loading/removal |
-| [Showcase card](#showcase-card) | Profile card with composable preview content | New `profile.showcase-card`; four showcase examples |
-| [Profile tile](#profile-tile) | Shared Community/Account card and loading states | New `profile.tile`; no separate entity variants |
-| [Profile card](#profile-card) | Single card without emoji hashes or identicon rings | New `profile.card`; showcase added |
+| [Showcase card](#showcase-card) | Profile card with composable preview content | New `showcase-card`; four showcase examples |
+| [Profile tile](#profile-tile) | Shared Community/Account card and loading states | New `profile-tile`; no separate entity variants |
+| [Profile card](#profile-card) | Single card without emoji hashes or identicon rings | New `profile-card`; showcase added |
 | [Profile input](#profile-input) | Implemented; Fold showcase verified | New `profile-input`; existing `title-input` remains unchanged |
 | [Drawer](#drawer) | Composable pieces and TrueSheet showcase implemented | Bare drawer caller migrated; old hyphenated exports retained |
 | [Avatar](#avatar) | New component implemented; visual parity work remains | No older exported avatar API to replace |
 | [Color picker](#color-picker) | `:blur?` explicitly forces dark + blur for its swatches | Existing prop retained; no call-site migration required |
 | [Counter](#counter) | Figma geometry/colors implemented; separate showcase | Existing calls remain valid; color stays context-only |
 | [Step](#step) | Figma geometry/colors implemented; separate showcase | Replace `:background :blur` with `:blur? true`; embedded callers migrated |
-| [Divider label](#dividers) | Corrected geometry; showcase added | `divider-label` → `divider.label`; active callers migrated |
-| [Divider line](#dividers) | Added dashed/blur variants; showcase added | `divider-line` → `divider.line`; active callers migrated |
-| [Divider new](#dividers) | New component and showcase | Use `divider.new` |
-| [Divider strength](#dividers) | New component and showcase | Use `divider.strength` |
-| [Option card](#option-card) | Unified shell component and showcase | Replace small/big exports with `shell.option-card` and `:variant` |
+| [Divider label](#dividers) | Corrected geometry; showcase added | `divider-label` → `divider-label`; active callers migrated |
+| [Divider line](#dividers) | Added dashed/blur variants; showcase added | `divider-line` → `divider-line`; active callers migrated |
+| [Divider new](#dividers) | New component and showcase | Use `divider-new` |
+| [Divider strength](#dividers) | New component and showcase | Use `divider-strength` |
+| [Option card](#option-card) | Unified shell component and showcase | Replace small/big exports with `option-card` and `:variant` |
 | [Audio](#audio) | Implemented; A14 captures shared | New grouped API; host owns audio |
 | [Browser](#browser) | Implemented; A14 captures shared | New grouped API + Favicon dependency |
 | [Banners](#banners) | Implemented; A14 captures shared | New grouped API; semantic/context colors |
@@ -62,17 +86,17 @@ defaulting to the existing alert symbol; existing calls need no migration.
 | [Dropdowns](#dropdowns) | Button/input triggers and showcases | New exports; network dropdown skipped |
 | [Info components](#info-components) | Implemented; layout/color corrections and three showcases | Existing calls remain compatible; prefer numeric size and :blur? |
 | [Empty state](#empty-state) | Layout/button corrections and showcase implemented | Existing callers remain compatible |
-| [List item](#list-item) | Unified row/card API and showcase implemented | Old `xquo/list` container moves to `xquo/list.view`; new rows use `xquo/list.item` |
-| [Markdown](#markdown) | Text/list-item and showcases implemented; Fold verified | New `markdown.text` and `markdown.list-item`; no parser or existing API migration |
+| [List item](#list-item) | Unified row/card API and showcase implemented | Existing `xquo/list` remains the container; new rows use `xquo/list-item` |
+| [Markdown](#markdown) | Text/list-item and showcases implemented; Fold verified | New `markdown-text` and `markdown-list-item`; no parser or existing API migration |
 
 ## Markdown
 
-`xquo/markdown.text` takes ordinary text/inline Text Hiccup children and `:type`
+`xquo/markdown-text` takes ordinary text/inline Text Hiccup children and `:type`
 (`:body` default, `:body-bold`, `:h1`, `:h2`, `:h3`, `:h3-regular`). It owns the
 measured paragraph/heading padding. `:style` targets its container, `:text-style`
 targets the native text, and native Text props such as `:selectable` pass through.
 
-`xquo/markdown.list-item` accepts `:title`, `:description`, optional `:step`
+`xquo/markdown-list-item` accepts `:title`, `:description`, optional `:step`
 (the complete Step props map plus `:value`), and `:blur?`. Omit `:step` for bullets.
 Use Step `:type :complete` for the highlighted Figma variant; customization color
 comes from context. `:title-props`/`:description-props` customize text; `:style`
@@ -81,9 +105,9 @@ with Hiccup controls. Inline rows supply 4 px gaps and wrap when needed; control
 retain their own props, callbacks, and blur flags.
 
 ```clojure
-[xquo/markdown.text {:type :h2} "Community guidelines"]
+[xquo/markdown-text {:type :h2} "Community guidelines"]
 
-[xquo/markdown.list-item
+[xquo/markdown-list-item
  {:step        {:value 1 :type :complete}
   :title       "Be respectful"
   :description ["Ask"
@@ -340,7 +364,7 @@ not an exhaustive screenshot comparison of every status/theme permutation.
 ## Showcase card
 
 ```clojure
-[xquo/profile.showcase-card {:title    "Communities"
+[xquo/showcase-card {:title    "Communities"
                              :on-press open-communities!}
  [my-community-preview]]
 ```
@@ -361,7 +385,7 @@ has no animated nodes; press feedback follows the library convention.
 instruction. This card deliberately accepts children; its demo composes existing
 Avatars and images with the inspected 32px size, 24px step and 2px clearance.
 When Preview List is implemented, replace this demo-only composition with it,
-as well as completing the pending `list.item` adapter. The card API stays unchanged.
+as well as completing the pending `list-item` adapter. The card API stays unchanged.
 
 Demo: **Showcase card**, four content examples, editable title, disabled control,
 and shared light/dark switching. Existing generic images are reused.
@@ -371,7 +395,7 @@ two navigation commands issued before the demo navigator was ready were correcte
 
 ## Link card
 
-`xquo/link-card` → `xquo/profile.link-card`. The existing implementation moved to
+The public export is `xquo/link-card`. Its existing implementation moved to
 `xquo.profile.link-card`; there is only one Link card implementation and export. Replace `:social-network` → `:title`,
 `:social-handle` → `:description`, `:gradient-color` → `:color`, and the ambiguous
 `:image` map with `:content {:type :icon :icon {...}}` or
@@ -379,7 +403,7 @@ two navigation commands issued before the demo navigator was ready were correcte
 profile contact-card composition now supplies these component props.
 
 ```clojure
-[xquo/profile.link-card {:title       "Website"
+[xquo/link-card {:title       "Website"
                  :description "wanderlight.example"
                  :content     {:type :icon :icon {:name :icon/link}}
                  :on-press    open-website!}]
@@ -413,7 +437,7 @@ runtime logs contained no errors.
 
 ## Profile tile
 
-`profile.tile` unifies Community (`1988:31312`) and Accounts (`2051:32616`).
+`profile-tile` unifies Community (`1988:31312`) and Accounts (`2051:32616`).
 Both use a 176 px cell with 8 px padding around a 160 × 160 px card. Radius 16,
 48 px avatar at (12,12), title at y=68 (Semibold 15/22), description at y=90
 (Medium 13/18), and footer at 12 px from the left/bottom. The optional cover is
@@ -422,12 +446,12 @@ body-colored clearance, without an identicon ring. Shadow is the source's
 Normal/Light/02 token in both themes. Body is White / Neutral 90.
 
 ```clojure
-[xquo/profile.tile
+[xquo/profile-tile
  {:title       "Wanderlight"
   :description "Member"
   :avatar      {:content {:type :image :image {:source portrait}}}
   :cover       {:type :image :image {:source cover-photo}}
-  :footer      [xquo/tag.standard {:size 24} "Joined"]
+  :footer      [xquo/tag-standard {:size 24} "Joined"]
   :on-press    open!}]
 ```
 
@@ -453,11 +477,11 @@ checked against Figma source/export; it was not separately captured on-device.
 
 ## Profile card
 
-`profile.card` lives in `xquo.profile.card.*`. It reuses Avatar, standard Tag,
+`profile-card` lives in `xquo.profile.card.*`. It reuses Avatar, standard Tag,
 Button and Text; the card owns no media loading or account state.
 
 ```clojure
-[xquo/profile.card
+[xquo/profile-card
  {:name        "Alex Morgan"
   :avatar      {:content {:type :image :image {:source portrait}}}
   :description "zQ3k83euenmcikw7474hfu73t5N"
@@ -496,7 +520,7 @@ Validation: scoped lint and development compilation pass. USB A14 captures cover
 the description and description-free layouts, the reused status tag and the
 registered Keycard SVG. No runtime errors were recorded in the final check.
 
-Profile-page queue: Community and Account cards now share `profile.tile`. Next
+Profile-page queue: Community and Account cards now share `profile-tile`. Next
 review Link card, then implement Showcase card one at a time. Select-profile stacks,
 Asset and Collectible cards are outside this requested pass.
 
@@ -531,7 +555,7 @@ retained rather than duplicating the design tool's cursor layers.
 ## Bottom nav
 
 ```clojure
-[xquo/navigation.bottom-nav
+[xquo/bottom-nav
  {:items [{:icon     {:name :icon/wallet}
            :active?  (= selected :wallet)
            :on-press open-wallet!}
@@ -565,7 +589,7 @@ container, disabled, theme, and customization-color controls.
 
 ## Bottom nav tab
 
-`navigation.bottom-nav-tab` lives under `xquo.navigation.bottom-nav-tab.*`.
+`bottom-nav-tab` lives under `xquo.navigation.bottom-nav-tab.*`.
 It implements only Nav Tab's `Position=Scroll` variants from `265:17944`;
 the `Soon`/Tag badge and Default-position variants are excluded.
 
@@ -643,8 +667,8 @@ embedded cards. Quiz, Status and Preview List remain separate components.
   Nested controls retain their own callbacks and are disabled with their row.
   `:blur?` adapts styling; the parent owns the backdrop blur.
 
-`list.view` retains the old `:items`/section renderer. The active application's
-13 old container calls were renamed to `list.view`; their behavior is preserved.
+`list` retains the old `:items`/section renderer. The active application's
+13 old container calls were renamed to `list`; their behavior is preserved.
 Legacy `simple-item` / `result-list` exports are retained for later migration.
 
 Dependencies: neutral circular initials now use the Wallet Avatar's measured
@@ -657,7 +681,7 @@ new bitmap assets or font files.
 **PREVIEW_LIST_SLOT_PENDING:** At the user's request, Preview List is deferred to
 its own turn. When `preview-list` is implemented, return here: add the `:preview`
 slot adapter, wire approval/contact examples that need it, and verify its spacing
-inside `list.item`. Until then, previews can be supplied through `:custom` Hiccup.
+inside `list-item`. Until then, previews can be supplied through `:custom` Hiccup.
 
 The showcase exposes one example for each of the ten agreed layout categories,
 plus content/slot controls, appearance, compact spacing, caption, active/selected,
@@ -736,14 +760,14 @@ are supported extensions, not additional Figma references.
 New exports; no existing dropdown API is replaced. The page-nav dropdown remains unchanged.
 
 ```clojure
-[xquo/dropdown.button {:type     :outline
+[xquo/dropdown-button {:type     :outline
                       :size     40
                       :content  {:type :icon :icon {:name :icon/calendar}}
                       :active?  open?
                       :on-press open-menu!}
  "Dropdown"]
 
-[xquo/dropdown.input {:label    "Account"
+[xquo/dropdown-input {:label    "Account"
                      :active?  open?
                      :blur?    true
                      :on-press open-menu!}
@@ -779,18 +803,18 @@ emoji imagery, as requested for showcase resources.
 
 Status: **implemented**. The following API was documented before implementation.
 
-Requested exports: `xquo/divider.label`, `xquo/divider.line`, `xquo/divider.new`,
-`xquo/divider.strength`, implemented under `xquo.divider.*` and re-exported by `xquo.core`.
+Requested exports: `xquo/divider-label`, `xquo/divider-line`, `xquo/divider-new`,
+`xquo/divider-strength`, implemented under `xquo.divider.*` and re-exported by `xquo.core`.
 Existing `divider-label` / `divider-line` calls and implementation imports in active `src/fc`
 and Xquo have been migrated. The old exports and namespace paths were removed.
 List configuration keys such as `:divider-label` and `:type :divider` remain unchanged.
 
 | Component | API documented before implementation | Change from existing |
 | --- | --- | --- |
-| `divider.label` | Existing `:title`, `:compact?`, `:chevron`, `:chevron-icon`, `:counter`, `:right`, `:divider-line?`, `:blur?`, `:collapsible?`, controlled `:open?` / `:initial-open?`, press callbacks, animation overrides and `:style` | Export/namespace rename only; preserve behavior and correct measured layout |
-| `divider.line` | `{:blur? ... :dashed? ... :style ...}`, plus native view props | Add theme-aware blur and dashed styling; rename export |
-| `divider.new` | `{:title "New messages" :style ...}`, plus native view props | New; title supplied by caller, color/theme inherited from context |
-| `divider.strength` | `{:status :weak :title "Weak" :style ...}`, plus native view props | New; status is `:informative` (default), `:alert`, `:very-weak`, `:weak`, `:okay`, `:strong`, `:very-strong`; title supplied by caller |
+| `divider-label` | Existing `:title`, `:compact?`, `:chevron`, `:chevron-icon`, `:counter`, `:right`, `:divider-line?`, `:blur?`, `:collapsible?`, controlled `:open?` / `:initial-open?`, press callbacks, animation overrides and `:style` | Export/namespace rename only; preserve behavior and correct measured layout |
+| `divider-line` | `{:blur? ... :dashed? ... :style ...}`, plus native view props | Add theme-aware blur and dashed styling; rename export |
+| `divider-new` | `{:title "New messages" :style ...}`, plus native view props | New; title supplied by caller, color/theme inherited from context |
+| `divider-strength` | `{:status :weak :title "Weak" :style ...}`, plus native view props | New; status is `:informative` (default), `:alert`, `:very-weak`, `:weak`, `:okay`, `:strong`, `:very-strong`; title supplied by caller |
 
 Label keeps compact/collapsible/top-line defaults true. Counter continues to select the left
 chevron. Label press and chevron animations remain. New/Strength are static indicators, not
@@ -839,11 +863,11 @@ JS-object pattern in `xquo.core` (as for `divider` and `shell`).
 
 ### Audio
 
-- `audio.soundtrack`: controlled `:progress` (0–1), optional display `:time`, `:state`
+- `audio-soundtrack`: controlled `:progress` (0–1), optional display `:time`, `:state`
   (`:default`, `:deleting`, `:listening`), `:warning?`, `:on-seek` and `:style`.
-- `audio.player`: `:state` (`:default`, `:playing`, `:loading`), `:time`, `:progress`,
+- `audio-player`: `:state` (`:default`, `:playing`, `:loading`), `:time`, `:progress`,
   `:on-press`, `:on-seek`, `:style`; reuses Soundtrack and Xquo Button.
-- `audio.recorder`: controlled recording/drag/playback state, `:time`, `:progress`,
+- `audio-recorder`: controlled recording/drag/playback state, `:time`, `:progress`,
   `:warning?`, `:on-record`, `:on-stop`, `:on-lock`, `:on-delete`, `:on-send`,
   `:on-play`, `:on-pause`, `:on-seek`, and optional `:on-state-change`.
   The host owns actual audio. Transient drag feedback belongs to the control.
@@ -851,21 +875,21 @@ JS-object pattern in `xquo.core` (as for `divider` and `shell`).
 
 ### Browser
 
-- `browser.dapp-item`: `:title`, standard `:image` map, `:on-press`, `:style`.
-- `browser.favorites`: `:items` containing dApp item props; composes dApp Item.
-- `browser.new-tab`: `:title`, `:on-press`, full `:button` props, `:style`.
-- `browser.input`: `:value`, `:on-change-text`, `:on-submit-editing`, `:image`,
+- `browser-dapp-item`: `:title`, standard `:image` map, `:on-press`, `:style`.
+- `browser-favorites`: `:items` containing dApp item props; composes dApp Item.
+- `browser-new-tab`: `:title`, `:on-press`, full `:button` props, `:style`.
+- `browser-input`: `:value`, `:on-change-text`, `:on-submit-editing`, `:image`,
   `:placeholder`, `:secure?`, `:blur?`, `:style`. Native input owns focus/typing/selection.
-- `browser.navigation`: full maps for `:input`, `:avatar`, `:back`, `:forward`, `:reload`,
+- `browser-navigation`: full maps for `:input`, `:avatar`, `:back`, `:forward`, `:reload`,
   plus `:blur?` and `:style`. Parent owns system insets and drawer presentation; actual Button/Avatar reused.
 - Dependency `favicon`: tagged `:content` image/initials, `:blur?`, `:style`, for its
   distinct 16 px geometry and 11 px typography. Reuse standard image maps.
 
 ### Calendar
 
-- `calendar.day` / `calendar.year`: selected/today/disabled flags where applicable,
+- `calendar-day` / `calendar-year`: selected/today/disabled flags where applicable,
   press callback, style, and label child. Context color/theme inherited.
-- `calendar.picker`: controlled ISO `:month` (YYYY-MM), `:mode :single|:range`, `:value`
+- `calendar-picker`: controlled ISO `:month` (YYYY-MM), `:mode :single|:range`, `:value`
   (ISO date or {:start ISO :end ISO}), `:on-change`, `:on-month-change`, `:today`,
   `:min-date`, `:max-date`, optional `:years`, preferred `:locale`, `:style`.
   Device Spanish/English locale by default, English fallback; Sunday first as in Figma.
@@ -874,49 +898,49 @@ JS-object pattern in `xquo.core` (as for `divider` and `shell`).
 
 ### Camera
 
-- `camera.shutter`: `:action :shutter|:confirm`, `:on-press`, `:disabled?`, `:style`.
-- `camera.controls`: controlled `:zoom`, `:zoom-options`, `:on-zoom-change`, `:flash?`,
+- `camera-shutter`: `:action :shutter|:confirm`, `:on-press`, `:disabled?`, `:style`.
+- `camera-controls`: controlled `:zoom`, `:zoom-options`, `:on-zoom-change`, `:flash?`,
   full `:flash` / `:flip` Button maps, full `:shutter` props, `:orientation`, `:style`.
-- `camera.crop`: `:confirm` shutter props, `:rotate` Button props, `:orientation`, `:style`.
+- `camera-crop`: `:confirm` shutter props, `:rotate` Button props, `:orientation`, `:style`.
   Host owns camera/media; controls reuse actual Xquo Buttons.
 - Dependency `segmented-tab`: numeric size 20/28, selected/disabled/blur flags,
   grey/dark-grey type, optional tagged symbol (icon/emoji/image), label child.
 
 ### Cards
 
-- `card.banner`: `:title`, `:description`, standard `:image`, `:on-press`, `:style`.
-- `card.wallet`: same props plus `:on-dismiss`; actual Xquo dismiss button.
+- `card-banner`: `:title`, `:description`, standard `:image`, `:on-press`, `:style`.
+- `card-wallet`: same props plus `:on-dismiss`; actual Xquo dismiss button.
   Two separate showcases with real Figma illustration assets.
 
 ### Community and Tag dependencies
 
-- `community.stat [props value]`: optional standard `:icon`, `:style`.
-- `community.role`: supplied `:label` and full ContextTag `:tag` map with `:label`.
-- `community.channel-action`: `:title`, `:icon`, optional `:counter`, `:disabled?`,
-  `:on-press`, `:style`; `community.channel-actions` composes supplied `:items` / `:columns`.
-- `community.main-card`: `:title`, `:description`, full `:avatar`, standard `:cover`,
+- `community-stat [props value]`: optional standard `:icon`, `:style`.
+- `community-role`: supplied `:label` and full ContextTag `:tag` map with `:label`.
+- `community-channel-action`: `:title`, `:icon`, optional `:counter`, `:disabled?`,
+  `:on-press`, `:style`; `community-channel-actions` composes supplied `:items` / `:columns`.
+- `community-main-card`: `:title`, `:description`, full `:avatar`, standard `:cover`,
   full `:permissions`, `:stats`, `:tags`, `:loading?`, `:on-press`, `:style`.
-- `community.token-gating`: one `:variant` selects `:community`, `:channel-list`,
+- `community-token-gating`: one `:variant` selects `:community`, `:channel-list`,
   `:channel-detail` or `:community-detail`. `:sections` contain supplied title/description
   and `:groups`; groups contain `:rows` of optional `:prefix` and Tag Asset `:items`.
   Optional complete `:header`, `:info`, `:button`, `:information` maps, `:footer-text`,
   `:separator-label` and `:style`. Eligibility/domain decisions remain host-owned.
-- `tag.standard [props label]`: numeric 24/32 size, tagged image/icon/emoji content,
+- `tag-standard [props label]`: numeric 24/32 size, tagged image/icon/emoji content,
   selected/disabled/blur flags, press props/style. Covers the Community prerequisite;
   unrelated Network/List Preview variant is deferred.
-- `tag.permissions`: `:groups` of token image maps and optional totals, 24/32 size,
+- `permissions-tag`: `:groups` of token image maps and optional totals, 24/32 size,
   `:locked?`, `:blur?`, `:more-groups?`, `:separator-label`, optional semantic
   `:background-color` override, `:style`. No eligibility evaluation.
-- `tag.asset`: one `:variant :token|:collectible`, standard `:image`, `:label`, 24/32 size,
+- `asset-tag`: one `:variant :token|:collectible`, standard `:image`, `:label`, 24/32 size,
   `:option` nil/hold/add/loading, `:blur?`, press props/style. Existing icons/loaders reused.
 
 ### dApps and Avatar dependency corrections
 
-- `dapp.list-card`: `:variant :account|:dapp|:smart-contract|:approval`, full `:avatar`,
+- `dapp-list-card`: `:variant :account|:dapp|:smart-contract|:approval`, full `:avatar`,
   `:title`, `:description`, `:description-icon`, `:action`, `:blur?`, `:on-press`, `:style`.
-- `dapp.group`: supplied `:header` props and `:items` of list-card props, `:blur?`, `:style`.
+- `dapp-group`: supplied `:header` props and `:items` of list-card props, `:blur?`, `:style`.
   Group and approvals Figma compositions share this implementation, with separate demos.
-- `dapp.activity`: `:title`, supplied `:timestamp`, standard `:icon`, optional semantic
+- `dapp-activity`: `:title`, supplied `:timestamp`, standard `:icon`, optional semantic
   `:status`, `:counter`, `:unread?`, `:blur?`, `:on-press`, `:style`; description children
   reuse ContextTag. Host owns transactions, balances, sorting and approval decisions.
 - Avatar status badges now additionally support pending/confirmed/finalized/error. At 32 px,
@@ -947,12 +971,12 @@ User explicitly requested skipping Code in this pass (2026-10-09). No implementa
 
 ### Banners
 
-- `banner.standard`: `:title`, optional `:icon` map / `:counter`, `:blur?`, `:on-press`,
+- `banner-standard`: `:title`, optional `:icon` map / `:counter`, `:blur?`, `:on-press`,
   native pressable props and `:style`. Context color at 20%/40% idle/pressed; real Counter.
-- `banner.alert`: `:title`, optional standard `:icon` map, full `:button` map with
+- `banner-alert`: `:title`, optional standard `:icon` map, full `:button` map with
   `:label`, and `:style`; semantic danger treatment, actual Button defaults to
   danger/24. The icon defaults to alert/16 and preserves caller overrides.
-- `banner.global`: `:items` of `{:type :error|:alert :title ...}` and `:style`.
+- `banner-global`: `:items` of `{:type :error|:alert :title ...}` and `:style`.
   One row or stack, semantic danger/warning, host-owned system insets.
 
 ## Pending component implementations
@@ -1174,10 +1198,10 @@ implicit material tint. Theme and ordinary view props remain available.
 
 ## Page navigation
 
-Implemented `navigation.page-nav` under `xquo.navigation.page-nav.*`.
+Implemented `page-nav` under `xquo.navigation.page-nav.*`.
 
 ```clojure
-[xquo/navigation.page-nav
+[xquo/page-nav
  {:left   {:icon {:name :icon/arrow-left} :on-press back!}
   :center {:title       "General"
            :description "Online"
@@ -1188,7 +1212,7 @@ Implemented `navigation.page-nav` under `xquo.navigation.page-nav.*`.
            :on-press    open-details!}
   :right  [{:icon {:name :icon/options} :on-press menu!}]
   :blur?  true}
- [xquo/banner.standard {:title "Community information" :blur? true}]]
+ [xquo/banner-standard {:title "Community information" :blur? true}]]
 ```
 
 - `:left`: complete Button props (optional `:label`) or custom Hiccup.
@@ -1219,7 +1243,7 @@ enables that feedback, using shared timing and animated text color. There is no
 public pressed-state prop or global bar press handler.
 
 Migration applied to active `src/fc` and demo callers:
-`page-nav` -> `navigation.page-nav`; `:background :blur/:photo` -> `:blur?/:photo?`;
+`page-nav` -> `page-nav`; `:background :blur/:photo` -> `:blur?/:photo?`;
 `:left-content` -> `:left`; omit `:center {:type :no-title}`; remove `:type :title`;
 replace `:center {:type :custom :custom-content ...}` with the Hiccup itself.
 Old left-action/title helpers were replaced with Button/Text. Legacy exports remain
@@ -1293,30 +1317,31 @@ Implemented; the API was recorded before implementation. New grouped exports liv
 under `xquo.drawer.*`. See [Drawer usage](drawer-usage.md) for registration,
 opening, closing and composition.
 
-- `drawer.content`: children inside a TrueSheet; `:theme`, `:blur?`, `:handle?`, `:style`.
+- `drawer-content`: children inside a TrueSheet; `:theme`, `:blur?`, `:handle?`, `:style`.
   Owns the single backdrop and 20 px space under the native grabber. TrueSheet owns
   presentation, rounded frame and system insets. Dark blur uses the existing blur view.
-- `drawer.screen-options`: builds TrueSheet navigation options with the matching theme,
+- `drawer-screen-options`: builds TrueSheet navigation options with the matching theme,
   background, 20 px corner radius and 32×4 grabber. Extra TrueSheet options are preserved.
-- `drawer.top`: `:title`, `:description`, tagged `:content` (icon/image/avatar),
+- `drawer-top`: `:title`, `:description`, tagged `:content` (icon/image/avatar),
   `:title-icon`, `:description-icon`, `:trailing-icon`, full `:button`, `:counter`,
   `:context-tags`, `:compact?`, `:blur?`, `:style`. No built-in handle or sheet frame.
-- `drawer.action`: `:title`, `:description`, tagged `:content` (icon/image),
+- `drawer-action`: `:title`, `:description`, tagged `:content` (icon/image),
   `:action` (nil/arrow/toggle/input), full `:input`, `:selected?`, `:on-select`,
   `:on-press`, `:color`, `:danger?`, `:disabled?`, `:blur?`, `:style`.
-- `drawer.actions`: `:items` of action maps and optional `:divider` entries.
+- `drawer-actions`: `:items` of action maps and optional `:divider` entries.
   Actions own the 8 px horizontal inset; the group applies bottom padding once.
-- `drawer.divider`: reuses Divider Line with the drawer's measured 8/8 vertical
+- `drawer-divider`: reuses Divider Line with the drawer's measured 8/8 vertical
   spacing, so multiple action sections do not accumulate extra margins.
-- `drawer.label`: `:label`, optional `:counter`, `:blur?`, `:style`.
-- `drawer.body`: children, with 20 px horizontal and 12 px bottom spacing;
-  string children use the measured 13 px body typography.
-- `drawer.bottom-actions`: existing full `:buttons` maps plus `:label`, optional
+- `drawer-label`: `:label`, optional `:counter`, `:blur?`, `:style`.
+- `drawer-body`: children, with 20 px horizontal, 4 px top and 12 px bottom spacing;
+  string children use primary 15 px body typography. Remove caller padding/font
+  workarounds; keep the default `drawer-top` spacing unless the reference specifies Compact.
+- `drawer-bottom-actions`: existing full `:buttons` maps plus `:label`, optional
   `:description` map (`:position`, `:status`, `:text`), real `:context-tag` props,
   `:scroll?`, `:blur?`, `:style`. Defaults to 40 px buttons while preserving overrides.
-- `drawer.bottom-context`: `:left` / `:right` vectors of complete button maps,
+- `drawer-bottom-context`: `:left` / `:right` vectors of complete button maps,
   defaulting to 32 px outline buttons, plus `:blur?` and `:style`.
-- `drawer.permissions-context`: string/renderable children or a full `:button` map,
+- `drawer-permissions-context`: string/renderable children or a full `:button` map,
   `:blur?`, `:style`; owns its 20/12 px horizontal/vertical spacing.
 
 The Figma "Drawer buttons" sign-in/new-user panels are excluded at the user's request.
@@ -1467,13 +1492,13 @@ continues to apply. The surrounding screen theme is unchanged.
 
 ## Option card
 
-Status: **unified component implemented**. Export: `xquo/shell.option-card`.
+Status: **unified component implemented**. Export: `xquo/option-card`.
 Implementation: `xquo.shell.option-card.view`; one showcase with a `:variant` selector.
 
 | Previous call | Replacement |
 | --- | --- |
-| `xquo/shell.small-option-card` | `xquo/shell.option-card` with `:variant :small` (default) |
-| `xquo/shell.big-option-card` | `xquo/shell.option-card` with `:variant :big` |
+| `xquo/shell.small-option-card` | `xquo/option-card` with `:variant :small` (default) |
+| `xquo/shell.big-option-card` | `xquo/option-card` with `:variant :big` |
 
 `:variant` selects the layout; `:size` is reserved for numeric dimensions.
 The separate exports, namespaces and showcase routes were removed. No active app calls
@@ -1491,21 +1516,21 @@ props plus `:label`, and renders the actual Xquo button. It still supplies butto
 
 API recorded before component implementation:
 
-- `notification.toast`: `:type` (`:positive`, `:negative`, `:neutral`), optional
+- `notification-toast`: `:type` (`:positive`, `:negative`, `:neutral`), optional
   standard `:icon` map, full `:button` map with `:label`, native props and `:style`;
   message is the Hiccup child. Always blurs its backdrop.
-- `notification.in-app`: `:title`, optional `:description` (text or Hiccup), tagged
+- `notification-in-app`: `:title`, optional `:description` (text or Hiccup), tagged
   `:content` (`:avatar` with its full avatar map, or `:icon`), `:attachment` with
   `:type :photos` and `:images`, or `:sticker`/`:gif` and an `:image` map, `:context-tag`, full `:buttons`
   maps with labels, `:on-press`, `:style`. Reuses Avatar, Button and Context Tag.
 - Both inherit the surrounding Xquo theme: dark/shell uses white-70; light uses
   neutral-80-70. Each has one actual blur-40 backdrop, not a glass effect.
-- `notification.provider` wraps the navigation tree once and presents a native
+- `notification-provider` wraps the navigation tree once and presents a native
   overlay above TrueSheet drawers, including their exit animations. A regular
   Clojure atom holds the host's callbacks; rendered state stays local to the host.
   There is no separate notification React context.
   See [Notification usage](notification-usage.md).
-- `notification.use-notifications` returns `{:show! ... :dismiss! ...}`. `show!`
+- `use-notifications` returns `{:show! ... :dismiss! ...}`. `show!`
   takes component Hiccup and optional `{:duration 5000 :on-dismiss callback}`,
   preserves the caller's theme/color and returns an id. Explicit `:duration nil`
   persists until swipe/programmatic dismissal. `dismiss!` accepts that id.
@@ -1513,7 +1538,7 @@ API recorded before component implementation:
   downward drag to the stack and starts a fresh duration. Upward swipe dismisses.
 
 Migration: the old bare `[xquo/notification props message]` becomes
-`[xquo/notification.toast props message]`. Types lose the `notification/` prefix;
+`[xquo/notification-toast props message]`. Types lose the `notification/` prefix;
 `:glass?` is removed because both new components use backdrop blur. Top placement and stack
 spacing belong to the notification host. Toasts keep 12 px side margins; in-app
 notifications keep 8 px. `:style` replaces the old `:container-style` override. There are
@@ -1596,8 +1621,8 @@ pixel-diff across all variants.
 
 Canonical namespaces are `xquo.settings.section-label`, `.section-title`, `.sort-item`,
 and `.page-setting` (each with `view`/`style`). Public exports are
-`xquo/settings.section-label`, `settings.section-title`, `settings.sort-item`, and
-`settings.page-setting`. Existing flat `section-label`, `section-title`, and
+`xquo/section-label`, `section-title`, `sort-item`, and
+`page-setting`. Existing flat `section-label`, `section-title`, and
 `sort-item` exports point at the same functions; internal consumers were moved.
 
 - **Section label:** `:label`, optional `:description`, `:counter` text, `:blur?`.
@@ -1627,14 +1652,14 @@ Section Label descriptions may wrap. Dedicated showcases share theme controls.
 
 ## Settings item
 
-`xquo/settings.item` is the canonical renderer in `xquo.settings.item.view`.
-`xquo/settings-item` remains a compatibility adapter in `xquo.settings.item.legacy`;
+`xquo/settings-item` is the canonical renderer in `xquo.settings.item.view`.
+`xquo/legacy-settings-item` remains a compatibility adapter in `xquo.settings.item.legacy`;
 Category and existing app/demo consumers use the same new renderer through that adapter.
 Removed the old component/style implementation. Divider Label and Result List imports
 were updated to preserve their existing shared feedback dependencies.
 
 ```clojure
-[xquo/settings.item {:title       "Communities"
+[xquo/settings-item {:title       "Communities"
                      :description "Manage memberships"
                      :content     {:type :icon
                                    :icon {:name :icon/users}}
@@ -1702,11 +1727,11 @@ Item and future Showcase Item need no component registry or hardcoded item enum.
 ```clojure
 [xquo/category {:label "Preferences"
                  :blur? blur?}
- [xquo/settings.item {:title "Appearance"
+ [xquo/settings-item {:title "Appearance"
                       :action {:type :arrow}
                       :blur? blur?
                       :on-press open-appearance!}]
- [xquo/settings.item {:title "Notifications"
+ [xquo/settings-item {:title "Notifications"
                       :action {:type :selector
                                :selector {:selected? enabled?
                                           :on-select set-enabled!}}
@@ -1734,7 +1759,7 @@ Category does not inspect/rewrite arbitrary child Hiccup or sort the collection.
   Category renderer; no application migration is required immediately.
 
 Category initially implemented only the separated layout. Showcase Item and handle
-reordering are now available through `settings.showcase-item` and `settings.showcase-list`;
+reordering are now available through `showcase-item` and `showcase-list`;
 Category itself still only handles composition and layout. The demo
 uses real Settings Items in both layouts, with a mixed-row option to demonstrate
 content-driven heights and selectors. The Category showcase now also offers the real 56px Showcase rows and their drag handles.
@@ -1747,7 +1772,7 @@ No runtime errors were recorded during the check. Showcase Item has its own subs
 
 ## Showcase item
 
-`xquo/settings.showcase-item` is the presentation component; no account/network or
+`xquo/showcase-item` is the presentation component; no account/network or
 community enums are required. Height 56, radius 16, horizontal padding 12,
 vertical padding 8, main gap 12; 32px default media, Medium15/22 title,
 Regular13/18 description, 20px actions with 4px gaps.
@@ -1778,7 +1803,7 @@ Regular13/18 description, 20px actions with 4px gaps.
   and drop backgrounds follow the inspected theme tokens. No emoji hashes/rings.
 
 ```clojure
-[xquo/settings.showcase-item {:title "Travel fund"
+[xquo/showcase-item {:title "Travel fund"
                               :description "0x39c…Bd2"
                               :description-props {:font :font/monospace-13}
                               :content {:type :avatar
@@ -1789,7 +1814,7 @@ Regular13/18 description, 20px actions with 4px gaps.
                               :on-press open-item!}]
 ```
 
-`xquo/settings.showcase-list` wires continuous handle dragging, animated row
+`xquo/showcase-list` wires continuous handle dragging, animated row
 placement, scrolling, cancellation and a single reorder callback after release.
 Props: `:items` (Showcase Item props maps with stable unique `:id`), `:key-fn`
 (default `:id`), `:on-reorder` (new item vector), `:blur?`, optional stable
@@ -1800,7 +1825,7 @@ The host supplies a bounded height. It works inside separated Category:
 ```clojure
 [xquo/category {:label "Showcase" :separated? true :blur? blur?}
  [:rn/view {:style {:height 296}}
-  [xquo/settings.showcase-list {:items items
+  [xquo/showcase-list {:items items
                                 :on-reorder set-items!
                                 :blur? blur?}]]]
 ```
@@ -1837,7 +1862,7 @@ provided. Collections receive ordinary Hiccup children and optional fixed `:righ
 
 The previous standard, asset, permissions and context tag renderers/styles were
 removed. Their namespace entry points are compatibility adapters, and the existing
-`tag.standard`, `tag.asset`, `tag.permissions` properties and `context-tag` export
+`tag-standard`, `asset-tag`, `permissions-tag` properties and `context-tag` export
 remain available. Existing app callers therefore render through the unified path;
 new integrations should use `xquo/tag` and the documented generic props.
 
@@ -1944,7 +1969,7 @@ controlled preview to 75%. No Progress bar runtime errors were logged.
 
 ## Tabs
 
-Implemented `tab.item`, `tab.segmented-item`, `tab.list` and `tab.segmented` under
+Implemented `tab-item`, `tab-segmented-item`, `tab-list` and `tab-segmented` under
 `xquo.tab.*`. Tabs and Tabs Swipe are one list API, with an optional arbitrary-length
 `:actions` vector. Segmented controls use an animated shared indicator. Account
 Selector is excluded. See [Tab usage](tab-usage.md) for the API and migration.

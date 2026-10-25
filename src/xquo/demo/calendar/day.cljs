@@ -16,7 +16,7 @@
         [color set-color!]        (react/use-state nil)]
     [context/provider {:color color}
      [screen/screen {:title   "Calendar day"
-                     :preview [xquo/calendar.day {:selected? selected?
+                     :preview [xquo/calendar-day {:selected? selected?
                                                   :today?    today?
                                                   :disabled? disabled?
                                                   :on-press  on-press!

@@ -7,6 +7,7 @@
 (def icon-size {14 12 16 12 20 12 24 12 32 20})
 (def more-size {14 12 16 12 20 12 24 16 32 20})
 (def media-size {14 10 16 12 20 16 24 20 32 28})
+(def stack-overlap {16 3.2 20 4 28 8})
 (def radius {10 3 12 4 14 4 16 6 20 6 24 8 28 8 32 10})
 (def count-font {14 :font/medium-11 16 :font/medium-11 20 :font/medium-11 24 :font/medium-11 32 :font/medium-13})
 
@@ -113,41 +114,45 @@
   (if (= shape :squircle) (radius size) (/ size 2)))
 
 (defn layout [size shape variant content label? left? right? badge? gap]
-  (let [{:keys [type]} content
-        count?         (= type :count)
-        outlined?      (or (= variant :outline) (and (= variant :tinted) (= shape :squircle)))
-        edge?          (and (not outlined?) (or (#{:image :avatar :stack :groups} type) (:background-color content)))
-        bare?          (and (not label?) (not left?) (not right?) (not (#{:stack :groups} type)))
-        small?         (<= size 20)
-        left           (cond
-                         bare? 0
-                         small? 4
-                         (= type :groups) 4
-                         edge? 2
-                         (and outlined? (#{:image :avatar} type) (= size 32)) 6
-                         (and outlined? (#{:image :avatar} type)) 4
-                         (and outlined? (= shape :squircle)) 6
-                         (and (= size 32) content) 10
-                         (= size 32) 12
-                         :else 8)
-        right          (cond
-                         bare? 0
-                         small? 4
-                         (and edge? (not label?) (not right?)) 2
-                         (and (= type :image) (= size 24) (or badge? (= shape :rounded))) 10
-                         (and outlined? (= shape :squircle)) 6
-                         (= size 32) 12
-                         :else 8)
-        gap            (or gap (cond
-                                 small? 2
-                                 (#{:groups :stack} type) 4
-                                 (and edge? (= size 32)) 8
-                                 (and (= type :image) edge?) 6
-                                 (and (= size 32) (= type :icon)) 2
-                                 :else 4))
-        width          (cond
-                         (and count? (:value content) (>= (:value content) 10)) (+ size 8)
-                         bare? size)]
+  (let [{:keys [type]}  content
+        count?          (= type :count)
+        outlined?       (or (= variant :outline) (and (= variant :tinted) (= shape :squircle)))
+        edge?           (and (not outlined?) (or (#{:image :avatar :stack :groups} type) (:background-color content)))
+        bare?           (and (not label?) (not left?) (not right?) (not (#{:stack :groups} type)))
+        small?          (<= size 20)
+        compact-avatar? (and (= size 20) (#{:avatar :stack} type) (= variant :filled))
+        left            (cond
+                          bare? 0
+                          compact-avatar? 2
+                          small? 4
+                          (= type :groups) 4
+                          edge? 2
+                          (and outlined? (#{:image :avatar} type) (= size 32)) 6
+                          (and outlined? (#{:image :avatar} type)) 4
+                          (and outlined? (= shape :squircle)) 6
+                          (and (= size 32) content) 10
+                          (= size 32) 12
+                          :else 8)
+        right           (cond
+                          bare? 0
+                          (and compact-avatar? (not label?) (not right?)) 2
+                          compact-avatar? 6
+                          small? 4
+                          (and edge? (not label?) (not right?)) 2
+                          (and (= type :image) (= size 24) (or badge? (= shape :rounded))) 10
+                          (and outlined? (= shape :squircle)) 6
+                          (= size 32) 12
+                          :else 8)
+        gap             (or gap (cond
+                                  small? 2
+                                  (#{:groups :stack} type) 4
+                                  (and edge? (= size 32)) 8
+                                  (and (= type :image) edge?) 6
+                                  (and (= size 32) (= type :icon)) 2
+                                  :else 4))
+        width           (cond
+                          (and count? (:value content) (>= (:value content) 10)) (+ size 8)
+                          bare? size)]
     (style {:height          size
             :width           width
             :min-width       size
@@ -184,6 +189,9 @@
           :overflow         :hidden
           :align-items      :center
           :justify-content  :center}))
+
+(defstyle unclipped-icon
+  {:overflow :visible})
 
 (defn emoji [size]
   (style {:font-size (* size 0.75) :line-height size :include-font-padding false :text-align :center}))

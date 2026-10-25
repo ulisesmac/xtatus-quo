@@ -109,7 +109,8 @@
           description))]]))
 
 (defn page-nav [{:keys [left center right blur? photo?] :as props} & children]
-  (let [centered?                      (or (vector? center) (= (:text-align center) :center))
+  (let [drawer?                        (context/use-in-drawer?)
+        centered?                      (or (vector? center) (= (:text-align center) :center))
         [left-width set-left-width!]   (react/use-state 32)
         [right-width set-right-width!] (react/use-state 32)
         side-width                     (when centered? (max (if left left-width 0)
@@ -119,7 +120,7 @@
     (into [:rn/view (-> props
                         (dissoc :left :center :right :blur? :photo?)
                         (assoc :style (rn.utils/add-styles style/container (:style props))))
-           [:rn/view {:style style/row}
+           [:rn/view {:style [style/row (when drawer? style/drawer-row)]}
             (when (or left (and centered? (seq right)))
               [:rn/view {:style (style/side side-width nil)}
                [:rn/view {:on-layout (when centered? measure-left!) :style style/actions}

@@ -17,7 +17,7 @@
         [blur? set-blur!]         (react/use-state false)]
     [screen/screen {:title   "Tag standard"
                     :blur?   blur?
-                    :preview [xquo/tag.standard {:size      size
+                    :preview [xquo/tag-standard {:size      size
                                                  :content   (case content
                                                               :image {:type :image :image {:source assets/illustration}}
                                                               :icon {:type :icon :icon {:name :icon/placeholder}}

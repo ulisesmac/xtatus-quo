@@ -122,6 +122,11 @@
 (def soft-initials-font
   (assoc initials-font 20 :font/medium-11 48 :font/semibold-15))
 
+(defstyle small-initials
+  {:font-size      8.8
+   :line-height    12.5
+   :letter-spacing -0.044})
+
 (defstyle notification-initials
   {:font-size      14.25
    :line-height    19.2375
@@ -141,12 +146,20 @@
 (def ^:private channel-emoji-size
   (assoc emoji-size 64 32))
 
+(def ^:private native-emoji-font-size
+  {32 15})
+
 (defn emoji [size shape]
-  (let [sizes (if (= shape :circle) channel-emoji-size emoji-size)]
-    (style {:font-size            (sizes size)
-            :line-height          size
+  (let [sizes      (if (= shape :circle) channel-emoji-size emoji-size)
+        font-size  (native-emoji-font-size size)
+        frame-size (when font-size (sizes size))]
+    (style {:width                frame-size
+            :height               frame-size
+            :font-size            (or font-size (sizes size))
+            :line-height          (or frame-size size)
             :include-font-padding false
-            :text-align           :center})))
+            :text-align           :center
+            :text-align-vertical  :center})))
 
 (defn emoji-image [size shape]
   (let [sizes      (if (= shape :circle) channel-emoji-size emoji-size)

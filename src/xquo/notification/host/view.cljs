@@ -11,12 +11,12 @@
   (let [{:keys [dismiss!]} @controller]
     (dismiss! id)))
 
-(defn- item [{:keys [id content duration dismissing? on-dismiss top offset measure! remove!]}]
+(defn- item [{:keys [instance-id content duration dismissing? on-dismiss top offset measure! remove!]}]
   (let [removed!                           (react/use-callback (fn [reason]
-                                                                 (remove! id)
+                                                                 (remove! instance-id)
                                                                  (when on-dismiss (on-dismiss (keyword reason))))
-                                                               [id remove! on-dismiss])
-        measured!                          (react/use-callback #(measure! id %) [id measure!])
+                                                               [instance-id remove! on-dismiss])
+        measured!                          (react/use-callback #(measure! instance-id %) [instance-id measure!])
         [gesture animated-style on-layout] (worklets/use-notification-motion duration
                                                                              (+ top 8)
                                                                              offset
@@ -33,30 +33,44 @@
   (let [[items set-items!] (react/use-state [])
         top                (safe-area/use-top)
         show!              (react/use-callback (fn [content options]
-                                                 (let [id (random-uuid)]
+                                                 (let [instance-id (random-uuid)
+                                                       id          (:id options instance-id)
+                                                       entry       (assoc options
+                                                                          :id          id
+                                                                          :instance-id instance-id
+                                                                          :content     content
+                                                                          :duration    (:duration options 5000))]
                                                    (set-items! (fn [items]
-                                                                 (into [(assoc options
-                                                                               :id       id
-                                                                               :content  content
-                                                                               :duration (:duration options 5000))]
-                                                                       items)))
+                                                                 (if (some #(= id (:id %)) items)
+                                                                   (mapv (fn [current]
+                                                                           (cond-> current
+                                                                             (= id (:id current)) (assoc :dismissing? true
+                                                                                                        :replacement entry)))
+                                                                         items)
+                                                                   (into [entry] items))))
                                                    id))
                                                [])
         dismiss!           (react/use-callback (fn [id]
                                                  (set-items! (fn [items]
                                                                (mapv (fn [entry]
                                                                        (cond-> entry
-                                                                         (= id (:id entry)) (assoc :dismissing? true)))
+                                                                         (= id (:id entry)) (assoc :dismissing? true)
+                                                                         (= id (:id entry)) (dissoc :replacement)))
                                                                      items))))
                                                [])
-        remove!            (react/use-callback (fn [id]
+        remove!            (react/use-callback (fn [instance-id]
                                                  (set-items! (fn [items]
-                                                               (filterv #(not= id (:id %)) items))))
+                                                               (into []
+                                                                     (keep (fn [entry]
+                                                                             (if (= instance-id (:instance-id entry))
+                                                                               (:replacement entry)
+                                                                               entry)))
+                                                                     items))))
                                                [])
-        measure!           (react/use-callback (fn [id height]
+        measure!           (react/use-callback (fn [instance-id height]
                                                  (set-items! (fn [items]
                                                                (mapv (fn [entry]
-                                                                       (if (= id (:id entry))
+                                                                       (if (= instance-id (:instance-id entry))
                                                                          (assoc entry :height height)
                                                                          entry))
                                                                      items))))
@@ -78,7 +92,7 @@
                                         :style          style/root}
          [:rn/view {:pointer-events :box-none :style style/stack}
           (for [[entry offset] (map vector items offsets)]
-            ^{:key (str (:id entry))}
+            ^{:key (str (:instance-id entry))}
             [item (assoc entry
                          :top      top
                          :offset   offset

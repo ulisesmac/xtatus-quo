@@ -11,7 +11,7 @@
 
 (defn options [props]
   (let [params (nav/->clj-nav-params (j/get-in props [:route :params]))]
-    (xquo/drawer.screen-options (assoc (select-keys params [:theme :blur? :handle?])
+    (xquo/drawer-screen-options (assoc (select-keys params [:theme :blur? :handle?])
                                        :detents     [:auto]
                                        :dismissible (:handle? params)
                                        :draggable   (:handle? params)))))
@@ -24,8 +24,7 @@
         close!                    (react/use-callback (fn [] (pressed!) (go-back)) [go-back])]
     (case part
       :top
-      [xquo/drawer.top {:title        title
-                        :compact?     (= (second (:pieces params)) :body)
+      [xquo/drawer-top {:title        title
                         :description  (when (not= leading :tags) description)
                         :content      (case leading
                                         :icon {:type :icon :icon {:name :icon/file}}
@@ -42,13 +41,13 @@
                         :blur?        blur?}]
 
       :label
-      [xquo/drawer.label {:label "Drawer label" :blur? blur?}]
+      [xquo/drawer-label {:label "Drawer label" :blur? blur?}]
 
       :body
-      [xquo/drawer.body {:blur? blur?} description]
+      [xquo/drawer-body {:blur? blur?} description]
 
       :actions
-      [xquo/drawer.actions {:blur? blur?
+      [xquo/drawer-actions {:blur? blur?
                             :items [{:title     "Action"
                                      :content   {:type :icon :icon {:name :icon/browser}}
                                      :action    action-type
@@ -68,7 +67,7 @@
                                      :on-press pressed!}]}]
 
       :permissions-context
-      [xquo/drawer.permissions-context {:blur? blur?}
+      [xquo/drawer-permissions-context {:blur? blur?}
        "Hold"
        [xquo/tag {:variant  :filled
                   :content  {:type :image :image {:source assets/illustration}}
@@ -78,13 +77,13 @@
        "to post"]
 
       :bottom-context
-      [xquo/drawer.bottom-context {:blur? blur?
+      [xquo/drawer-bottom-context {:blur? blur?
                                    :left  [{:icon {:name :icon/options} :on-press pressed!}]
                                    :right [{:icon {:name :icon/link} :on-press pressed!}
                                            {:icon {:name :icon/share} :on-press pressed!}]}]
 
       :bottom-actions
-      [xquo/drawer.bottom-actions {:blur?       blur?
+      [xquo/drawer-bottom-actions {:blur?       blur?
                                    :buttons     (cond-> []
                                                   two-buttons? (conj {:label "Cancel" :on-press close!})
                                                   :always (conj {:label    (if (:handle? params) "Request to join" "Close")
@@ -109,7 +108,7 @@
                  (and (not (:handle? params))
                       (not (some #{:bottom-actions} (:pieces params))))
                  (conj :bottom-actions))]
-    (into [xquo/drawer.content (select-keys params [:theme :blur? :handle?])]
+    (into [xquo/drawer-content (select-keys params [:theme :blur? :handle?])]
           (map (fn [part]
                  [piece (assoc params :part part)]))
           pieces)))

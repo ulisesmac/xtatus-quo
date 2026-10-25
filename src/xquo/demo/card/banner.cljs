@@ -13,7 +13,7 @@
         [description set-description!] (react/use-state "Your favourite communities")
         [image set-image!]             (react/use-state :communities)]
     [screen/screen {:title   "Card banner"
-                    :preview [xquo/card.banner {:title       title
+                    :preview [xquo/card-banner {:title       title
                                                 :description description
                                                 :image       {:source (if (= image :communities)
                                                                         assets/discover-communities

@@ -4,8 +4,8 @@ Account Selector is excluded. All implementations live under `xquo.tab.*`.
 
 ## Individual items
 
-`[xquo/tab.item props label]` renders the separate tab at `:size` 24 or 32 (default).
-`[xquo/tab.segmented-item props label]` renders a segment at 20 or 28 (default).
+`[xquo/tab-item props label]` renders the separate tab at `:size` 24 or 32 (default).
+`[xquo/tab-segmented-item props label]` renders a segment at 20 or 28 (default).
 Both share:
 
 - `:type`: `:grey` (default) or `:dark-grey`.
@@ -29,19 +29,19 @@ selection and initially uses `:default-selected` or the first item. `:size` is
 `:style`. Per-item media/style/disabled overrides remain available.
 
 ```clojure
-[xquo/tab.list {:items     [{:id :all :label "All"}
+[xquo/tab-list {:items     [{:id :all :label "All"}
                            {:id :unread :label "Unread" :counter {:value 5}}]
                :selected  selected
                :on-select select!}]
 
-[xquo/tab.segmented {:items     [{:id :day :label "Day"}
+[xquo/tab-segmented {:items     [{:id :day :label "Day"}
                                 {:id :week :label "Week"}
                                 {:id :month :label "Month"}]
                     :selected  selected
                     :on-select select!}]
 ```
 
-`tab.list` covers both **Tabs** and **Tabs Swipe**. It scrolls horizontally with
+`tab-list` covers both **Tabs** and **Tabs Swipe**. It scrolls horizontally with
 20px leading padding, 12px vertical padding and 12px gaps. Optional `:actions`
 accepts any number of full Button maps plus `:label`; defaults are Outline and the
 list size. The actions stay separate from scrolling tabs, with 16px leading/20px
@@ -50,7 +50,7 @@ retain space. `:scroll-props` customizes the tab ScrollView. Android uses a 64px
 native fading edge beside actions; this fade is not implemented on iOS.
 
 ```clojure
-[xquo/tab.list {:items     items
+[xquo/tab-list {:items     items
                :selected  selected
                :on-select select!
                :actions   [{:icon {:name :icon/add} :on-press add!}
@@ -58,7 +58,7 @@ native fading edge beside actions; this fade is not implemented on iOS.
                            {:icon {:name :icon/options} :on-press options!}]}]
 ```
 
-`tab.segmented` owns 20px horizontal/8px vertical outer padding and a shared track
+`tab-segmented` owns 20px horizontal/8px vertical outer padding and a shared track
 with 2px inset. Size32 uses 28px segments and 2px gaps; size24 uses 20px segments
 without gaps. The single selection indicator slides for 300ms using the shared
 state-change timing. Segment backgrounds stay transparent inside the track,
@@ -67,9 +67,9 @@ avoiding doubled opacity on blur. Selection is independent of page navigation.
 ## Migration
 
 `segmented-tab` remains an adapter: `:symbol` becomes `:content`, and `:label-style`
-becomes `[:label-props :style]`. Camera zoom now uses `tab.segmented-item` directly.
+becomes `[:label-props :style]`. Camera zoom now uses `tab-segmented-item` directly.
 `unified-tab` keeps its existing `:selected-tab`, `:initial-selected`, callback and
-swipe-content contract, but its bar renders through `tab.segmented`. The existing
+swipe-content contract, but its bar renders through `tab-segmented`. The existing
 page gesture worklet and its continuous indicator position are preserved. The
 old namespaces only forward to the implementation under `tab.*`.
 

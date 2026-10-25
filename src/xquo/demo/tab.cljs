@@ -13,10 +13,10 @@
   {:item "Tab item" :list "Tab list" :segmented-item "Tab segmented item" :segmented "Tab segmented"})
 
 (def ^:private components
-  {:item           xquo/tab.item
-   :list           xquo/tab.list
-   :segmented-item xquo/tab.segmented-item
-   :segmented      xquo/tab.segmented})
+  {:item           xquo/tab-item
+   :list           xquo/tab-list
+   :segmented-item xquo/tab-segmented-item
+   :segmented      xquo/tab-segmented})
 
 (def ^:private action-icons [:icon/add :icon/options :icon/search :icon/filter])
 

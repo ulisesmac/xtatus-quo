@@ -1,5 +1,6 @@
 (ns xquo.navigation.bottom-nav.style
-  (:require [react-native.utils :refer [defstyle style]]
+  (:require [react-native.reanimated.core :as rnr]
+            [react-native.utils :refer [defstyle style]]
             [xquo.foundations.colors :as colors]))
 
 (defn container [item-count]
@@ -16,6 +17,23 @@
    :flex-grow  1
    :flex-basis 0
    :min-width  0})
+
+(def ^:private cursor-easing (rnr/cubic-bezier 0.25 0.1 0.25 1))
+
+(defstyle cursor
+  {:position                   :absolute
+   :left                       0
+   :top                        0
+   :border-radius              10
+   :background-color           (colors/get-color :color/white-10)
+   :transition-property        [:transform :width :height]
+   :transition-duration        "360ms"
+   :transition-timing-function cursor-easing})
+
+(defn cursor-layout [{:keys [x y width height]}]
+  (style {:width     width
+          :height    height
+          :transform [{:translate-x x} {:translate-y y}]}))
 
 (defn backdrop [background-color]
   (style {:position         :absolute

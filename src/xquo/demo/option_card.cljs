@@ -18,17 +18,17 @@
         [disabled? set-disabled!]      (react/use-state false)]
     [screen/screen {:title   "Option card"
                     :shell?  true
-                    :preview [xquo/shell.option-card {:variant     variant
-                                                      :title       title
-                                                      :description description
-                                                      :image       {:source assets/illustration}
-                                                      :right-icon  (when right-icon {:name right-icon})
-                                                      :disabled?   disabled?
-                                                      :on-press    on-press!
-                                                      :button      {:label     label
-                                                                    :type      (if primary? :primary :grey)
-                                                                    :disabled? disabled?
-                                                                    :on-press  on-press!}}]}
+                    :preview [xquo/option-card {:variant     variant
+                                                :title       title
+                                                :description description
+                                                :image       {:source assets/illustration}
+                                                :right-icon  (when right-icon {:name right-icon})
+                                                :disabled?   disabled?
+                                                :on-press    on-press!
+                                                :button      {:label     label
+                                                              :type      (if primary? :primary :grey)
+                                                              :disabled? disabled?
+                                                              :on-press  on-press!}}]}
      [controls/choice {:label     ":variant"
                        :value     variant
                        :on-change set-variant!

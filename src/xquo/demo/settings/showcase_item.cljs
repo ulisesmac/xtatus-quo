@@ -25,9 +25,9 @@
     (if separated?
       [xquo/category {:label label :separated? true :blur? blur?}
        [:rn/view {:style (style {:height 176})}
-        [xquo/settings.showcase-list {:items items :on-reorder set-items! :blur? blur?}]]]
+        [xquo/showcase-list {:items items :on-reorder set-items! :blur? blur?}]]]
       (into [xquo/category {:label label :blur? blur?}]
-            (map (fn [props] [xquo/settings.showcase-item (-> props (dissoc :id) (assoc :blur? blur?))]))
+            (map (fn [props] [xquo/showcase-item (-> props (dissoc :id) (assoc :blur? blur?))]))
             items))))
 
 (defn screen [_]
@@ -50,25 +50,25 @@
                     :blur?   blur?
                     :preview (if sorting?
                                [category-preview {:blur? blur? :separated? true}]
-                               [xquo/settings.showcase-item {:title             title
-                                                             :description       description
-                                                             :description-props {:font (if (= kind :account) :font/monospace-13 :font/regular-13)}
-                                                             :content           content
-                                                             :state             state
-                                                             :empty-label       "Drop an item here"
-                                                             :drop-actions      (when drops?
-                                                                                  [{:label "Public" :icon {:name :icon/globe} :selected? true :on-press pressed!}
-                                                                                   {:label "Friends" :icon {:name :icon/contact-book} :on-press pressed!}
-                                                                                   {:label "Private" :icon {:name :icon/lock} :on-press pressed!}])
-                                                             :action            (case action-type
-                                                                                  :selector {:type :selector :selector {:selected? selected? :on-select set-selected!}}
-                                                                                  :privacy {:type :privacy}
-                                                                                  :icon {:type :icon :icon {:name :icon/external}}
-                                                                                  :arrow {:type :arrow}
-                                                                                  nil)
-                                                             :blur?             blur?
-                                                             :disabled?         disabled?
-                                                             :on-press          pressed!}])}
+                               [xquo/showcase-item {:title             title
+                                                    :description       description
+                                                    :description-props {:font (if (= kind :account) :font/monospace-13 :font/regular-13)}
+                                                    :content           content
+                                                    :state             state
+                                                    :empty-label       "Drop an item here"
+                                                    :drop-actions      (when drops?
+                                                                         [{:label "Public" :icon {:name :icon/globe} :selected? true :on-press pressed!}
+                                                                          {:label "Friends" :icon {:name :icon/contact-book} :on-press pressed!}
+                                                                          {:label "Private" :icon {:name :icon/lock} :on-press pressed!}])
+                                                    :action            (case action-type
+                                                                         :selector {:type :selector :selector {:selected? selected? :on-select set-selected!}}
+                                                                         :privacy {:type :privacy}
+                                                                         :icon {:type :icon :icon {:name :icon/external}}
+                                                                         :arrow {:type :arrow}
+                                                                         nil)
+                                                    :blur?             blur?
+                                                    :disabled?         disabled?
+                                                    :on-press          pressed!}])}
      [controls/checkbox {:label "Drag to reorder in Category" :value sorting? :on-change set-sorting!}]
      [controls/checkbox {:label "Blur" :value blur? :on-change set-blur!}]
      [controls/choice {:label   "State"                                                        :value state :on-change set-state!

@@ -120,88 +120,112 @@
             [xquo.components.unified-tab.view]
             [xquo.shell.option-card.view]))
 
-(def audio
-  "Audio UI; host owns media operations. Components inherit theme and context color.
-  audio.soundtrack: :progress (0–1, default 0), optional :time, :state
-  (:default/:deleting/:listening), :warning?, :on-seek (progress), :style.
-  audio.player: :progress, :time, :state (:default/:playing/:loading),
-  :on-press, :on-seek (progress), :style. Reuses Soundtrack and Xquo Button.
-  audio.recorder: :state, :time, :progress, :warning?, :style; callbacks :on-record,
-  :on-stop, :on-lock, :on-delete, :on-send, :on-play, :on-pause, :on-seek.
-  Owns transient drag feedback; :on-state-change optionally reports drag states."
-  #js {:soundtrack xquo.audio.soundtrack.view/soundtrack
-       :player     xquo.audio.player.view/player
-       :recorder   xquo.audio.recorder.view/recorder})
+(def audio-soundtrack
+  ":progress (0–1, default 0), :time, :state (:default/:deleting/:listening),
+  :warning?, :on-seek (progress), :style. Host owns media; inherits theme/color."
+  xquo.audio.soundtrack.view/soundtrack)
+
+(def audio-player
+  ":progress, :time, :state (:default/:playing/:loading), :on-press,
+  :on-seek (progress), :style. Host owns playback; reuses Soundtrack and Button."
+  xquo.audio.player.view/player)
+
+(def audio-recorder
+  ":state, :time, :progress, :warning?, :on-record, :on-stop, :on-lock,
+  :on-delete, :on-send, :on-play, :on-pause, :on-seek, :on-state-change, :style.
+  Host owns recording; component owns transient drag feedback."
+  xquo.audio.recorder.view/recorder)
 
 (def favicon
   "16 px site mark. :content is {:type :image :image {...}} or
   {:type :initials :text ...}; supports :blur? and :style, inherits theme."
   xquo.components.favicon.view/favicon)
 
-(def browser
-  "Browser UI; host owns navigation/web content and native safe-area insets.
-  browser.dapp-item: :title, :image, :on-press, :style.
-  browser.favorites: :items of dapp-item props, :style.
-  browser.new-tab: :title, :on-press, full :button props, :style.
-  browser.input: :value, :on-change-text, :on-submit-editing, :placeholder,
-  :image, :secure?, :blur?, :style; native focus and text selection.
-  browser.navigation: :input, :avatar, :back, :forward, :reload props maps,
-  :blur? and :style. Composes Avatar and Button; drawer chrome belongs to the host."
-  #js {:dapp_item  xquo.browser.dapp-item.view/dapp-item
-       :favorites  xquo.browser.favorites.view/favorites
-       :new_tab    xquo.browser.new-tab.view/new-tab
-       :input      xquo.browser.input.view/input
-       :navigation xquo.browser.navigation.view/navigation})
+(def browser-dapp-item
+  ":title, standard :image map, :on-press, :style. Host owns navigation."
+  xquo.browser.dapp-item.view/dapp-item)
 
-(def dropdown
-  "dropdown.button [props text]: :type :outline/:grey/:customisation/:ghost,
-  numeric :size 24/32/40, :content {:type :icon :icon {...}} or
-  {:type :image :image {...}}, :active?, :disabled?, :blur?, :photo?, :color,
-  :on-press, :style and Button press props. Omit text for a square content-only
-  trigger. Customisation inherits context color. :photo? owns blur 40;
-  :blur? adapts to parent blur. These two flags are alternatives.
-  dropdown.input [props value]: optional :label/:content, :active?, :disabled?,
-  :blur?, :on-press and Button press props. Fixed 40 px field; :style applies
-  to its outer container. Both are triggers; the host owns menu/selection."
-  #js {:button xquo.dropdown.view/dropdown-button
-       :input  xquo.dropdown.view/dropdown-input})
+(def browser-favorites
+  ":items of browser-dapp-item props, :style."
+  xquo.browser.favorites.view/favorites)
 
-(def banner
-  "banner.standard: :title, optional :icon map/:counter, :blur?, :on-press,
-  :style and pressable props. Inherits context color and theme; parent owns blur.
-  banner.alert: :title, optional standard :icon map (defaults to alert),
-  full :button props plus :label, :style.
-  Uses danger tokens and actual Button24; text wraps naturally.
-  banner.global: :items of {:type :error|:alert :title ...}, :style.
-  Semantic danger/warning rows; parent owns system insets."
-  #js {:standard xquo.banner.standard.view/banner-standard
-       :alert    xquo.banner.alert.view/banner-alert
-       :global   xquo.banner.global.view/banner-global})
+(def browser-new-tab
+  ":title, :on-press, full :button props, :style."
+  xquo.browser.new-tab.view/new-tab)
 
-(def calendar
-  "calendar.day [props label]: :selected?, :today?, :disabled?, :on-press, :style.
-  calendar.year [props year]: :selected?, :on-press, :style.
-  calendar.picker: controlled :month (YYYY-MM), :mode :single/:range, :value
-  (ISO date or {:start ISO :end ISO}), :on-change, :on-month-change, :today,
-  :min-date/:max-date, optional :years/:locale, :first-day-of-week (0), :style.
-  Device Spanish/English locale by default; other locales fall back to English.
-  Sunday first matches Figma. Actual Gregorian dates, inherited theme/color."
-  #js {:day    xquo.calendar.day.view/calendar-day
-       :year   xquo.calendar.year.view/calendar-year
-       :picker xquo.calendar.picker.view/calendar-picker})
+(def browser-input
+  ":value, :on-change-text, :on-submit-editing, :placeholder, :image,
+  :secure?, :blur?, :style. Focus and selection are native."
+  xquo.browser.input.view/input)
 
-(def tab
-  "item [props label]: :size 24/32, :type :grey/:dark-grey, tagged :content,
+(def browser-navigation
+  ":input, :avatar, :back, :forward, :reload props maps, :blur?, :style.
+  Host owns web content, navigation, drawer chrome and safe-area insets."
+  xquo.browser.navigation.view/navigation)
+
+(def dropdown-button
+  "[props text]: :type :outline/:grey/:customisation/:ghost, :size 24/32/40,
+  tagged :content (icon/image), :active?, :disabled?, :blur?, :photo?, :color,
+  :on-press, native Button press props and :style. Omit text for a square trigger.
+  Host owns menu/selection. Photo owns blur 40; blur? adapts to parent blur."
+  xquo.dropdown.view/dropdown-button)
+
+(def dropdown-input
+  "[props value]: :label, tagged :content, :active?, :disabled?, :blur?,
+  :on-press, Button press props and :style. Fixed 40px trigger; host owns selection."
+  xquo.dropdown.view/dropdown-input)
+
+(def banner-standard
+  ":title, optional :icon map/:counter, :blur?, :on-press, native press
+  props and :style. Inherits context color/theme; parent owns blur."
+  xquo.banner.standard.view/banner-standard)
+
+(def banner-alert
+  ":title, :icon (alert default), full :button props plus :label, :style.
+  Danger tokens, wrapping text and an actual size-24 Button."
+  xquo.banner.alert.view/banner-alert)
+
+(def banner-global
+  ":items of {:type :error|:alert :title ...}, :style. Semantic rows;
+  parent owns system insets."
+  xquo.banner.global.view/banner-global)
+
+(def calendar-day
+  "[props label]: :selected?, :today?, :disabled?, :on-press, :style.
+  Inherits theme and customization color."
+  xquo.calendar.day.view/calendar-day)
+
+(def calendar-year
+  "[props year]: :selected?, :on-press, :style. Inherits theme/color."
+  xquo.calendar.year.view/calendar-year)
+
+(def calendar-picker
+  ":month (YYYY-MM), :mode :single/:range, :value (ISO date or :start/:end
+  map), :on-change, :on-month-change, :today, :min-date/:max-date, :years,
+  :locale, :first-day-of-week (0), :style. Device Spanish/English locale by default."
+  xquo.calendar.picker.view/calendar-picker)
+
+(def tab-item
+  "[props label]: :size 24/32, :type :grey/:dark-grey, tagged :content,
   full :counter map plus :value, :notification?, :selected?, :disabled?, :blur?,
-  :label-props, native press props and :style. segmented-item shares this API at 20/28.
-  list/segmented: :items (item maps plus :id/:label), :selected, :default-selected,
-  :on-select (id index), :size 24/32, :type, :blur?, :disabled?, root :style.
-  list adds :actions (any number of full Button maps plus :label), :scroll-props.
-  segmented animates one shared selection indicator; parent owns blur and content."
-  #js {:item xquo.tab.item.view/item
-       :list xquo.tab.list.view/tabs
-       :segmented_item xquo.tab.segmented-item.view/segmented-item
-       :segmented xquo.tab.segmented.view/control})
+  :label-props, native press props and :style. Parent owns blur."
+  xquo.tab.item.view/item)
+
+(def tab-list
+  ":items (tab-item maps plus :id/:label), :selected/:default-selected,
+  :on-select (id index), :size 24/32, :type, :blur?, :disabled?, :style,
+  :actions (any number of Button maps plus :label), :scroll-props."
+  xquo.tab.list.view/tabs)
+
+(def tab-segmented-item
+  "[props label]: tab-item props, with :size 20/28. Parent owns blur."
+  xquo.tab.segmented-item.view/segmented-item)
+
+(def tab-segmented
+  ":items (tab-item maps plus :id/:label), :selected/:default-selected,
+  :on-select (id index), :size 24/32, :type, :blur?, :disabled?, :style.
+  Animates a shared selection indicator; parent owns blur and page content."
+  xquo.tab.segmented.view/control)
 
 (def segmented-tab
   "Segmented tab [props label] with numeric :size 28/20, :type :grey/:dark-grey,
@@ -209,23 +233,29 @@
   Optional :symbol is tagged :icon/:image/:emoji using standard content maps."
   xquo.components.segmented-tab.view/segmented-tab)
 
-(def camera
-  "Camera UI; host owns capture/crop and system insets.
-  camera.shutter: :action :shutter/:confirm, :on-press, :disabled?, :style.
-  camera.controls: :zoom, :zoom-options, :on-zoom-change, :flash?, full maps
-  :flash/:flip/:shutter, :orientation :vertical/:horizontal, :style.
-  camera.crop: :confirm shutter props, :rotate Button props, :orientation, :style.
-  Composes existing Button and Segmented tab on the camera's dark photo surface."
-  #js {:shutter  xquo.camera.shutter.view/shutter
-       :controls xquo.camera.controls.view/controls
-       :crop     xquo.camera.crop.view/crop})
+(def camera-shutter
+  ":action :shutter/:confirm, :on-press, :disabled?, :style. Host owns capture."
+  xquo.camera.shutter.view/shutter)
 
-(def card
-  "card.banner and card.wallet take :title, :description, standard :image,
-  :on-press and :style. Wallet additionally accepts :on-dismiss.
-  Actual image content is supplied by callers; theme styling is internal."
-  #js {:banner xquo.card.banner.view/banner
-       :wallet xquo.card.wallet.view/wallet})
+(def camera-controls
+  ":zoom, :zoom-options, :on-zoom-change, :flash?, full :flash/:flip/:shutter
+  maps, :orientation :vertical/:horizontal, :style. Host owns capture and insets."
+  xquo.camera.controls.view/controls)
+
+(def camera-crop
+  ":confirm shutter props, :rotate Button props, :orientation, :style.
+  Reuses Button and Segmented Tab; host owns cropping."
+  xquo.camera.crop.view/crop)
+
+(def card-banner
+  ":title, :description, standard :image map, :on-press, :style.
+  Caller supplies image content; theme styling is internal."
+  xquo.card.banner.view/banner)
+
+(def card-wallet
+  ":title, :description, standard :image map, :on-press, :on-dismiss, :style.
+  Caller supplies image content; theme styling is internal."
+  xquo.card.wallet.view/wallet)
 
 (def tag
   "Unified Tag [props label]. Numeric :size (14/16/20/24/32; default 24),
@@ -235,13 +265,19 @@
   :selected?, :disabled?, :blur?, :label-props, :gap, native props and :style.
   Count without a value renders overflow dots. Media entries accept :size/:shape.
   Stack accepts :items, :total and :overlap; groups adds :separator and :more?.
-  Parent owns blur. Existing tag.standard/asset/permissions and context-tag are
+  Parent owns blur. Existing tag-standard/asset-tag/permissions-tag and context-tag are
   compatibility adapters to this same renderer; new calls use xquo/tag directly."
   xquo.tag.view/tag)
 
-(aset tag "standard" xquo.tag.standard.view/tag)
-(aset tag "asset" xquo.tag.asset.view/asset-tag)
-(aset tag "permissions" xquo.tag.permissions.view/permissions-tag)
+(def tag-standard
+  "Compatibility adapter for the previous standard Tag API. New usages use tag."
+  xquo.tag.standard.view/tag)
+(def asset-tag
+  "Compatibility adapter for the previous asset Tag API. New usages use tag."
+  xquo.tag.asset.view/asset-tag)
+(def permissions-tag
+  "Compatibility adapter for the previous permissions Tag API. New usages use tag."
+  xquo.tag.permissions.view/permissions-tag)
 
 (def tags
   "Horizontal tag collection [props & children]; optional fixed :right Hiccup.
@@ -262,38 +298,50 @@
   The pointer extends 4px below the layout box; allow space and unclipped ancestors."
   xquo.tooltip.view/tooltip)
 
-(def community
-  "Community presentation components; domain/eligibility decisions stay in the host.
-  community.stat [props value]: :icon map, :style.
-  community.role: :label, :tag (unified Tag props plus :label), :style.
-  community.channel-action: :title, :icon, :counter, :disabled?, :on-press, :style.
-  community.channel-actions: :items of action props, :columns (3), :style.
-  community.main-card: :title, :description, :avatar, :cover, :permissions,
-  :stats, :tags, :loading?, :on-press, :style. :permissions and :tags entries use
-  unified Tag props (plus :label); permissions defaults to filled/squircle/24.
-  community.token-gating: :variant :community/:channel-list/:channel-detail/
-  :community-detail; :sections containing :groups containing :rows of :items
-  (unified Tag props plus :label), optional row :prefix. Accepts full :header, :info, :button,
-  :information maps, :footer-text, :separator-label and :style.
-  Channel/detail variants are content only; the host Xquo drawer owns its chrome."
-  #js {:stat            xquo.community.stat.view/stat
-       :role            xquo.community.role.view/role
-       :channel_action  xquo.community.channel-action.view/channel-action
-       :channel_actions xquo.community.channel-actions.view/channel-actions
-       :main_card       xquo.community.main-card.view/main-card
-       :token_gating    xquo.community.token-gating.view/token-gating})
+(def community-stat
+  "[props value]: :icon map, :style. Inherits theme and context color."
+  xquo.community.stat.view/stat)
 
-(def dapp
-  "dApp presentation; host owns navigation, transactions and approval decisions.
-  dapp.list-card: :variant :account/:dapp/:smart-contract/:approval, full :avatar,
+(def community-role
+  ":label, :tag (unified Tag props plus :label), :style."
+  xquo.community.role.view/role)
+
+(def community-channel-action
+  ":title, :icon map, :counter, :disabled?, :on-press, :style."
+  xquo.community.channel-action.view/channel-action)
+
+(def community-channel-actions
+  ":items of channel-action props, :columns (3), :style."
+  xquo.community.channel-actions.view/channel-actions)
+
+(def community-main-card
+  ":title, :description, :avatar, :cover, :permissions, :stats, :tags,
+  :loading?, :on-press, :style. Tags use unified Tag props plus :label;
+  permissions default to filled/squircle/24. Host owns eligibility and navigation."
+  xquo.community.main-card.view/main-card)
+
+(def community-token-gating
+  ":variant :community/:channel-list/:channel-detail/:community-detail,
+  :sections of :groups of :rows of Tag :items, optional row :prefix; full
+  :header/:info/:button/:information maps, :footer-text, :separator-label, :style.
+  Host owns eligibility; channel/detail content composes inside a separate drawer."
+  xquo.community.token-gating.view/token-gating)
+
+(def dapp-list-card
+  ":variant :account/:dapp/:smart-contract/:approval, full :avatar,
   :title, :description, :description-icon, :action, :blur?, :on-press, :style.
-  dapp.group: full :header and list-card :items, :blur?, :style.
-  dapp.activity [props & description]: :title, :timestamp, :icon, optional :status
-  (:pending/:confirmed/:finalized/:error), :counter, :unread?, :blur?, :on-press,
-  :style. Description children can compose existing ContextTags."
-  #js {:list_card xquo.dapp.list-card.view/list-card
-       :group     xquo.dapp.group.view/group
-       :activity  xquo.dapp.activity.view/activity})
+  Host owns navigation and approval decisions."
+  xquo.dapp.list-card.view/list-card)
+
+(def dapp-group
+  ":header, :items (dapp-list-card props), :blur?, :style."
+  xquo.dapp.group.view/group)
+
+(def dapp-activity
+  "[props & description]: :title, :timestamp, :icon, :status
+  (:pending/:confirmed/:finalized/:error), :counter, :unread?, :blur?,
+  :on-press, :style. Description children can compose Tags; host owns transactions."
+  xquo.dapp.activity.view/activity)
 
 (def avatar
   "Avatar with one tagged content slot. Theme/color inherit from Xquo context.
@@ -374,64 +422,90 @@
   Theme and color come only from Xquo context; the parent owns the blur.
   :style and other view props apply to the root. Longer labels grow to fit."
   xquo.components.counter.step.view/step)
-(def divider
-  "Divider components, exported as divider.label, divider.line, divider.new and
-  divider.strength. All accept :style and native root props.
+(def divider-label
+  ":title, :compact? (true), :divider-line? (true), :blur?, :chevron,
+  :chevron-icon, :counter, custom :right. :collapsible? (true), controlled :open?
+  or :initial-open?, :disabled?, press callbacks, :toggle-duration and
+  :toggle-timing-function. Counter selects a left chevron. Parent owns blur."
+  xquo.divider.label.view/divider-label)
 
-  divider.label: :title, :compact? (true), :divider-line? (true), :blur?,
-  :chevron (:left/:right), :chevron-icon, :counter and custom :right content.
-  Counter selects a left chevron. :collapsible? defaults true; :open? controls
-  expansion or :initial-open? initializes local state. Supports :disabled?,
-  press callbacks, :toggle-duration and :toggle-timing-function.
+(def divider-line
+  "20px separator: :blur?, :dashed?, native View props and :style.
+  The 1px line uses 3px dashes and 4px gaps. Parent owns blur."
+  xquo.divider.line.view/divider-line)
 
-  divider.line: 20 px separator with :blur? and :dashed? flags. The 1 px line
-  uses 3 px dashes and 4 px gaps. Label/Line inherit theme; parent owns blur.
+(def divider-new
+  ":title, native View props and :style. Context-colored gradient; height 42."
+  xquo.divider.new.view/divider-new)
 
-  divider.new: caller-supplied :title. Inherits color/theme from context;
-  gradient and 42 px geometry are internal.
-
-  divider.strength: caller-supplied :title and :status: :informative (default),
-  :alert, :very-weak, :weak, :okay, :strong or :very-strong. Status determines
-  fixed design colors, icon and progress; does not evaluate passwords.
-  Designed for a dark backdrop.
-
-  Replaces the old divider-label / divider-line exports."
-  #js {:label    xquo.divider.label.view/divider-label
-       :line     xquo.divider.line.view/divider-line
-       :new      xquo.divider.new.view/divider-new
-       :strength xquo.divider.strength.view/divider-strength})
+(def divider-strength
+  ":title, :status :informative/:alert/:very-weak/:weak/:okay/:strong/
+  :very-strong, native View props and :style. Status sets design colors/progress;
+  does not evaluate passwords. Designed for a dark backdrop."
+  xquo.divider.strength.view/divider-strength)
 (def bottom-actions xquo.components.drawer.bottom-actions.view/bottom-actions)
-(def drawer
-  "Composable TrueSheet drawer pieces. screen-options accepts :theme, :blur?,
-  :handle? and TrueSheet options. content takes matching props and children;
-  it owns one backdrop and native handle spacing, never an OS navigation bar.
+(def drawer-screen-options
+  "TrueSheet options from :theme, :blur?, :handle? and native sheet options.
+  Match appearance with drawer-content; never implements the OS navigation bar."
+  xquo.drawer.sheet/screen-options)
 
-  top: :title, :description, tagged :content (icon/image/avatar), :context-tags,
-  :button, :counter, :title-icon, :description-icon, :trailing-icon, :compact?.
-  action: :title, :description, tagged :content (icon/image), :action
-  (nil/:arrow/:toggle/:input), :input, :selected?, :on-select, press callbacks.
-  actions: :items of action maps, with group spacing. label: :label/:counter.
-  body: string or Hiccup children. bottom-actions: full :buttons maps with
-  :label, :description {:position :status :text}, real :context-tag, :scroll?.
-  bottom-context: :left/:right button maps. permissions-context: children or
-  :button.
-  Pieces accept :blur?/:style. Button maps preserve caller overrides.
-  Compose these pieces inside content in an existing TrueSheet navigator."
-  #js {:screen_options      xquo.drawer.sheet/screen-options
-       :content             xquo.drawer.content.view/content
-       :top                 xquo.drawer.top.view/top
-       :action              xquo.drawer.action.view/action
-       :actions             xquo.drawer.actions.view/actions
-       :divider             xquo.drawer.divider.view/divider
-       :label               xquo.drawer.label.view/label
-       :body                xquo.drawer.body.view/body
-       :bottom_actions      xquo.drawer.bottom-actions.view/bottom-actions
-       :bottom_context      xquo.drawer.bottom-context.view/bottom-context
-       :permissions_context xquo.drawer.permissions-context.view/permissions-context})
-(def drawer-action xquo.components.drawer.drawer-action.view/drawer-action)
-(def drawer-label xquo.components.drawer.drawer-label.view/drawer-label)
+(def drawer-content
+  "[props & children]: :theme, :blur?, :handle?, native View props/:style.
+  Owns one backdrop and handle spacing. Mount within a TrueSheet navigation screen."
+  xquo.drawer.content.view/content)
+
+(def drawer-top
+  ":title, :description, tagged :content, :context-tags, :button, :counter,
+  :title-icon, :description-icon, :trailing-icon, :compact?, :blur?, :style."
+  xquo.drawer.top.view/top)
+
+(def drawer-action
+  ":title, :description, tagged :content (icon/image), :action
+  (nil/:arrow/:toggle/:input), :input, :selected?, :on-select, press callbacks,
+  :blur?, :style. Button/input maps retain their props."
+  xquo.drawer.action.view/action)
+
+(def drawer-actions
+  ":items of drawer-action maps and :divider markers, :blur?, :style.
+  Owns group spacing; compose inside drawer-content."
+  xquo.drawer.actions.view/actions)
+
+(def drawer-divider
+  ":blur?, native View props and :style. Drawer section separator."
+  xquo.drawer.divider.view/divider)
+
+(def drawer-label
+  ":label, :counter, :blur?, native View props and :style."
+  xquo.drawer.label.view/label)
+
+(def drawer-body
+  "[props & children]: primary 15px string text or Hiccup children, :blur?, :style.
+  Owns 20px horizontal padding, 4px above and 12px below its content."
+  xquo.drawer.body.view/body)
+
+(def drawer-bottom-actions
+  ":buttons (full Button maps plus :label), :description
+  {:position :status :text}, :context-tag, :scroll?, :blur?, :style.
+  Owns drawer action spacing; button maps preserve caller overrides."
+  xquo.drawer.bottom-actions.view/bottom-actions)
+
+(def drawer-bottom-context
+  ":left/:right Button maps, :blur?, :style."
+  xquo.drawer.bottom-context.view/bottom-context)
+
+(def drawer-permissions-context
+  "[props & children]: optional :button map, :blur?, :style."
+  xquo.drawer.permissions-context.view/permissions-context)
+(def legacy-drawer-action
+  "Previous Drawer Action API. New usages use drawer-action."
+  xquo.components.drawer.drawer-action.view/drawer-action)
+(def legacy-drawer-label
+  "Previous Drawer Label :text API. New usages use drawer-label with :label."
+  xquo.components.drawer.drawer-label.view/drawer-label)
 (def drawer-handle xquo.components.drawer.top.view/drawer-handle)
-(def drawer-top xquo.components.drawer.top.view/drawer-top)
+(def legacy-drawer-top
+  "Previous Drawer Top API, including its handle. New drawers compose drawer-top."
+  xquo.components.drawer.top.view/drawer-top)
 (def emoji-picker xquo.components.emoji-picker.view/emoji-picker)
 (def emoji-picker-header xquo.components.emoji-picker.view/emoji-picker-header)
 (def emoji-picker-footer xquo.components.emoji-picker.view/emoji-picker-footer)
@@ -476,6 +550,7 @@
   controlled tags there. Clear is hidden when text and tags are empty.
   Parent owns blur; focus and selection stay native."
   xquo.input.search.view/search-input)
+
 (def profile-input
   "Borderless Profile Input, 42 px high with semibold 19 px text. :value or
   :default-value, :on-change-text, :placeholder, :max-length, :disabled?, :blur?,
@@ -483,98 +558,100 @@
   Shows the edit icon at rest and a character counter while focused when
   :max-length is supplied. The native field enforces that limit. Parent owns blur."
   xquo.input.profile.view/profile-input)
-(def profile
-  "profile.card: required :name and :avatar (full Avatar props, size 48 default).
-  Optional :description (15px monospace), :name-icon (full Icon props, size 20),
-  :tag (full unified Tag props plus :label), :button (full Button props plus
-  :label), :color (customization family, inherited by default), :style and native
-  View props. Tag/Button default to size 32 and blur treatment. Always a dark
-  content context with accent fill at 40%; the parent owns any backdrop blur.
-  No emoji hash or identicon ring. Root is display-only; child controls own presses.
 
-  profile.tile: shared community/account tile. :title, :description, full :avatar
-  props (48 px default), optional :description-props, :cover {:type :image :image
-  {...}} or {:type :color :color optional-customization-family}, :footer Hiccup,
-  :loading?, :disabled?, press callbacks and root :style/native props.
-  Omit :cover for the plain account layout. 176 px cell includes 8 px spacing
-  around a 160 px card. Cover color inherits context at 20% opacity; theme-aware
-  card body. Loading disables interaction and substitutes measured placeholders.
+(def profile-card
+  ":name, full :avatar (48 default), :description (15px monospace),
+  :name-icon, :tag and :button (full props plus :label; size 32/blur default),
+  :color, :style/native View props. Always dark, accent fill 40%; parent owns blur.
+  No emoji hash/ring. Child controls own presses; root is display-only."
+  xquo.profile.card.view/card)
 
-  profile.link-card: :title, :description, :content {:type :icon :icon {...}} or
-  {:type :image :image {...}}, optional :color (inherits customization context),
-  :disabled?, press callbacks and native root props. Height 88, radius 16;
-  host controls width (Figma reference 160). Shared animated press feedback.
-  Color tints the radial fill at 6%; full icon/image props are preserved.
-  Icons default to size 20 and theme foreground; images default to 20x20 with
-  contain scaling. Override icon size/color or image style/resize-mode as needed.
+(def profile-tile
+  ":title, :description, full :avatar (48 default), :description-props,
+  :cover {:type :image :image {...}} or {:type :color :color ...}, :footer Hiccup,
+  :loading?, :disabled?, press callbacks and :style/native props. Omit cover for
+  plain layout. 176px cell surrounds a 160px card; context-colored cover at 20%."
+  xquo.profile.tile.view/tile)
 
-  profile.showcase-card: :title, :disabled?, press callbacks, root :style/native
-  props, and Hiccup children in a 32px preview slot. 176x104 cell includes 8px
-  spacing around its 160x88 surface. Theme-aware fill, radius 16, shared press
-  motion; host supplies preview content without an entity-type enum."
-  #js {:card          xquo.profile.card.view/card
-       :tile          xquo.profile.tile.view/tile
-       :link_card     xquo.profile.link-card.view/link-card
-       :showcase_card xquo.profile.showcase-card.view/showcase-card})
+(def link-card
+  ":title, :description, tagged :content (icon/image), :color, :disabled?,
+  press callbacks and native root props. Height 88, radius 16; host controls width.
+  Full content props retained; icon size 20 and contain image 20x20 default.
+  Context color tints radial fill at 6%; shared animated press feedback."
+  xquo.profile.link-card.view/link-card)
+
+(def showcase-card
+  "[props & children]: :title, :disabled?, press callbacks and :style/
+  native props. Children fill a 32px preview slot. 176x104 cell surrounds a
+  160x88 theme-aware surface, radius 16, shared press motion."
+  xquo.profile.showcase-card.view/showcase-card)
+
+(def list-item
+  ":title, :description, :title-props/:description-props, :type
+  (:default/:outline/:grey/:elevated), :compact? (48px; otherwise 56px), tagged
+  :content, ordered :left/:right slots, :caption {:text :icon :text-props},
+  :active?, :selected?, :disabled?, :blur?, :style and native press callbacks.
+  Slots: icon/button/selector/counter/avatar/image/text/values/tag/custom. Full
+  nested props retained; button adds :label, counter/text add :value. Values:
+  :primary/:secondary text or change maps (:direction/:percentage/:value),
+  optional :layout :balanced and text props. Custom renders :view Hiccup.
+  Heights are minima; parent owns blur. Static without press callbacks; child
+  controls retain callbacks. Selection adds a check if :right is omitted.
+  Preview-list remains a separate pending component."
+  xquo.list.item.view/item)
 
 (def list
-  "list.item: :title, optional :description, :title-props/:description-props,
-  :type (:default/:outline/:grey/:elevated), :compact? (48px; otherwise 56px),
-  tagged :content (avatar/image/icon/custom), ordered :left/:right slot entries,
-  :caption {:text :icon :text-props}, :active?, :selected?, :disabled?, :blur?,
-  :style and pressable callbacks. Heights are minima; richer content can grow.
-  Slots support icon/button/selector/counter/avatar/image/text/values/tag/custom.
-  Each receives its full props map; button adds :label, counter/text add :value.
-  Values: :primary, :secondary text or {:type :change :direction :positive/:negative
-  :percentage :value}, optional :layout :balanced and text-props overrides.
-  :custom renders :view Hiccup. Preview-list stays a separate pending component.
-  Theme/color inherit context; parent owns blur. Omitted disabled? stays nil.
-  Static without :on-press/:on-long-press. Child controls retain their own callbacks.
-  Selected rows show a check when no explicit right slot is supplied.
-  list.view retains the legacy :items/section container while callers migrate."
-  #js {:item xquo.list.item.view/item
-       :view xquo.components.list.view/view})
+  "Legacy :items/section listing container. New individual rows use list-item."
+  xquo.components.list.view/view)
 (def result-list xquo.components.list-items.result-list.view/result-list)
 (def simple-item xquo.components.list-items.simple-item.view/simple-item)
-(def navigation
-  "navigation.bottom-nav-tab: Scroll treatment, :icon props (24 px default),
-  :active?, :badge, :disabled?, native press callbacks and root :style.
-  :badge is {:counter {... :value n}} by default, or {:type :notification}.
-  Reuses Icon and Counter; colors inherit theme/customization context.
-  Reference size 90x40; caller may override width/flex. Only the pressed background
-  animates, with no movement. Parent owns the blurred backdrop. No Soon variant.
+(def bottom-nav-tab
+  ":icon (24 default), :active?, :badge (Counter props plus :value, or
+  {:type :notification}), :disabled?, press callbacks and :style. Reference 90x40;
+  width/flex overridable. Context colors; pressed background animates without motion."
+  xquo.navigation.bottom-nav-tab.view/bottom-nav-tab)
 
-  navigation.bottom-nav: :items is a vector of up to five bottom-nav-tab props maps.
-  Host owns active state and callbacks. Always dark, including its tabs, with
-  Neutral 100 at 70% and its own backdrop blur; customization color is inherited.
-  Optional :background-color accepts a resolved native color for the blur tint.
-  :blur-amount defaults to 40.
-  56 px high with 8 px padding and 18 px radius. Width fits its parent, capped at
-  68 px per tab
-  plus padding. Root :style/native View props supported; host owns safe-area placement.
+(def bottom-nav
+  ":items (up to five bottom-nav-tab maps), :background-color (resolved
+  tint), :blur-amount (40), :cursor-style, native View props/:style. A shared
+  cursor animates to the item marked :active?. Host owns active state,
+  callbacks and safe-area placement. Always dark with its own backdrop blur.
+  Height 56, padding 8, radius 18; width capped at 68px per tab plus padding."
+  xquo.navigation.bottom-nav.view/bottom-nav)
 
-  navigation.page-nav [props & children]: 56 px row; :left is complete Button props
-  or Hiccup, :right is a vector of those. Buttons default to size 32.
-  :center is nil, custom Hiccup (centered), or a map with :title, :description,
-  inline :caption, :content {:type :avatar/:image/:icon :avatar/:image/:icon {...}},
-  :icons (Icon props), :text-align (:left default or :center), :on-press,
-  :on-press-in/:on-press-out, :disabled? and :style. Image :size defaults to 24,
-  Avatar to 32, Icon to 20. Only title text changes color while its region is pressed.
-  :blur?/:photo? select control treatment; parent owns the overall backdrop.
-  Root :style/native View props supported. Children compose below the row.
-  No implicit back navigation, action truncation or system status-bar inset."
-  #js {:bottom_nav_tab xquo.navigation.bottom-nav-tab.view/bottom-nav-tab
-       :bottom_nav     xquo.navigation.bottom-nav.view/bottom-nav
-       :page_nav       xquo.navigation.page-nav.view/page-nav})
-(def notification
-  "Blurred toast and in-app notification components. Wrap navigation in provider;
-  use-notifications supplies show! (Hiccup + optional duration/on-dismiss) and dismiss!.
-  Timers pause during touch; upward swipe dismisses, downward drag springs back."
-  #js {:toast             xquo.notification.toast.view/toast
-       :in_app            xquo.notification.in-app.view/in-app
-       :provider          xquo.notification.host.view/provider
-       :use_notifications xquo.notification.host.view/use-notifications})
-(def page-nav xquo.components.page-nav.view/page-nav)
+(def page-nav
+  "[props & children]: 56px row, :left Button map or Hiccup, :right vector
+  of those (Button size 32 default), :center map or custom Hiccup. Center accepts
+  :title, :description, :caption, tagged :content, :icons, :text-align (:left/
+  :center), press callbacks, :disabled?, :style. Avatar 32, image 24, icon 20
+  default. :blur?/:photo? select control treatment; parent owns backdrop.
+  Root :style/native props supported; children compose below the row. No implicit
+  back navigation, action truncation or status-bar inset."
+  xquo.navigation.page-nav.view/page-nav)
+(def notification-toast
+  "[props message]: blurred toast. Show via use-notifications within
+  notification-provider to render above drawers; host supplies content."
+  xquo.notification.toast.view/toast)
+
+(def notification-in-app
+  ":title, notification content props and native View props/:style.
+  Show via use-notifications within notification-provider; blurs content behind it."
+  xquo.notification.in-app.view/in-app)
+
+(def notification-provider
+  "[props & children]: wrap navigation to render notifications above
+  drawers. Independent timers pause during touch; upward swipe dismisses,
+  downward drag returns to the stack and restarts timed dismissal."
+  xquo.notification.host.view/provider)
+
+(def use-notifications
+  "Returns show! (Hiccup plus optional id/duration/on-dismiss) and dismiss! (id).
+  show! returns the supplied or generated id. Reusing an id exits the current
+  notification before showing its latest replacement with a fresh timer."
+  xquo.notification.host.view/use-notifications)
+(def legacy-page-nav
+  "Previous Page Nav API. New usages use page-nav."
+  xquo.components.page-nav.view/page-nav)
 (def page-nav-left-action xquo.components.page-nav.view/nav-left-action)
 (def page-nav-title xquo.components.page-nav.view/nav-title)
 (def page-top
@@ -590,50 +667,52 @@
   pass blur? to children that support it. No forced item type/height or sorting.
   Grouped surface: radius 16, 1px separators, inside border without layout inset.
   Outer spacing: 20px sides, 12px top, 8px bottom, 12px label gap.
-  Legacy :items maps still use the settings-item compatibility adapter.
-  Parent owns blur. Compose settings.showcase-list for handle-driven reordering."
+  Legacy :items maps still use the legacy-settings-item compatibility adapter.
+  Parent owns blur. Compose showcase-list for handle-driven reordering."
   xquo.settings.category.view/category)
-(def settings-item
-  "Compatibility adapter for the previous Settings Item props; renders settings.item."
+(def legacy-settings-item
+  "Compatibility adapter for the previous Settings Item props; renders settings-item."
   xquo.settings.item.legacy/settings-item)
-(def settings
-  "Settings list pieces.
-  showcase-item: :title/:description, :title-props/:description-props, tagged
-  :content (avatar/image/icon/custom), :title-icons, :action (privacy/icon/arrow/
-  selector with full nested props), :drag-handle Hiccup, :dragging?, :state
-  (nil/hidden/empty/drop), :empty-label, :drop-actions Button maps with :label
-  and :selected?, :blur?, :disabled?, press callbacks and root :style.
-  56px high, radius16, 32px media; parent owns blur and domain semantics.
-  showcase-list: :items of row props with stable :id, :key-fn (:id default),
-  :on-reorder (new vector after drop), :blur?, optional stable :render-item,
-  :item-props, :on-dragging-change and ScrollView props. Host supplies height.
-  item: :title, :caption, tagged :content (icon/image/avatar/emoji/custom),
-  :description string/Hiccup or {:text :icon :status}/{:parts [strings]}, :tags
-  Hiccup vector, :right slots (text/color/counter/icon/custom), :action with
-  :type :arrow/:selector/:button and full :icon/:selector/:button props.
-  Button props include :label. Selector defaults to toggle; missing selected?
-  uses internal state, supplied nil is controlled off. Row/control presses
-  toggle once; child buttons do not trigger row callbacks. :blur?, :disabled?,
-  press callbacks, :title-props, :description-props and root :style supported.
-  Parent owns blur; sizes/alignment follow content. No glass effect.
-  Other settings pieces accept root native View props/:style.
-  section-label: :label, optional :description, :counter text, :blur?.
-  section-title: :label, optional full :counter map with :value, :icon map, :blur?.
-  sort-item: :label, controlled :selected (:ascending/:descending/nil),
-  :on-select (direction), :disabled?, :blur?.
-  page-setting: :label, controlled :selected?, :on-select (boolean), :disabled?,
-  :blur?. Press callbacks/:hit-slop belong to its toggle. Parent owns backdrop blur.
-  Section label has no outer padding; title includes 20px sides and 8px top.
-  Sort item and page setting are 48px high."
-  #js {:showcase_item xquo.settings.showcase-item.view/showcase-item
-       :showcase_list xquo.settings.showcase-item.sortable/sortable
-       :item          xquo.settings.item.view/item
-       :section_label xquo.settings.section-label.view/section-label
-       :section_title xquo.settings.section-title.view/section-title
-       :sort_item     xquo.settings.sort-item.view/sort-item
-       :page_setting  xquo.settings.page-setting.view/page-setting})
-(def section-label xquo.settings.section-label.view/section-label)
-(def section-title xquo.settings.section-title.view/section-title)
+(def showcase-item
+  ":title, :description, :title-props/:description-props, tagged :content,
+  :title-icons, :action (privacy/icon/arrow/selector), :drag-handle Hiccup,
+  :dragging?, :state (nil/hidden/empty/drop), :empty-label, :drop-actions Button
+  maps plus :label/:selected?, :blur?, :disabled?, press callbacks, :style."
+  xquo.settings.showcase-item.view/showcase-item)
+
+(def showcase-list
+  ":items (Showcase Item maps), :on-reorder, :blur? and sortable props.
+  Handle-driven reordering; compose within Category."
+  xquo.settings.showcase-item.sortable/sortable)
+
+(def settings-item
+  ":title, :caption, tagged :content, :description (text, Hiccup or
+  {:text :icon :status :parts}), Hiccup :tags, ordered :right values (text/color/
+  counter/icon/custom), :action (arrow/selector/button with full nested props),
+  :blur?, :disabled?, press callbacks, :title-props/:description-props, :style.
+  Parent owns blur; child controls retain their own callbacks."
+  xquo.settings.item.view/item)
+
+(def section-label
+  ":label, optional :description, :counter text, :blur?, :style/native
+  View props. Owns no outer padding."
+  xquo.settings.section-label.view/section-label)
+
+(def section-title
+  ":label, optional full :counter map plus :value, :icon map, :blur?,
+  :style/native View props. Owns 20px sides and 8px top spacing."
+  xquo.settings.section-title.view/section-title)
+
+(def sort-item
+  ":label, :selected (:ascending/:descending/nil), :on-select (direction),
+  :disabled?, :blur?, :style/native props. Height 48; parent owns blur."
+  xquo.settings.sort-item.view/sort-item)
+
+(def page-setting
+  ":label, :selected?, :on-select (boolean), :disabled?, :blur?, :style.
+  Press callbacks/:hit-slop belong to the toggle. Height 48; parent owns blur."
+  xquo.settings.page-setting.view/page-setting)
+
 (def sort-header
   "Sort header: :label, :direction (:ascending default, :descending, or nil to
   hide the arrow), :on-direction-change (next direction), optional full :button
@@ -641,7 +720,7 @@
   Host owns sorting and direction state. Theme-aware 36px row, 20px horizontal
   padding; native root props/:style pass through. Long labels truncate."
   xquo.sort.header.view/header)
-(def sort-item xquo.settings.sort-item.view/sort-item)
+
 (def disclaimer
   "Disclaimer with checkbox and label child. :selected?, :disabled?, :blur?,
   :on-select (next boolean), optional full :icon map, :text-props for string labels,
@@ -693,33 +772,26 @@
   :muted?, plus Title props. Uses Figma's open-lock glyph for its lock flag."
   xquo.text.channel-name.view/channel-name)
 
-(def markdown
-  "markdown.text: :type defaults to :body; also :body-bold, :h1, :h2, :h3,
-  :h3-regular. Children are text/inline Text Hiccup, not Markdown source. :style
-  styles the container; :text-style and native Text props style its content.
+(def markdown-text
+  "[props & children]: :type :body (default)/:body-bold/:h1/:h2/:h3/
+  :h3-regular, :style (container), :text-style/native Text props. Children are
+  ordinary text or inline Text Hiccup, not Markdown source."
+  xquo.markdown.text.view/text)
 
-  markdown.list-item: :title/:description accept a string or ordered vector of
-  strings and Hiccup controls; controls retain their own props. :step accepts full
-  Step props plus :value; omitted gives a bullet. :blur? styles the marker; the
-  parent owns blur. :title-props/:description-props customize text; :style the row."
-  #js {:text      xquo.markdown.text.view/text
-       :list_item xquo.markdown.list-item.view/list-item})
+(def markdown-list-item
+  ":title/:description (string or ordered text/Hiccup controls), :step
+  (full Step props plus :value; omitted gives a bullet), :blur?, :style,
+  :title-props/:description-props, :color (optional bullet color token or resolved color).
+  Bullets align with the first text line. Controls retain their own props."
+  xquo.markdown.list-item.view/list-item)
 
-(def shell
-  "Shell components. `shell.option-card` uses :variant :small (default) or :big.
-  The parent owns the dark blurred backdrop. Both variants accept :title,
-  :description, the standard :image map and :style.
-
-  :small: compact pressable row. :description is optional; :icon can replace
-  :image. Supports :right-icon, :disabled? and :on-press. Owns animated press
-  fills, foreground, opacity and 16 px radius.
-
-  :big: :title and :description are required. Displays the image above an actual
-  Xquo :button (its complete props map plus :label). Supplies button size 40,
-  :blur? true and default :type :grey. Image defaults to height 204.
-
-  Replaces shell.small-option-card and shell.big-option-card."
-  #js {:option_card xquo.shell.option-card.view/option-card})
+(def option-card
+  ":variant :small (default)/:big, :title, :description, standard :image
+  map, :style. Parent owns dark blur. Small accepts optional description, :icon
+  instead of image, :right-icon, :disabled?, :on-press. Big requires title and
+  description, takes a full :button map plus :label (size 40/grey/blur defaults),
+  image height 204 default. Both retain shared press animations."
+  xquo.shell.option-card.view/option-card)
 
 (def link-preview
   "Link card: :title, :description, :url, full :favicon props, :image {:source/:url}.

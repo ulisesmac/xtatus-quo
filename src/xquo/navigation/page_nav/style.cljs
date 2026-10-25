@@ -18,6 +18,10 @@
    :align-items    :center
    :gap            12})
 
+(defstyle drawer-row
+  {:height         44
+   :padding-bottom 12})
+
 (defstyle text-column
   {:flex-shrink 1 :min-width 0})
 

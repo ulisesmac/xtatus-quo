@@ -28,7 +28,7 @@
                         (and badges? (= index 1)) (assoc :badge {:counter {:value 5}})
                         (and badges? (= index 2)) (assoc :badge {:type :notification})))
                     (range item-count))]
-    [xquo/navigation.bottom-nav {:items items}]))
+    [xquo/bottom-nav {:items items}]))
 
 (defn screen [_]
   (let [[item-count set-item-count!]  (react/use-state 4)

@@ -96,7 +96,7 @@
                                   (colors/themed theme :color/neutral-80-40 :color/white-40)
                                   (colors/themed theme :color/neutral-50 :color/neutral-40))]
     [:rn/view {:style preview-style}
-     [xquo/list.item (-> props
+     [xquo/list-item (-> props
                          (dissoc :kind :right-mode :left-mode :caption? :button-size)
                          (assoc :title (case kind
                                          :address [address-title {:title title}]

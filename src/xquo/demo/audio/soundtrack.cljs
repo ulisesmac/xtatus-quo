@@ -15,7 +15,7 @@
         [color set-color!]       (react/use-state nil)]
     [context/provider {:color color}
      [screen/screen {:title   "Audio soundtrack"
-                     :preview [xquo/audio.soundtrack {:state    state
+                     :preview [xquo/audio-soundtrack {:state    state
                                                       :time     (when timer? time)
                                                       :progress progress
                                                       :warning? warning?

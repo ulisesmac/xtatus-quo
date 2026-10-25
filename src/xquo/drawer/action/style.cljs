@@ -2,15 +2,16 @@
   (:require [react-native.utils :refer [defstyle style]]
             [xquo.foundations.colors :as colors]))
 
-(defn container [{:keys [dark-theme?]} color blur? selected? pressed? disabled? description? input?]
+(defn container [{:keys [dark-theme?]} color blur? selected? pressed? disabled? description? image? input?]
   (style {:border-radius      12
+          :min-height         48
           :margin-horizontal  8
           :padding-horizontal 12
-          :padding-top        (if description? 8 13)
+          :padding-top        (if (or description? image?) 8 13)
           :padding-bottom     (cond
-                                input?       12
-                                description? 8
-                                :else        13)
+                                input?                   12
+                                (or description? image?) 8
+                                :else                    13)
           :opacity            (if disabled? 0.3 1)
           :background-color   (when (or selected? pressed?)
                                 (if (and blur? dark-theme?)
@@ -22,12 +23,18 @@
    :align-items    :flex-start
    :gap            12})
 
+(defstyle row-without-description
+  {:align-items :center})
+
 (defstyle text
   {:flex      1
    :min-width 0})
 
 (defstyle icon
   {:margin-top 1})
+
+(defstyle arrow
+  {:align-self :center})
 
 (defstyle input
   {:margin-top 8})

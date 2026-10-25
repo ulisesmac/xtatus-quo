@@ -23,7 +23,7 @@
         [background set-background!] (react/use-state nil)]
     [screen/screen {:title   "Tag permissions"
                     :blur?   blur?
-                    :preview [xquo/tag.permissions {:size             size
+                    :preview [xquo/permissions-tag {:size             size
                                                     :locked?          locked?
                                                     :blur?            blur?
                                                     :groups           (group-examples example)

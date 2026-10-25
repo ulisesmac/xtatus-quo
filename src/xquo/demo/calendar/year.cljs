@@ -12,7 +12,7 @@
         [selected? set-selected!] (react/use-state true)
         [disabled? set-disabled!] (react/use-state false)]
     [screen/screen {:title   "Calendar year"
-                    :preview [xquo/calendar.year {:selected? selected?
+                    :preview [xquo/calendar-year {:selected? selected?
                                                   :disabled? disabled?
                                                   :on-press  on-press!
                                                   :style     {:align-self :center}}

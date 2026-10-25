@@ -19,7 +19,7 @@
   (let [[item-count set-count!] (react/use-state 3)
         [columns set-columns!]  (react/use-state 3)]
     [screen/screen {:title   "Community channel actions"
-                    :preview [xquo/community.channel-actions {:items   (take item-count items)
+                    :preview [xquo/community-channel-actions {:items   (take item-count items)
                                                               :columns columns
                                                               :style   {:align-self :center}}]}
      [controls/choice {:label     ":items count"

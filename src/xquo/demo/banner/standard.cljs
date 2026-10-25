@@ -18,7 +18,7 @@
     [context/provider {:color color}
      [screen/screen {:title   "Banner standard"
                      :blur?   blur?
-                     :preview [xquo/banner.standard {:title    title
+                     :preview [xquo/banner-standard {:title    title
                                                      :icon     (when icon {:name icon})
                                                      :counter  (when counter? counter)
                                                      :blur?    blur?

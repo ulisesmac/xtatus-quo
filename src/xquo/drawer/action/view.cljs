@@ -57,19 +57,22 @@
                                                                                    pressed?
                                                                                    disabled?
                                                                                    description
+                                                                                   (= (:type content) :image)
                                                                                    input?)
                                                                  (:style props))))
      [:animated/view {:style (if pressed?
                                button-style/pressable-pressed-state-style
                                button-style/pressable-default-state-style)}
-      [:rn/view {:style styles/row}
+      [:rn/view {:style (rn.utils/add-styles styles/row
+                                            (when-not description styles/row-without-description))}
        (case (:type content)
          :icon
          (let [icon-props (:icon content)]
            [icon/view (assoc icon-props
                              :size  (:size icon-props 20)
                              :color (:color icon-props (styles/icon-color theme-color icon-color blur?))
-                             :style (rn.utils/add-styles styles/icon (:style icon-props)))])
+                             :style (rn.utils/add-styles (when description styles/icon)
+                                                         (:style icon-props)))])
 
          :image
          (let [image (:image content)]
@@ -105,6 +108,7 @@
          (= action :arrow)
          [icon/view {:name  :icon/chevron-right
                      :size  20
+                     :style styles/arrow
                      :color (styles/icon-color theme-color icon-color blur?)}])]
       (when input?
         [input/input (assoc input :style (rn.utils/add-styles styles/input (:style input)))])]]))

@@ -20,11 +20,11 @@
 
 (defn- notification [{:keys [kind type message title description leading attachment action?]}]
   (if (= kind :toast)
-    [xquo/notification.toast {:type   type
+    [xquo/notification-toast {:type   type
                               :button (when action?
                                         {:label "Undo" :icon {:name :icon/timeout :side :left} :on-press pressed!})}
      message]
-    [xquo/notification.in-app {:title       title
+    [xquo/notification-in-app {:title       title
                                :description (when (seq description) description)
                                :content     (case leading
                                               :icon {:type :icon :icon {:name :icon/face-id}}
@@ -61,7 +61,7 @@
     [notification options]]])
 
 (defn- trigger [{:keys [options duration]}]
-  (let [{:keys [show! dismiss!]} (xquo/notification.use-notifications)
+  (let [{:keys [show! dismiss!]} (xquo/use-notifications)
         [last-id set-last-id!]   (react/use-state nil)
         show!                    (react/use-callback (fn []
                                                        (set-last-id! (show! [notification options] {:duration duration})))
@@ -166,14 +166,14 @@
                     :top             top
                     :on-theme-change set-theme!}]
       (r/create-element TrueSheet
-                        (j/assoc! (xquo/drawer.screen-options {:theme preview-theme :blur? shell?}) :ref sheet-ref)
-                        (r/as-element [xquo/drawer.content {:theme preview-theme :blur? shell?}
-                                       [xquo/drawer.top {:title "Notifications above drawers" :blur? shell?}]
-                                       [xquo/drawer.body {:blur? shell?}
+                        (j/assoc! (xquo/drawer-screen-options {:theme preview-theme :blur? shell?}) :ref sheet-ref)
+                        (r/as-element [xquo/drawer-content {:theme preview-theme :blur? shell?}
+                                       [xquo/drawer-top {:title "Notifications above drawers" :blur? shell?}]
+                                       [xquo/drawer-body {:blur? shell?}
                                         "Show several notifications, then drag one over this drawer. Hold it past its timeout; release to restart the timer."]
-                                       [xquo/drawer.body {:blur? shell?}
+                                       [xquo/drawer-body {:blur? shell?}
                                         [trigger {:options options :duration duration}]]
-                                       [xquo/drawer.bottom-actions {:blur?   shell?
+                                       [xquo/drawer-bottom-actions {:blur?   shell?
                                                                     :buttons [{:label "Close drawer" :on-press close-drawer!}]}]]))]]))
 
 (defn toast-screen [_]

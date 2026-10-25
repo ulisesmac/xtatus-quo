@@ -28,8 +28,8 @@
                     :blur-amount    40
                     :theme          theme
                     :style          [demo-style/background (backdrop theme)]}]
-     [xquo/navigation.page-nav {:blur?  true
-                                :left   {:icon {:name :icon/arrow-left} :on-press go-back}
-                                :right  [{:icon     {:name (if dark-theme? :icon/light :icon/dark)}
-                                          :on-press switch-theme!}]
-                                :center {:title title :text-align :center}}]]))
+     [xquo/page-nav {:blur?  true
+                     :left   {:icon {:name :icon/arrow-left} :on-press go-back}
+                     :right  [{:icon     {:name (if dark-theme? :icon/light :icon/dark)}
+                               :on-press switch-theme!}]
+                     :center {:title title :text-align :center}}]]))

@@ -3,7 +3,7 @@
 Mount one provider inside the app's SafeAreaProvider, around its navigation tree:
 
 ```clojure
-[xquo/notification.provider
+[xquo/notification-provider
  [app-navigation]]
 ```
 
@@ -15,9 +15,9 @@ touches outside notifications.
 
 ```clojure
 (defn save-button []
-  (let [{:keys [show!]} (xquo/notification.use-notifications)
+  (let [{:keys [show!]} (xquo/use-notifications)
         saved!        (react/use-callback (fn []
-                                           (show! [xquo/notification.toast {:type :positive}
+                                           (show! [xquo/notification-toast {:type :positive}
                                                    "Custom name updated"]
                                                   {:duration 5000}))
                                          [show!])]
@@ -25,7 +25,19 @@ touches outside notifications.
 ```
 
 `show!` returns an id; pass it to the hook's `dismiss!` to dismiss that item with
-its exit animation. Options are `:duration` in milliseconds (default 5000;
+its exit animation. Supply `:id` to use a stable caller-owned id; otherwise one
+is generated. Showing the same id again exits its current notification, then
+shows the replacement in the same stack position with a fresh timer and entrance
+animation. Repeated updates during exit keep only the latest replacement.
+Calling `dismiss!` also cancels any pending replacement for that id.
+
+```clojure
+(show! [xquo/notification-toast "Saving…"] {:id :profile-save :duration nil})
+(show! [xquo/notification-toast {:type :positive} "Saved"] {:id :profile-save})
+(dismiss! :profile-save)
+```
+
+Other options are `:duration` in milliseconds (default 5000;
 explicit `nil` is persistent) and `:on-dismiss`, called with `:timeout`, `:swipe`
 or `:programmatic`. Each notification has its own timer and gesture. Touch pauses
 expiry; release starts a fresh duration. Dragging down springs back; swiping up
@@ -37,14 +49,14 @@ them with blur 40. No `:glass?` or opt-in `:blur?` is needed.
 
 ## Components
 
-`notification.toast` takes a message child and props:
+`notification-toast` takes a message child and props:
 
 - `:type`: `:positive`, `:negative`, or `:neutral` (default).
 - `:icon`: standard icon map overriding the semantic default.
 - `:button`: full Xquo Button map plus `:label`; defaults to size 24, Grey, blur styling.
 - `:style` and other native view props.
 
-`notification.in-app` takes:
+`notification-in-app` takes:
 
 - `:title`, optional `:description` string or Hiccup.
 - `:content`: `{:type :avatar :avatar {...}}` or `{:type :icon :icon {...}}`.

@@ -43,10 +43,11 @@
 (defstyle marker
   {:width           20
    :height          20
+   :align-self      :flex-start
    :align-items     :center
    :justify-content :center})
 
-(defn bullet [dark-theme? blur?]
+(defn bullet [dark-theme? blur? color]
   (let [token (cond
                 (and dark-theme? blur?) :color/white-40
                 dark-theme?             :color/neutral-50
@@ -54,4 +55,4 @@
     (style {:width            7
             :height           7
             :border-radius    3.5
-            :background-color (colors/get-color token)})))
+            :background-color (colors/get-color (or color token))})))

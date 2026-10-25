@@ -28,7 +28,7 @@
         [color set-color!]              (react/use-state nil)]
     [context/provider {:color color}
      [screen/screen {:title   "Community main card"
-                     :preview [xquo/community.main-card {:title       title
+                     :preview [xquo/community-main-card {:title       title
                                                          :description description
                                                          :avatar      {:content {:type :image :image {:source assets/status}}}
                                                          :cover       (when cover? {:source assets/cover})

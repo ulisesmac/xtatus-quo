@@ -232,8 +232,8 @@
       - `{:type :simple ...}` renders an `xquo/simple-item`
       - `{:type :reorder ...}` renders its reorder variant; drag behavior is caller-owned
       - `{:type :user ...}` renders a user item container with optional press feedback
-      - `{:type :divider}` renders an `xquo/divider.line` between rows
-      - `{:type :divider-label}` renders an `xquo/divider.label` between rows
+      - `{:type :divider}` renders an `xquo/divider-line` between rows
+      - `{:type :divider-label}` renders an `xquo/divider-label` between rows
       - `{:type :section
           :divider-label {...}
           :items [...]}` renders a divider label plus child items. Collapsible
@@ -262,9 +262,9 @@
                (assoc :collapsable false
                       :style       (rn.utils/add-styles style/container-base (:style props))))]
           (map-indexed (fn [index item]
-                         [list-item {:blur?       blur?
-                                     :color       color
-                                     :index       index
-                                     :item        item
-                                     :theme       theme}]))
+                         [list-item {:blur? blur?
+                                     :color color
+                                     :index index
+                                     :item  item
+                                     :theme theme}]))
           items)))

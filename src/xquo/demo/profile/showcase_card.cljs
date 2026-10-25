@@ -69,9 +69,9 @@
                                                       [])]
     [screen/screen {:title   "Showcase card"
                     :preview [:rn/view {:style preview}
-                              [xquo/profile.showcase-card {:title     title
-                                                           :disabled? disabled?
-                                                           :on-press  pressed!}
+                              [xquo/showcase-card {:title     title
+                                                   :disabled? disabled?
+                                                   :on-press  pressed!}
                                [preview-list (examples example)]]]}
      [controls/choice {:label     "Example"
                        :value     example

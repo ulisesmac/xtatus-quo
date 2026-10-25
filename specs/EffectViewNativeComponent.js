@@ -28,6 +28,7 @@ type NativeProps = $ReadOnly<{|
   ...ViewProps,
   blurIntensity?: WithDefault<Int32, 100>,
   blurAmount?: WithDefault<Float, -1>,
+  blurEdgeMode?: WithDefault<'clamp' | 'extend', 'clamp'>,
   effect?: WithDefault<EffectKind, 'blur'>,
   intensity?: WithDefault<EffectIntensity, 'regular'>,
   theme?: WithDefault<EffectTheme, 'system'>,

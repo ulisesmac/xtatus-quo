@@ -22,13 +22,13 @@
                     :label-props {:counter (when counter? "5/5")}
                     :separated?  separated?
                     :blur?       blur?}
-     [xquo/settings.item {:title    "Profile"
+     [xquo/settings-item {:title    "Profile"
                           :content  {:type :icon :icon {:name :icon/user}}
                           :action   {:type :arrow}
                           :blur?    blur?
                           :style    row-style
                           :on-press pressed!}]
-     [xquo/settings.item {:title       "Notifications"
+     [xquo/settings-item {:title       "Notifications"
                           :description (when mixed? "Choose what you receive")
                           :content     {:type :icon :icon {:name :icon/bell}}
                           :action      (if mixed?
@@ -37,21 +37,21 @@
                           :blur?       blur?
                           :style       row-style
                           :on-press    pressed!}]
-     [xquo/settings.item {:title    "Appearance"
+     [xquo/settings-item {:title    "Appearance"
                           :content  {:type :icon :icon {:name :icon/light}}
                           :right    (when mixed? [{:type :text :text {:value "System"}}])
                           :action   {:type :arrow}
                           :blur?    blur?
                           :style    row-style
                           :on-press pressed!}]
-     [xquo/settings.item {:title    "Communities"
+     [xquo/settings-item {:title    "Communities"
                           :content  {:type :icon :icon {:name :icon/users}}
                           :right    (when mixed? [{:type :counter :counter {:value 3}}])
                           :action   {:type :arrow}
                           :blur?    blur?
                           :style    row-style
                           :on-press pressed!}]
-     [xquo/settings.item {:title    "Privacy"
+     [xquo/settings-item {:title    "Privacy"
                           :content  {:type :icon :icon {:name :icon/lock}}
                           :action   {:type :arrow}
                           :blur?    blur?

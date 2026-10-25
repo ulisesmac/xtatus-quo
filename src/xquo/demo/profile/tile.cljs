@@ -59,7 +59,7 @@
     [screen/screen {:title   "Profile tile"
                     :preview [context/provider {:color color}
                               [:rn/view {:style preview}
-                               [xquo/profile.tile {:title             title
+                               [xquo/profile-tile {:title             title
                                                    :description       description
                                                    :description-props (when-not community? {:font :font/monospace-13})
                                                    :avatar            (if community?

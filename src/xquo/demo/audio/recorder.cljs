@@ -44,7 +44,7 @@
     [context/provider {:color color}
      [screen/screen {:title   "Audio recorder"
                      :preview [:rn/view {:style {:padding-horizontal 12}}
-                               [xquo/audio.recorder {:state     state
+                               [xquo/audio-recorder {:state     state
                                                      :time      time
                                                      :progress  progress
                                                      :warning?  warning?

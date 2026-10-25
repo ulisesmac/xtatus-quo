@@ -45,21 +45,21 @@
                         {:icon     {:name (action-icons index)}
                          :on-press pressed!})
                       (range action-count))]
-    [xquo/navigation.page-nav {:left   {:icon {:name :icon/arrow-left} :on-press pressed!}
-                               :center (case pattern
-                                         :empty nil
-                                         :dropdown [xquo/dropdown.button {:type     :ghost
-                                                                          :size     32
-                                                                          :blur?    blur?
-                                                                          :photo?   photo?
-                                                                          :on-press pressed!}
-                                                    title]
-                                         center)
-                               :right  right
-                               :blur?  blur?
-                               :photo? photo?}
+    [xquo/page-nav {:left   {:icon {:name :icon/arrow-left} :on-press pressed!}
+                    :center (case pattern
+                              :empty nil
+                              :dropdown [xquo/dropdown-button {:type     :ghost
+                                                               :size     32
+                                                               :blur?    blur?
+                                                               :photo?   photo?
+                                                               :on-press pressed!}
+                                         title]
+                              center)
+                    :right  right
+                    :blur?  blur?
+                    :photo? photo?}
      (when banner?
-       [xquo/banner.standard {:title "Community information" :blur? blur? :on-press pressed!}])]))
+       [xquo/banner-standard {:title "Community information" :blur? blur? :on-press pressed!}])]))
 
 (defn screen [_]
   (let [[pattern set-pattern!]         (react/use-state :channel)

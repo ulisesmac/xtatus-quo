@@ -24,7 +24,7 @@
     [screen/screen {:title   "Link card"
                     :preview [context/provider {:color color}
                               [:rn/view {:style preview}
-                               [xquo/profile.link-card {:title       title
+                               [xquo/link-card {:title       title
                                                 :description description
                                                 :content     (if (= content :icon)
                                                                {:type :icon :icon {:name :icon/link}}

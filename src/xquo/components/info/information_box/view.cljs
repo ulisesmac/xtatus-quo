@@ -30,7 +30,8 @@
 
 (defn- body-view [{:keys [theme blur? status title size]} content]
   (if (string? content)
-    [text/text {:font (style/font size) :style (style/body-style theme blur? status title size)}
+    [text/text {:font  (style/font size)
+                :style (style/body-style theme blur? status title size)}
      content]
     content))
 
@@ -58,7 +59,11 @@
        [:rn/view {:style style/copy}
         (when title
           [text/text {:font :font/medium-15 :style (style/title-style theme status)} title])
-        [body-view {:theme theme :blur? blur? :status status :title title :size size}
+        [body-view {:theme  theme
+                    :blur?  blur?
+                    :status status
+                    :title  title
+                    :size   size}
          (or description content)]]
        (when button
          [button/button (-> button

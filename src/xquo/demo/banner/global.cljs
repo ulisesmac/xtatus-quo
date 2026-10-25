@@ -10,7 +10,7 @@
         [second-title set-second-title!] (react/use-state "Alert text")
         [stacked? set-stacked!]          (react/use-state true)]
     [screen/screen {:title   "Banner global"
-                    :preview [xquo/banner.global {:items (cond-> [{:type type :title title}]
+                    :preview [xquo/banner-global {:items (cond-> [{:type type :title title}]
                                                            stacked? (conj {:type :alert :title second-title}))}]}
      [controls/choice {:label     ":items[0] :type"
                        :value     type

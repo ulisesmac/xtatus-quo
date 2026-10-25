@@ -3,25 +3,25 @@
             [clojure.string :as string]))
 
 (def inner-colors
-  #:color{:neutral {2.5 "#FCFCFC"
-                    5   "#F5F7F8"
-                    10  "#EFF2F4"
-                    20  "#E7ECEF"
-                    30  "#DBE2E6"
-                    40  "#9FAEB7"
-                    50  "#62717A"
-                    60  "#3D4A50"
-                    70  "#2E3A40"
-                    80  "#233038"
-                    90  "#17242B"
-                    95  "#070F13"
-                    100 "#03080B"}
+  #:color{:neutral {2.5 "#FAFBFC"
+                    5   "#F5F6F8"
+                    10  "#EFF2F5"
+                    20  "#E6EAEE"
+                    30  "#DBE0E4"
+                    40  "#9DACBC"
+                    50  "#5F7183"
+                    60  "#293F53"
+                    70  "#192D41"
+                    80  "#15293C"
+                    90  "#101E2A"
+                    95  "#0B1721"
+                    100 "#06111B"}
           :white   {50 "#FFFFFF"}
           :black   {50 "#000000"}
-          :primary {50 "#3A7690"}
-          :success {50 "#2AA56B"}
-          :warning {50 "#F59E0B"}
-          :danger  {50 "#D64249"}})
+          :primary {50 "#0074C2"}
+          :success {50 "#00A672"}
+          :warning {50 "#ECA200"}
+          :danger  {50 "#D73D41"}})
 
 (defonce colors (atom inner-colors))
 

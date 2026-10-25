@@ -110,21 +110,23 @@ filenames, then rebuild the native app.
 Icon SVG sources live in `resources/icons/12`, `resources/icons/16`, and
 `resources/icons/20`.
 
-If the consuming app exposes a package script for generation, point
-`react-native-nano-icons` at this repository root:
+With Nano Icons 1.0, the consuming app owns `.nanoicons.json` at its root.
+Point its icon sets at these SVG folders and write the generated files into
+this repository's `resources/icons`. Run generation from the app root:
 
 ```json
-"icons:generate": "react-native-nano-icons --path <path-to-xquo>"
+"icons:generate": "react-native-nano-icons"
 ```
 
-After changing SVGs, regenerate the icon fonts and glyph maps:
+Before a native release build, regenerate and link the icon fonts and glyph maps:
 
 ```sh
 npm run icons:generate
 ```
 
-This reads `.nanoicons.json` from this repository and writes the generated
-`.ttf` and `.glyphmap.json` files into `resources/icons`.
+Wrap the app's Metro config with `withNanoIcons` to enable icon hot reload in
+development. See [ADR: Nano Icons wiring](docs/adr-nano-icons.md) for the setup
+and rebuild requirements.
 
 Apps using Shadow CLJS must also resolve `react-native-nano-icons` to the
 React Native module build in the app build config:

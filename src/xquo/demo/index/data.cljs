@@ -2,7 +2,8 @@
 
 (def sections
   [{:label "Navigation"
-    :items [{:title "Page nav" :screen :screen/xquo-demo.page-nav}
+    :items [{:title "Blur comparison" :screen :screen/xquo-demo.blur-comparison}
+            {:title "Page nav" :screen :screen/xquo-demo.page-nav}
             {:title "Page top" :screen :screen/xquo-demo.page-top}
             {:title "Bottom nav" :screen :screen/xquo-demo.bottom-nav}
             {:title "Bottom nav tab" :screen :screen/xquo-demo.bottom-nav-tab}

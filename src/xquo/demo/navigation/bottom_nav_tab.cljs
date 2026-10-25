@@ -22,14 +22,14 @@
                     :blur?   true
                     :preview [context/provider {:color color}
                               [:rn/view {:style preview}
-                               [xquo/navigation.bottom-nav-tab {:icon      {:name icon}
-                                                                :active?   active?
-                                                                :disabled? disabled?
-                                                                :badge     (case badge
-                                                                             :counter {:counter {:value value}}
-                                                                             :notification {:type :notification}
-                                                                             nil)
-                                                                :on-press  pressed!}]]]}
+                               [xquo/bottom-nav-tab {:icon      {:name icon}
+                                                     :active?   active?
+                                                     :disabled? disabled?
+                                                     :badge     (case badge
+                                                                  :counter {:counter {:value value}}
+                                                                  :notification {:type :notification}
+                                                                  nil)
+                                                     :on-press  pressed!}]]]}
      [controls/choice {:label     ":icon"
                        :value     icon
                        :on-change set-icon!

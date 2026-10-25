@@ -135,7 +135,7 @@ by that Android-only prop.
 
 ## Compatibility
 
-`tag.standard`, `tag.asset`, `tag.permissions` and `context-tag` translate their
+`tag-standard`, `asset-tag`, `permissions-tag` and `context-tag` translate their
 old props into `xquo/tag`; their separate renderers/styles were removed. Existing
 imports continue working. `xquo/tag` is now callable; its old JavaScript properties
 remain as aliases for compatibility. New code should use the direct component.

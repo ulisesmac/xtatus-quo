@@ -14,7 +14,7 @@
         [button-label set-button-label!] (react/use-state "Button")
         [disabled? set-disabled!]        (react/use-state false)]
     [screen/screen {:title   "Banner alert"
-                    :preview [xquo/banner.alert {:title  title
+                    :preview [xquo/banner-alert {:title  title
                                                  :icon   {:name icon-name}
                                                  :button (when button?
                                                            {:label     button-label

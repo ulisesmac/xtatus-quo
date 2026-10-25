@@ -83,6 +83,7 @@
       [text/text {:font  (fonts size)
                   :style [(style/initials color)
                           (when (= shape :circle) style/wallet-initials)
+                          (when (= size 16) style/small-initials)
                           (when (= size 36) style/notification-initials)]}
        (:text content)])
 

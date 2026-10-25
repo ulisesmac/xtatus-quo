@@ -27,6 +27,7 @@ internal class SceneFrame(
     val layers: Set<View>,
     private val content: Long,
     private val dependencies: Set<EffectView>,
+    val scrollSource: View?,
   ) {
     fun signature(): Long {
       var result = content
@@ -37,7 +38,13 @@ internal class SceneFrame(
 
   private data class Layer(val view: View, val backgroundOnly: Boolean)
   private class CoverageBudget(var remaining: Int = 64)
-  private data class Content(val signature: Long, val recording: Long, val effects: Set<EffectView>, val requiresFreshSource: Boolean)
+  private data class Content(
+    val signature: Long,
+    val recording: Long,
+    val effects: Set<EffectView>,
+    val requiresFreshSource: Boolean,
+    val scrollSources: Set<View>,
+  )
   private val children = HashMap<ViewGroup, List<View>>()
   private val contents = HashMap<View, Content>()
   private val backgrounds = HashMap<View, Long>()
@@ -140,6 +147,7 @@ internal class SceneFrame(
     for (index in 0 until path.lastIndex) signature = signature * 31 + geometry(path[index])
     val paint = LinkedHashSet<View>()
     val dependencies = LinkedHashSet<EffectView>()
+    val scrollSources = LinkedHashSet<View>()
     for (layer in layers.subList(start, layers.size)) {
       paint.add(layer.view)
       signature = signature * 31 + System.identityHashCode(layer.view)
@@ -150,9 +158,10 @@ internal class SceneFrame(
         val source = content(layer.view)
         signature = signature * 31 + source.signature
         dependencies.addAll(source.effects)
+        scrollSources.addAll(source.scrollSources)
       }
     }
-    return Plan(effect, paint, signature, dependencies)
+    return Plan(effect, paint, signature, dependencies, scrollSources.singleOrNull())
   }
 
   private fun covers(view: View, area: Rect, budget: CoverageBudget): Boolean {
@@ -172,10 +181,12 @@ internal class SceneFrame(
     val recordingGeometry = recordingGeometry(view)
     var hash = recordingGeometry
     var effects: LinkedHashSet<EffectView>? = null
-    var requiresFreshSource = view is android.widget.ScrollView ||
-      view is android.widget.HorizontalScrollView || view.hasTransientState() ||
+    var scrollSources: LinkedHashSet<View>? = null
+    val scrolling = view is android.widget.ScrollView || view is android.widget.HorizontalScrollView
+    var requiresFreshSource = scrolling || view.hasTransientState() ||
       view.animation?.hasEnded() == false
     if (drawable(view)) {
+      if (scrolling) scrollSources = linkedSetOf(view)
       if (view.isDirty) revisions[view] = epoch
       hash = hash * 31 + (revisions[view] ?: 0L)
       // Whole subtrees report drawable changes through isDirty; only partial
@@ -192,9 +203,14 @@ internal class SceneFrame(
           effects.addAll(source.effects)
         }
         requiresFreshSource = requiresFreshSource || source.requiresFreshSource
+        if (source.scrollSources.isNotEmpty()) {
+          if (scrollSources == null) scrollSources = LinkedHashSet()
+          scrollSources.addAll(source.scrollSources)
+        }
       }
     }
-    Content(geometry(view, recordingGeometry) * 31 + hash, hash, effects ?: emptySet(), requiresFreshSource)
+    Content(geometry(view, recordingGeometry) * 31 + hash, hash, effects ?: emptySet(),
+      requiresFreshSource, scrollSources ?: emptySet())
   }
 
   fun rasterSources(plans: List<Plan>): Map<View, Long> {

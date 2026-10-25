@@ -29,7 +29,7 @@
     [screen/screen {:title   "Profile card"
                     :shell?  true
                     :preview [context/provider {:color color}
-                              [xquo/profile.card {:name        name
+                              [xquo/profile-card {:name        name
                                                   :description (when description? description)
                                                   :avatar      {:content {:type  :image
                                                                           :image {:source (portraits portrait)}}}
