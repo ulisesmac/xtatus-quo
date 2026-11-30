@@ -2,7 +2,11 @@
   (:require [react-native.utils :as rn.utils]
             [xquo.foundations.colors :as colors]))
 
-(defn screen-options [{:keys [theme blur? handle?]
+(defn screen-options
+  "Takes a Clojure map of drawer styling and native sheet options and returns
+  a JavaScript object for the navigator's :screen-options or a route's :options.
+  Use a separate Clojure map with true-sheet-parts for Reagent headers and footers."
+  [{:keys [theme blur? handle?]
                        :or   {theme :theme/light handle? true}
                        :as   options}]
   (let [theme (if blur? :theme/dark theme)]

@@ -75,7 +75,10 @@ internal class BlurCoordinator private constructor(private val root: View) : Vie
         val effect = plan.effect
         // Lower stages refresh first; their versions propagate only to consumers.
         val signature = plan.signature()
-        val refresh = effect !in neededLastFrame || signatures[effect] != signature ||
+        // A covered effect keeps its source, but never reuses it as the first
+        // visible frame: content may have changed while its capture was suspended.
+        val revealed = effect !in neededLastFrame
+        val refresh = revealed || signatures[effect] != signature ||
           !effect.hasBackdropSource
         if (refresh) {
           Trace.beginSection(if (Trace.isEnabled()) "BlurView.capture/${effect.getTag(com.facebook.react.R.id.react_test_id) ?: effect.id}" else "BlurView.capture")

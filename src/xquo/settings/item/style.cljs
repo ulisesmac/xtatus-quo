@@ -7,6 +7,9 @@
   {:overflow      :hidden
    :border-radius 12})
 
+(defstyle grouped
+  {:border-radius 0})
+
 (defstyle column
   {:flex      1
    :min-width 0})

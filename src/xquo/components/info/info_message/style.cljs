@@ -10,17 +10,20 @@
 (def ^:private status-color
   {:success :color/success :error :color/danger :warning :color/orange})
 
-(defn container [size]
-  (style {:flex-direction :row
-          :align-items    (if (= size 11) "center" "flex-start")
-          :gap            4}))
+(defn container [size centered?]
+  (style {:flex-direction  :row
+          :align-items     (if (or centered? (= size 11)) "center" "flex-start")
+          :justify-content (when centered? "center")
+          :gap             4}))
 
-(defn icon-slot [size]
-  (style {:align-self       :stretch
+(defn icon-slot [size centered?]
+  (style {:align-self       (if centered? "center" "stretch")
           :padding-vertical (icon-padding size)}))
 
-(defn text-style [size color]
-  (style {:flex                 1
+(defn text-style [size color centered?]
+  (style {:flex                 (if centered? 0 1)
+          :flex-shrink          1
+          :text-align           (if centered? "center" "left")
           :min-width            0
           :include-font-padding false
           :line-height          (line-height size)

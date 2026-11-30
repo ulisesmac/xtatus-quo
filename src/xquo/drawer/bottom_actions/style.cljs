@@ -15,6 +15,17 @@
 (defstyle action
   {:flex 1})
 
+(defstyle description-message
+  {:flex 1})
+
+(defstyle error-icon-space
+  {:width 20 :height 0})
+
+(defn error-icon [[left top]]
+  (style {:position :absolute
+          :left     left
+          :top      top}))
+
 (defn description [position error?]
   (style {:flex-direction     :row
           :align-items        :center

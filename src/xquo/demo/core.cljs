@@ -53,6 +53,7 @@
             [xquo.demo.profile.tile :as profile-tile]
             [xquo.demo.profile.showcase-card :as showcase-card]
             [xquo.demo.list-item :as list-item]
+            [xquo.demo.preview-list :as preview-list]
             [xquo.demo.navigation.bottom-nav-tab :as bottom-nav-tab]
             [xquo.demo.navigation.bottom-nav :as bottom-nav]
             [xquo.demo.navigation.page-nav :as page-nav]
@@ -148,6 +149,7 @@
                                                                             :screen/xquo-demo.link-preview              #'link-preview/screen
                                                                             :screen/xquo-demo.url-preview               #'url-preview/screen
                                                                             :screen/xquo-demo.list-item                 #'list-item/screen
+                                                                            :screen/xquo-demo.preview-list              #'preview-list/screen
                                                                             :screen/xquo-demo.markdown-list-item        #'markdown-list-item/screen
                                                                             :screen/xquo-demo.markdown-text             #'markdown-text/screen
                                                                             :screen/xquo-demo.notification-toast        #'notification/toast-screen

@@ -23,6 +23,7 @@
             {:title "Button" :screen :screen/xquo-demo.button}]}
    {:label "Lists & settings"
     :items [{:title "List item" :screen :screen/xquo-demo.list-item}
+            {:title "List Preview" :screen :screen/xquo-demo.preview-list}
             {:title "Category" :screen :screen/xquo-demo.category}
             {:title "Settings item" :screen :screen/xquo-demo.settings-item}
             {:title "Showcase item" :screen :screen/xquo-demo.showcase-item}

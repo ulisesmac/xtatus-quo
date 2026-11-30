@@ -104,6 +104,7 @@ export function useSortableList(keys, gap, bottomInset, onDrop, onDraggingChange
   const original = useSharedValue(keys);
   const heights = useSharedValue({});
   const dragTop = useSharedValue(0);
+  const placeholderTop = useSharedValue(0);
   const fingerY = useSharedValue(0);
   const grabOffset = useSharedValue(0);
   const scrollOffset = useSharedValue(0);
@@ -162,10 +163,23 @@ export function useSortableList(keys, gap, bottomInset, onDrop, onDraggingChange
   }, [dragging, frame]);
 
   const containerStyle = useAnimatedStyle(() => ({height: layout.value.height}));
+  useAnimatedReaction(
+    () => ({key: activeKey.value, top: layout.value.tops[activeKey.value] || 0}),
+    (next, previous) => {
+      if (next.key === null) {
+        cancelAnimation(placeholderTop);
+      } else if (next.key !== previous?.key) {
+        // A new drag starts at its own row, never at the previous placeholder position.
+        placeholderTop.value = next.top;
+      } else if (next.top !== previous.top) {
+        placeholderTop.value = withSpring(next.top, SPRING);
+      }
+    },
+  );
   const placeholderStyle = useAnimatedStyle(() => ({
     opacity: activeKey.value === null ? 0 : 1,
     height: heights.value[activeKey.value] || 0,
-    transform: [{translateY: withSpring(layout.value.tops[activeKey.value] || 0, SPRING)}],
+    transform: [{translateY: placeholderTop.value}],
   }));
   const controller = useMemo(() => ({state, scrollRef, scrollGesture, changeDragging, onDrop}),
     [state, scrollRef, scrollGesture, changeDragging, onDrop]);

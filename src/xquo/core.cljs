@@ -4,6 +4,7 @@
             [xquo.markdown.text.view]
             [xquo.link-preview.view]
             [xquo.url-preview.view]
+            [xquo.preview-list.view]
             [xquo.dropdown.view]
             [xquo.drawer.action.view]
             [xquo.drawer.actions.view]
@@ -445,8 +446,10 @@
   xquo.divider.strength.view/divider-strength)
 (def bottom-actions xquo.components.drawer.bottom-actions.view/bottom-actions)
 (def drawer-screen-options
-  "TrueSheet options from :theme, :blur?, :handle? and native sheet options.
-  Match appearance with drawer-content; never implements the OS navigation bar."
+  "Takes a Clojure map with :theme, :blur?, :handle? and native sheet options.
+  Returns a JavaScript object for :screen-options or :options that matches drawer-content.
+  Pass Reagent headers and footers to true-sheet-parts in a separate Clojure map.
+  Configure the OS navigation bar separately."
   xquo.drawer.sheet/screen-options)
 
 (def drawer-content
@@ -485,7 +488,9 @@
 
 (def drawer-bottom-actions
   ":buttons (full Button maps plus :label), :description
-  {:position :status :text}, :context-tag, :scroll?, :blur?, :style.
+  {:position :status :text :icon}, :context-tag, :scroll?, :blur?, :style.
+  Optional :icon is a full Icon map; defaults to size 16 and the description color.
+  Descriptions with :icon use the shared Info Message layout.
   Owns drawer action spacing; button maps preserve caller overrides."
   xquo.drawer.bottom-actions.view/bottom-actions)
 
@@ -512,7 +517,8 @@
 (def icon xquo.components.icon.view/view)
 (def info-message
   "[info-message props content]: :status :default/:success/:warning/:error,
-  numeric :size 13 (default) or 11, :blur?, :color, full :icon map, :style/native
+  numeric :size 13 (default) or 11, :blur?, :color, full :icon map,
+  :text-align :center to center icon/text together (default left), :style/native
   view props. Legacy :size :default/:tiny and :background :blur remain accepted;
   explicit :blur? takes precedence. Parent owns blur. Text wraps naturally."
   xquo.components.info.info-message.view/info-message)
@@ -560,9 +566,10 @@
   xquo.input.profile.view/profile-input)
 
 (def profile-card
-  ":name, full :avatar (48 default), :description (15px monospace),
+  ":name, full :avatar (48 default), :description (up to two lines, 15px monospace),
   :name-icon, :tag and :button (full props plus :label; size 32/blur default),
-  :color, :style/native View props. Always dark, accent fill 40%; parent owns blur.
+  :right (header content), :color, :style/native View props.
+  Inherits the theme, uses white text and accent fill 40%; parent owns blur.
   No emoji hash/ring. Child controls own presses; root is display-only."
   xquo.profile.card.view/card)
 
@@ -597,7 +604,7 @@
   optional :layout :balanced and text props. Custom renders :view Hiccup.
   Heights are minima; parent owns blur. Static without press callbacks; child
   controls retain callbacks. Selection adds a check if :right is omitted.
-  Preview-list remains a separate pending component."
+  Compose preview-list through a :custom slot."
   xquo.list.item.view/item)
 
 (def list
@@ -792,6 +799,16 @@
   description, takes a full :button map plus :label (size 40/grey/blur defaults),
   image height 204 default. Both retain shared press animations."
   xquo.shell.option-card.view/option-card)
+
+(def preview-list
+  "Overlapping media preview. :items is a vector of tagged :image/:avatar/:custom
+  entries, using :image props, full :avatar props, or :view Hiccup respectively.
+  :size 14/16/20/24/32 (default 24), :shape :circle (default)/:rounded-square;
+  entries may override :shape. :max-visible defaults to 3; :total defaults to
+  item count. Hidden items render +N at 24/32, or dots below 24. Pass max-visible
+  4 to show four items without overflow. :blur? adapts tokens to the parent's
+  backdrop; separators remain transparent. Root style/native props supported."
+  xquo.preview-list.view/preview-list)
 
 (def link-preview
   "Link card: :title, :description, :url, full :favicon props, :image {:source/:url}.

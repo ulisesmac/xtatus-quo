@@ -9,18 +9,18 @@
             [xquo.profile.card.style :as style]
             [xquo.tag.view :as tag]))
 
-(defn card [{:keys [name description avatar name-icon tag button color] :as props}]
-  (let [context-color (context/use-color)
-        color         (or color context-color)]
-    [context/provider {:theme :theme/dark :color color}
+(defn card [{:keys [name description avatar name-icon right tag button color] :as props}]
+  (let [{:keys [light-theme?] context-color :color} (context/use-theme-color)
+        color                                      (or color context-color)]
+    [context/provider {:color color}
      [:rn/view (-> props
-                   (dissoc :name :description :avatar :name-icon :tag :button :color)
+                   (dissoc :name :description :avatar :name-icon :right :tag :button :color)
                    (assoc :style (rn.utils/add-styles (style/container color) (:style props))))
       [:rn/view {:style style/header}
        [avatar/avatar (assoc avatar
                              :size  (:size avatar 48)
                              :blur? (:blur? avatar true))]
-       (when (or tag button)
+       (when (or right tag button)
          [:rn/view {:style style/actions}
           (when tag
             [tag/tag (-> tag
@@ -34,7 +34,8 @@
                                (assoc :size  (:size button 32)
                                       :type  (:type button :grey)
                                       :blur? (:blur? button (not (:photo? button)))))
-             (:label button)])])]
+             (:label button)])
+          right])]
       [:rn/view {:style style/text}
        [:rn/view {:style style/name-row}
         [text/text {:font            :font/semibold-19
@@ -49,7 +50,7 @@
                              :color (:color name-icon (colors/get-color :color/white-40)))]])]
        (when (seq description)
          [text/text {:font            :font/monospace-15
-                     :number-of-lines 1
+                     :number-of-lines 2
                      :ellipsize-mode  :tail
-                     :style           style/description}
+                     :style           [style/description (when light-theme? style/light-description)]}
           description])]]]))

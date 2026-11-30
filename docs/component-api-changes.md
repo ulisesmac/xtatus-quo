@@ -381,11 +381,8 @@ and 12px gap before preview. White/Neutral-90 surface, Neutral-100/White title,
 and the source's Normal/Light/02 shadow in both themes. Complete motion inventory
 has no animated nodes; press feedback follows the library convention.
 
-**PREVIEW_LIST_SLOT_PENDING:** Preview List remains deferred per the earlier
-instruction. This card deliberately accepts children; its demo composes existing
-Avatars and images with the inspected 32px size, 24px step and 2px clearance.
-When Preview List is implemented, replace this demo-only composition with it,
-as well as completing the pending `list-item` adapter. The card API stays unchanged.
+The demo now uses `xquo/preview-list` for its preview content, including transparent
+separators. The card's child-composition API stays unchanged. See [List Preview](list-preview.md).
 
 Demo: **Showcase card**, four content examples, editable title, disabled control,
 and shared light/dark switching. Existing generic images are reused.
@@ -676,12 +673,11 @@ Neutral/80 5% fill and 70% text (white equivalents in dark/blur). Positive/negat
 metric glyphs use the exported Figma paths through the existing icon map, without
 new bitmap assets or font files.
 
-### Pending Preview List integration
+### Preview List integration
 
-**PREVIEW_LIST_SLOT_PENDING:** At the user's request, Preview List is deferred to
-its own turn. When `preview-list` is implemented, return here: add the `:preview`
-slot adapter, wire approval/contact examples that need it, and verify its spacing
-inside `list-item`. Until then, previews can be supplied through `:custom` Hiccup.
+`xquo/preview-list` is available through the existing `:custom` slot; no extra
+List Item API is needed. The showcase includes a Preview list right-slot option.
+See [List Preview](list-preview.md) for its measured sizes, shapes and overflow behavior.
 
 The showcase exposes one example for each of the ten agreed layout categories,
 plus content/slot controls, appearance, compact spacing, caption, active/selected,
@@ -1707,8 +1703,8 @@ becomes a string; `:right :label` becomes `:right` slots; `:right :action` moves
 `:tags`. Legacy counter labels now render Counter instead of Step. Avatar/tag red
 placeholders were removed. Missing image sources no longer create red rectangles.
 
-`PREVIEW_LIST_SLOT_PENDING`: preview Hiccup remains supported; replace the showcase
-preview with `preview-list` and update this adapter when that separate pass happens.
+The preview example now renders `xquo/preview-list` through the existing `:custom`
+right slot. No legacy preview adapter or new Settings Item prop is required.
 
 Verification: scoped clj-kondo and the running Shadow development watcher pass
 without warnings. On the USB A14, checked the basic/description, tagged Icon,
@@ -1992,3 +1988,11 @@ selection changes in the dark+blur segmented control. A native recording confirm
 intermediate positions of the sliding indicator. This is representative validation,
 not an exhaustive pixel diff of every variant. iOS was not device-tested, and the
 Tabs Swipe trailing fade remains Android-only.
+
+## List Preview
+
+Implemented `xquo/preview-list` in `xquo.preview-list.*`, with all five measured sizes,
+circular/rounded-square media, transparent separators, overflow, and light/dark/blur
+styling. The dedicated showcase covers the eight Figma content families. Replaced
+placeholder compositions in Settings Item and Showcase Card, added a List Item example,
+and wired Editar perfil → Enlaces. See [API, metrics and verification](list-preview.md).

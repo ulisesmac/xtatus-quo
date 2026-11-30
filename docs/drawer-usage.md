@@ -93,7 +93,7 @@ blur 40 plus white-5 once in `drawer-content`; its pieces only change their colo
 | `drawer-actions` | `:items` of action maps; place `:divider` between sections. It applies the final bottom inset once. |
 | `drawer-action` | Individual row: `:title`, description, tagged content, `:action` (arrow/toggle/input), selection and callbacks. |
 | `drawer-divider` | The existing divider line with drawer-specific vertical spacing. |
-| `drawer-bottom-actions` | Full Button maps in `:buttons`, each with `:label`; optional description and real context tag. |
+| `drawer-bottom-actions` | Full Button maps in `:buttons`, each with `:label`; optional description and real context tag. Description accepts `:icon` (full Icon map, size 16 and text color by default). |
 | `drawer-bottom-context` | Full Button maps in `:left` and `:right`. |
 | `drawer-permissions-context` | Inline text/components as children, or a full `:button` map. |
 

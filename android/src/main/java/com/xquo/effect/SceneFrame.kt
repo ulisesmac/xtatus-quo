@@ -6,6 +6,7 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Region
 import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.ShapeDrawable
 import android.view.View
 import android.view.ViewGroup
 import androidx.annotation.RequiresApi
@@ -52,9 +53,10 @@ internal class SceneFrame(
   private val recordingGeometries = HashMap<View, Long>()
   private val intersection = Region()
   private val clipBounds = Rect()
-  private val opaqueRects = HashMap<View, Rect?>()
+  private val opaqueRegions = HashMap<View, Region?>()
   private val opaquePaths = HashMap<View, Boolean>()
   private val visibleRects = HashMap<View, Rect>()
+  private val visibleRegions = HashMap<View, Region>()
   private val sampleRects = HashMap<EffectView, Rect>()
   private val values = FloatArray(9)
   private val window = Rect().also { root.getGlobalVisibleRect(it) }
@@ -80,7 +82,7 @@ internal class SceneFrame(
     val remaining = HashSet<EffectView>()
     for (effect in attached) {
       if (effect.needsCapture && drawable(effect) && !visibleRect(effect).isEmpty) {
-        needed.op(visibleRect(effect), Region.Op.UNION)
+        needed.op(visibleRegion(effect), Region.Op.UNION)
         remaining.add(effect)
       }
     }
@@ -90,7 +92,7 @@ internal class SceneFrame(
       // A leaf cannot contain a blur. Its only visibility contribution is a
       // proven opaque background; ordinary text/images need no global-rect walk.
       if (view !is ViewGroup) {
-        opaqueRect(view)?.let { needed.op(it, Region.Op.DIFFERENCE) }
+        opaqueRegion(view)?.let { needed.op(it, Region.Op.DIFFERENCE) }
         return
       }
       val visible = visibleRect(view)
@@ -102,12 +104,12 @@ internal class SceneFrame(
       if (view is ViewGroup) orderedChildren(view).asReversed().forEach(::visit)
       if (view is EffectView) remaining.remove(view)
       if (view is EffectView && view.needsCapture && onScreen &&
-        intersects(needed, visible)) {
+        intersects(needed, visibleRegion(view))) {
         effects.add(view)
         // A visible upper blur can need a lower effect that is otherwise covered.
         needed.op(sampleBounds(view), Region.Op.UNION)
       }
-      opaqueRect(view)?.let { needed.op(it, Region.Op.DIFFERENCE) }
+      opaqueRegion(view)?.let { needed.op(it, Region.Op.DIFFERENCE) }
     }
     visit(root)
     // Build every content signature before recording: View.draw can clear dirty flags.
@@ -139,7 +141,7 @@ internal class SceneFrame(
     // Anything behind a proven opaque cover cannot contribute to this backdrop.
     val coverageBudget = CoverageBudget()
     val start = layers.indexOfLast { layer ->
-      if (layer.backgroundOnly) opaqueRect(layer.view)?.contains(region) == true
+      if (layer.backgroundOnly) coversBackground(layer.view, region)
       else covers(layer.view, region, coverageBudget)
     }.coerceAtLeast(0)
     // The target changes sampling/output, not the scene drawn before it.
@@ -168,7 +170,7 @@ internal class SceneFrame(
     // This is only an optimization proof. When a large subtree cannot prove
     // coverage cheaply, keep the earlier layers instead of scanning every row.
     if (!drawable(view)) return false
-    if (opaqueRect(view)?.contains(area) == true) return true
+    if (coversBackground(view, area)) return true
     if (view !is ViewGroup) return false
     for (child in orderedChildren(view).asReversed()) {
       if (budget.remaining-- <= 0) break
@@ -297,15 +299,52 @@ internal class SceneFrame(
     Rect().also { if (!view.getGlobalVisibleRect(it)) it.setEmpty() }
   }
 
-  private fun opaqueRect(view: View): Rect? {
-    if (opaqueRects.containsKey(view)) return opaqueRects[view]
+  private fun visibleRegion(view: View): Region = visibleRegions.getOrPut(view) {
+    Region(visibleRect(view)).apply {
+      var ancestor: View? = view
+      while (ancestor != null) {
+        if (ancestor.clipToOutline) OpaqueShape.clipPath(ancestor)?.let { path ->
+          val matrix = Matrix()
+          ancestor.transformMatrixToGlobal(matrix)
+          path.transform(matrix)
+          op(Region().apply { setPath(path, Region(window)) }, Region.Op.INTERSECT)
+        }
+        if (ancestor === root) break
+        ancestor = ancestor.parent as? View
+      }
+    }
+  }
+
+  private fun coversBackground(view: View, area: Rect): Boolean {
+    val coverage = opaqueRegion(view) ?: return false
+    if (coverage.quickContains(area)) return true
+    intersection.set(area)
+    return !intersection.op(coverage, Region.Op.DIFFERENCE)
+  }
+
+  private fun opaqueRegion(view: View): Region? {
+    if (opaqueRegions.containsKey(view)) return opaqueRegions[view]
     val color = if (view is ReactViewGroup) BackgroundStyleApplicator.getBackgroundColor(view)
       else (view.background as? ColorDrawable)?.color
-    val rect = if (color != null && Color.alpha(color) == 255 &&
-      view.background?.alpha == 255 && opaquePath(view)) visibleRect(view).takeUnless { it.isEmpty }
-      else null
-    opaqueRects[view] = rect
-    return rect
+    val coverage = when {
+      color != null && Color.alpha(color) == 255 &&
+        view.background?.alpha == 255 && opaquePath(view) -> Region(visibleRect(view))
+
+      view.background is ShapeDrawable && view.alpha == 1f && view.matrix.rectStaysRect() &&
+        view.animation?.hasEnded() != false &&
+        (view === root || (view.parent as? View)?.let(::opaquePath) == true) -> {
+        OpaqueShape.path(view, view.background as ShapeDrawable)?.let { path ->
+          val matrix = Matrix()
+          view.transformMatrixToGlobal(matrix)
+          path.transform(matrix)
+          Region().apply { setPath(path, Region(visibleRect(view))) }
+        }
+      }
+
+      else -> null
+    }
+    opaqueRegions[view] = coverage
+    return coverage
   }
 
   private fun opaquePath(view: View): Boolean = opaquePaths.getOrPut(view) {
@@ -321,6 +360,12 @@ internal class SceneFrame(
     if (region.quickContains(bounds)) return true
     intersection.set(region)
     return intersection.op(bounds, Region.Op.INTERSECT)
+  }
+
+  private fun intersects(region: Region, visible: Region): Boolean {
+    if (region.quickReject(visible)) return false
+    intersection.set(region)
+    return intersection.op(visible, Region.Op.INTERSECT)
   }
 
   private fun drawable(view: View): Boolean =

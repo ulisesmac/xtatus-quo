@@ -131,6 +131,13 @@
                                         :handle [{:type :custom :view [xquo/icon {:name :icon/menu :size 20}]}]
                                         nil)
                                 :right (case right-mode
+                                         :preview [{:type :custom
+                                                    :view [xquo/preview-list {:size 24
+                                                                             :blur? blur?
+                                                                             :total 6
+                                                                             :items [{:type :image :image {:source assets/profile-testing-1}}
+                                                                                     {:type :image :image {:source assets/profile-testing-2}}
+                                                                                     {:type :image :image {:source assets/profile-testing-3}}]}]}]
                                          :counter [{:type :counter :counter {:value 5}}]
                                          :arrow [{:type :icon :icon {:name :icon/chevron-right}}]
                                          :counter-arrow [{:type :counter :counter {:value 5}}
@@ -234,7 +241,8 @@
                                    {:value :options :label "Options"} {:value :button :label "Button"}
                                    {:value :selector :label "Selector"} {:value :balance :label "Balance"}
                                    {:value :change :label "Change"} {:value :verified :label "Verified"}
-                                   {:value :permissions :label "Permissions"}]}]
+                                   {:value :permissions :label "Permissions"}
+                                   {:value :preview :label "Preview list"}]}]
      (when (= right-mode :button)
        [controls/choice {:label     "Button :size"
                          :value     button-size

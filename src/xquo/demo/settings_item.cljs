@@ -1,6 +1,5 @@
 (ns xquo.demo.settings-item
   (:require [react-native.react.core :as react]
-            [react-native.utils :refer [defstyle style]]
             [xquo.context :as context]
             [xquo.core :as xquo]
             [xquo.demo.assets :as assets]
@@ -10,16 +9,6 @@
 
 (defn- pressed! [] (js/alert "Row pressed"))
 (defn- button-pressed! [] (js/alert "Button pressed"))
-
-(defstyle ^:private preview-row
-  {:flex-direction :row})
-
-(defn- preview-list []
-  ;; PREVIEW_LIST_SLOT_PENDING: use preview-list when its own pass is approved.
-  [:rn/view {:style preview-row}
-   [xquo/avatar {:size 24 :content {:type :image :image {:source assets/profile-testing-1}}}]
-   [:rn/view {:style (style {:margin-left -4})}
-    [xquo/avatar {:size 24 :content {:type :image :image {:source assets/profile-testing-2}}}]]])
 
 (defn- positive-tag []
   (let [{:keys [dark-theme?]} (context/use-theme-color)
@@ -95,7 +84,11 @@
                                                                   :color [{:type :color :color color}]
                                                                   :counter [{:type :counter :counter {:value 3}}]
                                                                   :icon [{:type :icon :icon {:name :icon/lock}}]
-                                                                  :preview [{:type :custom :view [preview-list]}]
+                                                                  :preview [{:type :custom
+                                                                             :view [xquo/preview-list {:size  24
+                                                                                                       :blur? blur?
+                                                                                                       :items [{:type :image :image {:source assets/profile-testing-1}}
+                                                                                                               {:type :image :image {:source assets/profile-testing-2}}]}]}]
                                                                   nil)
                                                    :tags        (case tag-type
                                                                   :context [[xquo/tag {:variant :filled :size 24 :content {:type :icon :icon {:name :icon/browser}} :blur? blur?} "Context"]]

@@ -14,6 +14,13 @@
    :height             56
    :gap                12})
 
+(defstyle identity-row
+  {:flex           1
+   :min-width      0
+   :flex-direction :row
+   :align-items    :center
+   :gap            8})
+
 (defstyle media
   {:width 32 :height 32 :align-items :center :justify-content :center})
 

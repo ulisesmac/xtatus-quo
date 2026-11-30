@@ -175,25 +175,26 @@
        :else
        [:animated/view {:style [style/row feedback-style]}
         drag-handle
-        (when content [media {:content content :blur? blur? :color color}])
-        [:rn/view {:style style/text-column}
-         (into [:rn/view {:style style/title-row}
-                [text/text (assoc title-props
-                                  :font (:font title-props :font/medium-15)
-                                  :number-of-lines (:number-of-lines title-props 1)
-                                  :style (rn.utils/add-styles style/title
-                                                              (style/text-style (style/foreground theme-color) 22)
-                                                              (:style title-props))) title]]
-               (map (fn [props]
-                      [icon/view (assoc props :size (:size props 20) :color (:color props color))]))
-               (cond-> (vec title-icons)
-                 (= state :hidden) (conj {:name :icon/hide})))
-         (when description
-           [text/text (assoc description-props
-                             :font (:font description-props :font/regular-13)
-                             :number-of-lines (:number-of-lines description-props 1)
-                             :style (rn.utils/add-styles (style/text-style secondary 18) (:style description-props)))
-            description])]
+        [:rn/view {:style style/identity-row}
+         (when content [media {:content content :blur? blur? :color color}])
+         [:rn/view {:style style/text-column}
+          (into [:rn/view {:style style/title-row}
+                 [text/text (assoc title-props
+                                   :font (:font title-props :font/medium-15)
+                                   :number-of-lines (:number-of-lines title-props 1)
+                                   :style (rn.utils/add-styles style/title
+                                                               (style/text-style (style/foreground theme-color) 22)
+                                                               (:style title-props))) title]]
+                (map (fn [props]
+                       [icon/view (assoc props :size (:size props 20) :color (:color props color))]))
+                (cond-> (vec title-icons)
+                  (= state :hidden) (conj {:name :icon/hide})))
+          (when description
+            [text/text (assoc description-props
+                              :font (:font description-props :font/regular-13)
+                              :number-of-lines (:number-of-lines description-props 1)
+                              :style (rn.utils/add-styles (style/text-style secondary 18) (:style description-props)))
+             description])]]
         (when action
           [action-view {:action    action    :blur?     blur?     :disabled? blocked? :color color
                         :secondary secondary :selected? selected? :select!   select!}])])

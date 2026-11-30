@@ -39,8 +39,11 @@
   {:height 26 :padding-top 4})
 
 (defstyle description
-  {:height               22
+  {:min-height           22
    :line-height          22
    :include-font-padding false
    :text-align-vertical  :center
    :color                (colors/get-color :color/white-60)})
+
+(defstyle light-description
+  {:color (colors/get-color :color/white-80)})

@@ -11,6 +11,7 @@
             [xquo.components.text.view :as text]
             [xquo.context :as context]
             [xquo.foundations.colors :as colors]
+            [xquo.settings.category.context :as category-context]
             [xquo.settings.item.style :as styles]))
 
 (defn- text-view [{:keys [value props font color line-height]}]
@@ -145,6 +146,7 @@
                     blur? disabled? on-press on-press-in on-press-out on-long-press]
              :as   props}]
   (let [theme-color                            (context/use-theme-color)
+        grouped?                               (category-context/use-grouped?)
         {:keys [type selector]}                action
         selector?                              (= type :selector)
         {selector-press :on-press
@@ -185,6 +187,7 @@
                                  :on-press :on-press-in :on-press-out :on-long-press)
                  :always (assoc :pointer-events (if disabled? :none (:pointer-events props :auto))
                                 :style          (rn.utils/add-styles styles/container
+                                                                     (when grouped? styles/grouped)
                                                                      (styles/disabled disabled?)
                                                                      (:style props)))
                  pressable? (assoc :disabled      disabled?
