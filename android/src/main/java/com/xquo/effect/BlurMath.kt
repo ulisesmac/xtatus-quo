@@ -1,6 +1,12 @@
 package com.xquo.effect
 
+import kotlin.math.ceil
+import kotlin.math.floor
+
 internal object BlurMath {
+  // The scroll shader combines the first two 2x reductions.
+  const val BASE_REDUCTION = 4
+
   // Optical calibration at amount 40 against Messenger and Composer references.
   // Color (Delta E 2000) and patch-spread comparisons favor 82% of nominal
   // amount / 2 sigma. This is an empirical fit, not a Figma formula.
@@ -8,6 +14,21 @@ internal object BlurMath {
 
   fun sigmaPixels(amount: Float, density: Float): Float =
     amount * density / 2f * FIGMA_SIGMA_SCALE
+
+  fun reduction(sigma: Float, hasScrollSource: Boolean): Float {
+    var factor = BASE_REDUCTION.toFloat()
+    // Keep Skia from resampling again on a grid that moves independently of the list.
+    if (hasScrollSource) {
+      while (sigma / factor > 3.5f) factor *= 2f
+    }
+    return factor
+  }
+
+  fun scrollPhase(offset: Float, reduction: Float): Float =
+    offset - floor(offset / reduction) * reduction
+
+  fun alignedExtent(pixels: Int, guard: Int, reduction: Float): Int =
+    (ceil((pixels + guard * 2) / reduction) * reduction).toInt()
 
   // AOSP RenderEffect uses sigma = 0.57735 * radius + 0.5 for positive radii.
   // Invert it AFTER downsampling, including its additive half-pixel term.

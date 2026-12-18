@@ -104,7 +104,7 @@ export function withoutEffectHostStyle(style, options = {}) {
 
 /**
  * blurAmount is the Figma uniform-blur value, defaulting to 40; zero disables blur.
- * Android maps 40 to Gaussian sigma 20dp. iOS retains its native-material fallback
+ * Android maps 40 to Gaussian sigma 16.4dp. iOS retains its native-material fallback
  * for positive values until that platform has a calibrated radius implementation.
  * Material intensity remains an internal/legacy glass setting, not a blur control.
  */

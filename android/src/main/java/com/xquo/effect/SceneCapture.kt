@@ -1,30 +1,55 @@
 package com.xquo.effect
 
 import android.graphics.Canvas
+import android.graphics.Matrix
+import android.graphics.RectF
 import android.graphics.RenderNode
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import androidx.annotation.RequiresApi
 import com.facebook.react.uimanager.BackgroundStyleApplicator
 import com.facebook.react.views.view.ReactViewGroup
 
 @RequiresApi(31)
-internal class SceneCapture(private val frame: SceneFrame, plans: List<SceneFrame.Plan>,
-  private val rasterCache: SourceRasterCache, retainSources: Boolean) {
+internal class SceneCapture(
+  private val frame: SceneFrame,
+  private val rasterCache: SourceRasterCache,
+  private val retainSources: Boolean,
+) {
   private val sources = HashMap<View, RenderNode>()
-  private val layers = plans.associate { it.effect to it.layers }
-  private val scrollSources = plans.associate { it.effect to it.scrollSource }
   // A disappearing native screen still draws its retained backdrop. Do not
   // evict/change pixel layers referenced by that snapshot during its exit;
   // any live capture in the meantime uses the original fresh-node path.
   private val rasterSources = if (retainSources) emptyMap()
-    else frame.rasterSources(plans).also { rasterCache.retain(it.keys) }
+    else frame.rasterSources().also { rasterCache.retain(it.keys) }
 
-  fun scrollSource(target: EffectView): View? = scrollSources[target]
+  // A lower blur can reference an entire scrolling tree. Even when clipped
+  // away, RenderThread walks every linked node. Keep its recording available
+  // for retained transitions, linking it only once the sample reaches it.
+  class LowerEffect(private val bounds: RectF, private val source: RenderNode) {
+    val node = RenderNode("BlurView.lowerEffect").apply {
+      setPosition(0, 0, source.width, source.height)
+      setClipToBounds(false)
+      beginRecording()
+      endRecording()
+    }
 
-  fun recordBehind(root: View, target: EffectView, canvas: Canvas) {
+    fun includeIfNeeded(sample: RectF): Boolean {
+      if (!RectF.intersects(sample, bounds)) return false
+      val canvas = node.beginRecording()
+      try {
+        canvas.drawRenderNode(source)
+      } finally {
+        node.endRecording()
+      }
+      return true
+    }
+  }
+
+  fun recordBehind(root: View, plan: SceneFrame.Plan, canvas: Canvas, pending: MutableList<LowerEffect>) {
     val path = ArrayList<View>()
-    var view: View? = target
+    var view: View? = plan.effect
     while (view != null) {
       path.add(view)
       if (view === root) break
@@ -32,16 +57,26 @@ internal class SceneCapture(private val frame: SceneFrame, plans: List<SceneFram
     }
     if (path.lastOrNull() !== root) return
     path.reverse()
+    val effectAncestors = if (retainSources || plan.dependencies.isEmpty()) emptySet() else HashSet<ViewGroup>().apply {
+      for (lower in plan.dependencies) {
+        var parent = lower.parent as? ViewGroup
+        while (parent != null && parent !== root) {
+          if (!add(parent)) break
+          parent = parent.parent as? ViewGroup
+        }
+      }
+    }
     val save = canvas.save()
     try {
       root.clipBounds?.let(canvas::clipRect)
-      drawPath(path, 0, canvas, layers.getValue(target))
+      drawPath(path, 0, canvas, plan.layers, effectAncestors, pending)
     } finally {
       canvas.restoreToCount(save)
     }
   }
 
-  private fun drawPath(path: List<View>, index: Int, canvas: Canvas, paint: Set<View>) {
+  private fun drawPath(path: List<View>, index: Int, canvas: Canvas, paint: Set<View>,
+                       effectAncestors: Set<ViewGroup>, pending: MutableList<LowerEffect>) {
     val view = path[index]
     if (index == path.lastIndex || !isDrawable(view)) return
     val parent = view as? ViewGroup ?: return
@@ -54,14 +89,89 @@ internal class SceneCapture(private val frame: SceneFrame, plans: List<SceneFram
     }
     clipChildrenScene(parent, canvas)
 
+    val root = path.first()
     val next = path[index + 1]
     for (child in frame.orderedChildren(parent)) {
       if (child === next) {
-        drawChild(parent, child, canvas) { drawPath(path, index + 1, canvas, paint) }
+        drawChild(parent, child, canvas) { drawPath(path, index + 1, canvas, paint, effectAncestors, pending) }
         break
       }
-      if (child in paint) drawChild(parent, child, canvas) { canvas.drawRenderNode(sourceFor(child)) }
+      if (child in paint) drawSourceOrWrapper(parent, child, root, effectAncestors, canvas, pending)
     }
+  }
+
+  private fun drawSourceOrWrapper(
+    parent: ViewGroup,
+    child: View,
+    root: View,
+    effectAncestors: Set<ViewGroup>,
+    canvas: Canvas,
+    pending: MutableList<LowerEffect>,
+  ) {
+    drawChild(parent, child, canvas) {
+      if (child is ViewGroup && child in effectAncestors && canDecomposeWrapper(child)) {
+        child.background?.let {
+          it.setBounds(0, 0, child.width, child.height)
+          it.draw(canvas)
+        }
+        clipChildrenScene(child, canvas)
+        for (grandchild in frame.orderedChildren(child)) {
+          drawSourceOrWrapper(child, grandchild, root, effectAncestors, canvas, pending)
+        }
+      } else {
+        val source = sourceFor(child)
+        val bounds = if (child is EffectView) clippedBounds(child, root) else null
+        if (bounds == null) {
+          canvas.drawRenderNode(source)
+        } else {
+          val layer = LowerEffect(bounds, source)
+          pending.add(layer)
+          canvas.drawRenderNode(layer.node)
+        }
+      }
+    }
+  }
+
+  private fun canDecomposeWrapper(group: ViewGroup): Boolean {
+    if (!isSafeWrapperClass(group.javaClass)) return false
+    if (group.alpha < 1f || group.clipToOutline || group.foreground != null ||
+      group.layerType != View.LAYER_TYPE_NONE || group.scrollX != 0 || group.scrollY != 0 ||
+      group.z != 0f || group.elevation != 0f || group.rotationX != 0f || group.rotationY != 0f ||
+      group.layoutTransition != null || group.animation?.hasEnded() == false ||
+      group.getTag(com.facebook.react.R.id.filter) != null ||
+      group.getTag(com.facebook.react.R.id.mix_blend_mode) != null) return false
+    for (index in 0 until group.childCount) {
+      val child = group.getChildAt(index) ?: continue
+      if (child.getTag(com.facebook.react.R.id.mix_blend_mode) != null) return false
+      if (!isDrawable(child)) continue
+      if (child.clipToOutline || child.layerType != View.LAYER_TYPE_NONE ||
+        child.z != 0f || child.elevation != 0f || child.rotationX != 0f || child.rotationY != 0f ||
+        child.animation?.hasEnded() == false ||
+        child.getTag(com.facebook.react.R.id.filter) != null) return false
+    }
+    return true
+  }
+
+  private fun isSafeWrapperClass(type: Class<*>): Boolean =
+    type == ReactViewGroup::class.java ||
+      type == FrameLayout::class.java ||
+      type.name.let { name ->
+        name == "com.swmansion.rnscreens.ScreenContainer" ||
+          name == "com.swmansion.rnscreens.Screen" ||
+          name == "com.swmansion.rnscreens.ScreenContentWrapper"
+      }
+
+  private fun clippedBounds(view: EffectView, root: View): RectF? {
+    if ((view.hasHostedChildren && view.overflow != "hidden") || view.z != 0f || view.foreground != null ||
+      view.hasBoxShadow || (BackgroundStyleApplicator.getOutlineWidth(view) ?: 0f) > 0f ||
+      view.getTag(com.facebook.react.R.id.filter) != null || SceneGeometry.hasAnimation(view, root)) return null
+    val transform = Matrix()
+    if (!SceneGeometry.toRoot(view, root, transform, includeAnimation = false) ||
+      !transform.rectStaysRect()) return null
+    val bounds = RectF(0f, 0f, view.width.toFloat(), view.height.toFloat())
+    transform.mapRect(bounds)
+    bounds.inset(-1f, -1f)
+    return bounds
   }
 
   private fun drawChild(

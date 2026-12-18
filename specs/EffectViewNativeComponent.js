@@ -2,12 +2,7 @@
  * @flow strict-local
  */
 
-import type {HostComponent, ViewProps} from 'react-native';
-import type {
-  Float,
-  Int32,
-  WithDefault,
-} from 'react-native/Libraries/Types/CodegenTypes';
+import type {CodegenTypes, HostComponent, ViewProps} from 'react-native';
 
 import {codegenNativeComponent} from 'react-native';
 
@@ -26,13 +21,13 @@ type EffectTheme =
 
 type NativeProps = $ReadOnly<{|
   ...ViewProps,
-  blurIntensity?: WithDefault<Int32, 100>,
-  blurAmount?: WithDefault<Float, -1>,
-  blurEdgeMode?: WithDefault<'clamp' | 'extend', 'clamp'>,
-  effect?: WithDefault<EffectKind, 'blur'>,
-  intensity?: WithDefault<EffectIntensity, 'regular'>,
-  theme?: WithDefault<EffectTheme, 'system'>,
-  interactive?: WithDefault<boolean, false>,
+  blurIntensity?: CodegenTypes.WithDefault<CodegenTypes.Int32, 100>,
+  blurAmount?: CodegenTypes.WithDefault<CodegenTypes.Float, -1>,
+  blurEdgeMode?: CodegenTypes.WithDefault<'clamp' | 'extend', 'clamp'>,
+  effect?: CodegenTypes.WithDefault<EffectKind, 'blur'>,
+  intensity?: CodegenTypes.WithDefault<EffectIntensity, 'regular'>,
+  theme?: CodegenTypes.WithDefault<EffectTheme, 'system'>,
+  interactive?: CodegenTypes.WithDefault<boolean, false>,
 |}>;
 
 export default (codegenNativeComponent<NativeProps>(

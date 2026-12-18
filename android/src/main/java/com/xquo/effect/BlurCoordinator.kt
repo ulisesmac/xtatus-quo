@@ -18,6 +18,7 @@ internal class BlurCoordinator private constructor(private val root: View) : Vie
   private val revisions = WeakHashMap<View, Long>()
   private val rasterCache = SourceRasterCache()
   private var neededLastFrame = emptySet<EffectView>()
+  private var previousScrollOffsets = emptyMap<View, SceneFrame.ScrollOffset>()
   private var epoch = 0L
 
   // The framework assigns legacy animation matrices while drawing children.
@@ -56,13 +57,15 @@ internal class BlurCoordinator private constructor(private val root: View) : Vie
     if (!root.isHardwareAccelerated || attached.none { it.needsCapture }) {
       rasterCache.retain(emptySet())
       neededLastFrame = emptySet()
+      previousScrollOffsets = emptyMap()
       return true
     }
     Trace.beginSection("BlurView.compose")
     try {
       for (effect in attached) effect.beginBackdropFrame()
-      val frame = SceneFrame(root, revisions, ++epoch)
+      val frame = SceneFrame(root, revisions, ++epoch, previousScrollOffsets)
       val plans = frame.plans(attached)
+      previousScrollOffsets = frame.scrollOffsets
       val needed = plans.mapTo(HashSet()) { it.effect }
       var retainSources = false
       for (effect in attached) {
@@ -70,7 +73,7 @@ internal class BlurCoordinator private constructor(private val root: View) : Vie
         retainSources = retainSources || retaining
         effect.setBackdropNeeded(effect in needed || retaining)
       }
-      val capture = SceneCapture(frame, plans, rasterCache, retainSources)
+      val capture = SceneCapture(frame, rasterCache, retainSources)
       for (plan in plans) {
         val effect = plan.effect
         // Lower stages refresh first; their versions propagate only to consumers.
@@ -78,13 +81,14 @@ internal class BlurCoordinator private constructor(private val root: View) : Vie
         // A covered effect keeps its source, but never reuses it as the first
         // visible frame: content may have changed while its capture was suspended.
         val revealed = effect !in neededLastFrame
-        val refresh = revealed || signatures[effect] != signature ||
+        val refresh = signature == null || revealed || signatures[effect] != signature ||
           !effect.hasBackdropSource
         if (refresh) {
           Trace.beginSection(if (Trace.isEnabled()) "BlurView.capture/${effect.getTag(com.facebook.react.R.id.react_test_id) ?: effect.id}" else "BlurView.capture")
           try {
-            effect.recordBackdrop(root, capture)
-            signatures[effect] = signature
+            effect.recordBackdrop(root, capture, plan)
+            // Only reuse captures backed by a complete fingerprint.
+            if (signature == null) signatures.remove(effect) else signatures[effect] = signature
           } finally { Trace.endSection() }
         }
         // Update filter/placement before upper effects consume this stage, even

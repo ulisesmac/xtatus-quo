@@ -25,6 +25,17 @@ import kotlin.math.ceil
 import kotlin.math.floor
 
 internal class EffectView(context: ThemedReactContext) : ReactViewGroup(context) {
+  // A backdrop-only view cannot overflow. Removed children can still draw
+  // during transitions, so childCount alone is insufficient.
+  var hasHostedChildren = false
+    private set
+
+  override fun onViewAdded(child: View) {
+    hasHostedChildren = true
+    super.onViewAdded(child)
+  }
+
+  var hasBoxShadow = false
   var strength = 100
     set(value) { field = value.coerceIn(0, 100); changed() }
   var blurAmount = -1f
@@ -109,6 +120,7 @@ internal class EffectView(context: ThemedReactContext) : ReactViewGroup(context)
 
   override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
     super.onSizeChanged(w, h, oldw, oldh)
+    if (Build.VERSION.SDK_INT >= 31) gpu?.invalidateSample()
     changed()
   }
 
@@ -156,10 +168,8 @@ internal class EffectView(context: ThemedReactContext) : ReactViewGroup(context)
   fun beginBackdropFrame() { gpu?.beginFrame() }
 
   @RequiresApi(31)
-  fun recordBackdrop(root: View, capture: SceneCapture) {
-    if (needsCapture) {
-      gpu?.recordSource(root, this, capture)
-    }
+  fun recordBackdrop(root: View, capture: SceneCapture, plan: SceneFrame.Plan) {
+    if (needsCapture) gpu?.recordSource(root, capture, plan)
   }
 
   @RequiresApi(31)
@@ -222,17 +232,16 @@ internal class EffectView(context: ThemedReactContext) : ReactViewGroup(context)
     // Retain drawing commands for the scene, not a full-resolution bitmap.
     // Only the visible sampling rectangle is rasterized for the blur.
     private val source = RenderNode("BlurView.scene")
+    private val pendingEffects = ArrayList<SceneCapture.LowerEffect>()
     // Rasterize glyphs/paths at native resolution before reducing them. Replaying
     // vector commands directly at quarter size changes their coverage on scroll.
-    private val rasterized = RenderNode("BlurView.rasterized").apply {
-      setUseCompositingLayer(true, null)
-    }
+    private val rasterized = RenderNode("BlurView.rasterized")
     private val reductions = ArrayList<RenderNode>()
     private var scrollSampling: ScrollSampling? = null
     private val scrollTransform = Matrix()
     private val scrollOffset = FloatArray(2)
     private var hasScrollSource = false
-    private var reduction = MIN_REDUCTION
+    private var reduction = BlurMath.BASE_REDUCTION.toFloat()
     private val blurred = RenderNode("BlurView.backdrop")
     // Cache the filtered pixels as well as the sampling commands. A moving
     // parent's clip must not rerun the filter on an otherwise unchanged scene.
@@ -267,23 +276,31 @@ internal class EffectView(context: ThemedReactContext) : ReactViewGroup(context)
 
     fun beginFrame() { recordedThisFrame = false }
 
-    fun recordSource(root: View, view: EffectView, capture: SceneCapture) {
+    fun invalidateSample() {
+      sampledBounds.setEmpty()
+      sourceChanged = true
+    }
+
+    fun recordSource(root: View, capture: SceneCapture, plan: SceneFrame.Plan) {
+      val view = plan.effect
       if (root.width <= 0 || root.height <= 0 || view.width <= 0 || view.height <= 0) return
       if (source.width != root.width || source.height != root.height) sampledBounds.setEmpty()
       source.setPosition(0, 0, root.width, root.height)
       val canvas = source.beginRecording(root.width, root.height)
       try {
-        capture.recordBehind(root, view, canvas)
+        pendingEffects.clear()
+        capture.recordBehind(root, plan, canvas, pendingEffects)
       } finally {
         source.endRecording()
       }
       // Capture may advance native scrolling. Read its offset afterwards so the
       // sample grid belongs to the same scene that was just recorded.
-      val scrollSource = capture.scrollSource(view)
-      hasScrollSource = Build.VERSION.SDK_INT >= 33 && scrollSource != null &&
-        SceneGeometry.toRoot(scrollSource, root, scrollTransform)
-      if (hasScrollSource) {
-        scrollOffset[0] = scrollSource!!.scrollX.toFloat()
+      val scrollSource = plan.scrollSource
+      hasScrollSource = false
+      if (Build.VERSION.SDK_INT >= 33 && scrollSource != null &&
+        SceneGeometry.toRoot(scrollSource, root, scrollTransform)) {
+        hasScrollSource = true
+        scrollOffset[0] = scrollSource.scrollX.toFloat()
         scrollOffset[1] = scrollSource.scrollY.toFloat()
         scrollTransform.mapVectors(scrollOffset)
       }
@@ -293,21 +310,13 @@ internal class EffectView(context: ThemedReactContext) : ReactViewGroup(context)
 
     fun prepare(root: View, view: EffectView, nextRadius: Float, nextSigma: Float): Boolean {
       val nextPadding = view.capturePadding
-      if (radius != nextRadius || sigma != nextSigma || padding != nextPadding) {
+      val nextReduction = BlurMath.reduction(nextSigma, hasScrollSource)
+      if (radius != nextRadius || sigma != nextSigma || padding != nextPadding || reduction != nextReduction) {
         radius = nextRadius
         sigma = nextSigma
         padding = nextPadding
-        sourceChanged = true
-      }
-      var nextReduction = MIN_REDUCTION
-      if (hasScrollSource && sigma >= 0f) {
-        // Keep Skia's Gaussian below its secondary-resampling threshold. The
-        // complete reduction grid must move with the content, including this stage.
-        while (sigma / nextReduction > 3.5f) nextReduction *= 2f
-      }
-      if (reduction != nextReduction) {
         reduction = nextReduction
-        sourceChanged = true
+        invalidateSample()
       }
       val changed = sourceChanged
       return position(root, view) || changed
@@ -354,16 +363,17 @@ internal class EffectView(context: ThemedReactContext) : ReactViewGroup(context)
             sampledBounds.intersect(0f, 0f, source.width.toFloat(), source.height.toFloat())
           }
         }
+        pendingEffects.removeAll { it.includeIfNeeded(sampledBounds) }
         val rasterWidth = ceil(sampledBounds.width()).toInt().coerceAtLeast(1)
         val rasterHeight = ceil(sampledBounds.height()).toInt().coerceAtLeast(1)
         val rasterScaleX = rasterWidth / sampledBounds.width()
         val rasterScaleY = rasterHeight / sampledBounds.height()
         val aligned = hasScrollSource && sigma >= 0f && Build.VERSION.SDK_INT >= 33
         val guard = if (aligned) ceil(sigma * 3f + reduction).toInt() else 0
-        val phaseX = if (aligned) phase((scrollOffset[0] + sampledBounds.left) * rasterScaleX) else 0f
-        val phaseY = if (aligned) phase((scrollOffset[1] + sampledBounds.top) * rasterScaleY) else 0f
-        val inputWidth = if (aligned) (ceil((rasterWidth + guard * 2) / reduction) * reduction).toInt() else rasterWidth
-        val inputHeight = if (aligned) (ceil((rasterHeight + guard * 2) / reduction) * reduction).toInt() else rasterHeight
+        val phaseX = if (aligned) BlurMath.scrollPhase((scrollOffset[0] + sampledBounds.left) * rasterScaleX, reduction) else 0f
+        val phaseY = if (aligned) BlurMath.scrollPhase((scrollOffset[1] + sampledBounds.top) * rasterScaleY, reduction) else 0f
+        val inputWidth = if (aligned) BlurMath.alignedExtent(rasterWidth, guard, reduction) else rasterWidth
+        val inputHeight = if (aligned) BlurMath.alignedExtent(rasterHeight, guard, reduction) else rasterHeight
         val width = ceil(inputWidth / reduction).toInt().coerceAtLeast(1)
         val height = ceil(inputHeight / reduction).toInt().coerceAtLeast(1)
         val scaleX = width.toFloat() / inputWidth * rasterScaleX
@@ -387,22 +397,33 @@ internal class EffectView(context: ThemedReactContext) : ReactViewGroup(context)
         }
         Trace.beginSection("BlurView.filter")
         try {
+          // The scroll shader already rasterizes its input at native resolution.
+          // Only the direct reduction path needs a dedicated full-size layer.
+          rasterized.setUseCompositingLayer(!aligned, null)
           rasterized.setPosition(0, 0, rasterWidth, rasterHeight)
           val raster = rasterized.beginRecording(rasterWidth, rasterHeight)
           try {
-            raster.scale(rasterWidth / sampledBounds.width(), rasterHeight / sampledBounds.height())
+            raster.scale(rasterScaleX, rasterScaleY)
             raster.translate(-sampledBounds.left, -sampledBounds.top)
             raster.drawRenderNode(source)
           } finally {
             rasterized.endRecording()
           }
           var input = rasterized
+          var currentWidth = inputWidth
+          var currentHeight = inputHeight
+          var scale = 2f
           if (aligned && Build.VERSION.SDK_INT >= 33) {
             val sampling = scrollSampling ?: ScrollSampling().also { scrollSampling = it }
-            sampling.record(rasterized, inputWidth, inputHeight, guard + phaseX, guard + phaseY, padding == 0f)
+            // Aligned inputs are multiples of the final reduction (at least 4x).
+            currentWidth = inputWidth / BlurMath.BASE_REDUCTION
+            currentHeight = inputHeight / BlurMath.BASE_REDUCTION
+            sampling.record(
+              rasterized, currentWidth, currentHeight, guard + phaseX, guard + phaseY, padding == 0f,
+            )
             input = sampling.node
+            scale = BlurMath.BASE_REDUCTION * 2f
           }
-          var scale = 2f
           var level = 0
           while (scale < reduction) {
             if (level == reductions.size) {
@@ -411,13 +432,16 @@ internal class EffectView(context: ThemedReactContext) : ReactViewGroup(context)
               })
             }
             val target = reductions[level++]
-            recordReduced(target, input,
-              ceil(inputWidth / scale).toInt().coerceAtLeast(1),
-              ceil(inputHeight / scale).toInt().coerceAtLeast(1))
+            val nextWidth = ceil(inputWidth / scale).toInt().coerceAtLeast(1)
+            val nextHeight = ceil(inputHeight / scale).toInt().coerceAtLeast(1)
+            recordReduced(target, input, currentWidth, currentHeight, nextWidth, nextHeight)
             input = target
+            currentWidth = nextWidth
+            currentHeight = nextHeight
             scale *= 2f
           }
-          recordReduced(blurred, input, width, height)
+          for (index in level until reductions.size) reductions[index].discardDisplayList()
+          recordReduced(blurred, input, currentWidth, currentHeight, width, height)
           filtered.setPosition(0, 0, width, height)
           val result = filtered.beginRecording(width, height)
           try {
@@ -468,13 +492,20 @@ internal class EffectView(context: ThemedReactContext) : ReactViewGroup(context)
       )
     }
 
-    private fun phase(offset: Float): Float = offset - floor(offset / reduction) * reduction
-
-    private fun recordReduced(target: RenderNode, input: RenderNode, width: Int, height: Int) {
+    private fun recordReduced(
+      target: RenderNode,
+      input: RenderNode,
+      sourceWidth: Int,
+      sourceHeight: Int,
+      width: Int,
+      height: Int,
+    ) {
       target.setPosition(0, 0, width, height)
       val canvas = target.beginRecording(width, height)
       try {
-        canvas.scale(width.toFloat() / input.width, height.toFloat() / input.height)
+        if (width != sourceWidth || height != sourceHeight) {
+          canvas.scale(width.toFloat() / sourceWidth, height.toFloat() / sourceHeight)
+        }
         canvas.drawRenderNode(input)
       } finally {
         target.endRecording()
@@ -482,6 +513,7 @@ internal class EffectView(context: ThemedReactContext) : ReactViewGroup(context)
     }
 
     fun clear() {
+      pendingEffects.clear()
       source.discardDisplayList()
       rasterized.discardDisplayList()
       for (node in reductions) node.discardDisplayList()
@@ -492,10 +524,7 @@ internal class EffectView(context: ThemedReactContext) : ReactViewGroup(context)
       blurred.discardDisplayList()
       filtered.discardDisplayList()
       placement.discardDisplayList()
-      sampledBounds.setEmpty()
-      sourceChanged = true
+      invalidateSample()
     }
-
-    companion object { private const val MIN_REDUCTION = 4f }
   }
 }

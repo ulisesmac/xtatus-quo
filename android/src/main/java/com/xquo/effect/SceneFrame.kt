@@ -9,6 +9,8 @@ import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.ShapeDrawable
 import android.view.View
 import android.view.ViewGroup
+import android.widget.HorizontalScrollView
+import android.widget.ScrollView
 import androidx.annotation.RequiresApi
 import com.facebook.react.uimanager.BackgroundStyleApplicator
 import com.facebook.react.uimanager.style.BorderRadiusProp
@@ -22,16 +24,19 @@ internal class SceneFrame(
   private val root: View,
   private val revisions: WeakHashMap<View, Long>,
   private val epoch: Long,
+  private val previousScrollOffsets: Map<View, ScrollOffset>,
 ) {
+  class ScrollOffset(val x: Int, val y: Int, val moved: Boolean)
+
   class Plan(
     val effect: EffectView,
     val layers: Set<View>,
-    private val content: Long,
-    private val dependencies: Set<EffectView>,
+    private val content: Long?,
+    val dependencies: Set<EffectView>,
     val scrollSource: View?,
   ) {
-    fun signature(): Long {
-      var result = content
+    fun signature(): Long? {
+      var result = content ?: return null
       for (effect in dependencies) result = result * 31 + effect.backdropVersion
       return result
     }
@@ -39,18 +44,19 @@ internal class SceneFrame(
 
   private data class Layer(val view: View, val backgroundOnly: Boolean)
   private class CoverageBudget(var remaining: Int = 64)
-  private data class Content(
-    val signature: Long,
-    val recording: Long,
-    val effects: Set<EffectView>,
-    val requiresFreshSource: Boolean,
-    val scrollSources: Set<View>,
-  )
+  private class Content {
+    var signature = 0L
+    var recording = 0L
+    val effects = LinkedHashSet<EffectView>()
+    val scrollSources = LinkedHashSet<View>()
+    var requiresFreshSource = false
+    var scrollChanged = false
+  }
+  val scrollOffsets = HashMap<View, ScrollOffset>()
   private val children = HashMap<ViewGroup, List<View>>()
   private val contents = HashMap<View, Content>()
   private val backgrounds = HashMap<View, Long>()
-  private val geometries = HashMap<View, Long>()
-  private val recordingGeometries = HashMap<View, Long>()
+  private val ancestorGeometries = HashMap<View, Long>()
   private val intersection = Region()
   private val clipBounds = Rect()
   private val opaqueRegions = HashMap<View, Region?>()
@@ -99,9 +105,9 @@ internal class SceneFrame(
       val onScreen = !visible.isEmpty
       // Overflow can put a child outside its parent's bounds, so only prune clipped groups.
       if ((!onScreen || !intersects(needed, visible)) &&
-        (view !is ViewGroup || view.clipChildren ||
+        (view.clipChildren ||
           (view is ReactViewGroup && view.overflow?.let { it != "visible" } == true))) return
-      if (view is ViewGroup) orderedChildren(view).asReversed().forEach(::visit)
+      orderedChildren(view).asReversed().forEach(::visit)
       if (view is EffectView) remaining.remove(view)
       if (view is EffectView && view.needsCapture && onScreen &&
         intersects(needed, visibleRegion(view))) {
@@ -140,16 +146,26 @@ internal class SceneFrame(
     }
     // Anything behind a proven opaque cover cannot contribute to this backdrop.
     val coverageBudget = CoverageBudget()
-    val start = layers.indexOfLast { layer ->
-      if (layer.backgroundOnly) coversBackground(layer.view, region)
+    // Descending into the first source can only eliminate ordinary ancestor
+    // backgrounds. Keep those cheap draws instead of scanning a whole list.
+    val firstSource = layers.indexOfFirst { !it.backgroundOnly || it.view is EffectView }
+    val start = (layers.lastIndex downTo 0).firstOrNull { index ->
+      val layer = layers[index]
+      if (layer.backgroundOnly || index == firstSource) coversBackground(layer.view, region)
       else covers(layer.view, region, coverageBudget)
-    }.coerceAtLeast(0)
+    } ?: 0
     // The target changes sampling/output, not the scene drawn before it.
     var signature = 0L
-    for (index in 0 until path.lastIndex) signature = signature * 31 + geometry(path[index])
+    for (index in 0 until path.lastIndex) {
+      val view = path[index]
+      signature = signature * 31 + ancestorGeometries.getOrPut(view) {
+        geometry(view, recordingGeometry(view))
+      }
+    }
     val paint = LinkedHashSet<View>()
     val dependencies = LinkedHashSet<EffectView>()
     val scrollSources = LinkedHashSet<View>()
+    var scrollChanged = false
     for (layer in layers.subList(start, layers.size)) {
       paint.add(layer.view)
       signature = signature * 31 + System.identityHashCode(layer.view)
@@ -161,9 +177,10 @@ internal class SceneFrame(
         signature = signature * 31 + source.signature
         dependencies.addAll(source.effects)
         scrollSources.addAll(source.scrollSources)
+        scrollChanged = scrollChanged || source.scrollChanged
       }
     }
-    return Plan(effect, paint, signature, dependencies, scrollSources.singleOrNull())
+    return Plan(effect, paint, if (scrollChanged) null else signature, dependencies, scrollSources.singleOrNull())
   }
 
   private fun covers(view: View, area: Rect, budget: CoverageBudget): Boolean {
@@ -171,7 +188,13 @@ internal class SceneFrame(
     // coverage cheaply, keep the earlier layers instead of scanning every row.
     if (!drawable(view)) return false
     if (coversBackground(view, area)) return true
-    if (view !is ViewGroup) return false
+    if (view !is ViewGroup || budget.remaining <= 0) return false
+    // Android also applies this parent clip to descendants' global visible rects.
+    // A group with no such clip can have children extending beyond its own rect.
+    if ((view.parent as? ViewGroup)?.clipChildren == true && !visibleRect(view).contains(area)) {
+      countClippedChildren(view, budget)
+      return false
+    }
     for (child in orderedChildren(view).asReversed()) {
       if (budget.remaining-- <= 0) break
       if (covers(child, area, budget)) return true
@@ -179,50 +202,104 @@ internal class SceneFrame(
     return false
   }
 
-  private fun content(view: View): Content = contents.getOrPut(view) {
-    val recordingGeometry = recordingGeometry(view)
-    var hash = recordingGeometry
-    var effects: LinkedHashSet<EffectView>? = null
-    var scrollSources: LinkedHashSet<View>? = null
-    val scrolling = view is android.widget.ScrollView || view is android.widget.HorizontalScrollView
-    var requiresFreshSource = scrolling || view.hasTransientState() ||
-      view.animation?.hasEnded() == false
-    if (drawable(view)) {
-      if (scrolling) scrollSources = linkedSetOf(view)
-      if (view.isDirty) revisions[view] = epoch
-      hash = hash * 31 + (revisions[view] ?: 0L)
-      // Whole subtrees report drawable changes through isDirty; only partial
-      // ancestors need individual background-property fingerprints.
-      if (view is EffectView) {
-        hash = hash * 31 + view.configurationVersion
-        effects = linkedSetOf(view)
-      }
-      if (view is ViewGroup) for (child in orderedChildren(view)) {
-        val source = content(child)
-        hash = hash * 31 + source.signature
-        if (source.effects.isNotEmpty()) {
-          if (effects == null) effects = LinkedHashSet()
-          effects.addAll(source.effects)
-        }
-        requiresFreshSource = requiresFreshSource || source.requiresFreshSource
-        if (source.scrollSources.isNotEmpty()) {
-          if (scrollSources == null) scrollSources = LinkedHashSet()
-          scrollSources.addAll(source.scrollSources)
-        }
-      }
+  // Keep the same search limit for the next layer: finding a different opaque
+  // cover could change which scroll view anchors the blur. No opacity tests
+  // or drawing-order sort are needed to count a subtree that cannot cover.
+  private fun countClippedChildren(parent: ViewGroup, budget: CoverageBudget) {
+    budget.remaining -= parent.childCount
+    for (index in 0 until parent.childCount) {
+      if (budget.remaining <= 0) break
+      val group = parent.getChildAt(index) as? ViewGroup ?: continue
+      if (drawable(group)) countClippedChildren(group, budget)
     }
-    Content(geometry(view, recordingGeometry) * 31 + hash, hash, effects ?: emptySet(),
-      requiresFreshSource, scrollSources ?: emptySet())
   }
 
-  fun rasterSources(plans: List<Plan>): Map<View, Long> {
+  private fun content(view: View): Content = contents.getOrPut(view) {
+    // Plans share complete source layers. Descendants contribute to their
+    // layer's fingerprint without needing individual cache entries.
+    Content().also { source ->
+      val local = recordingGeometry(view)
+      source.recording = recording(view, local, source)
+      source.signature = geometry(view, local) * 31 + source.recording
+    }
+  }
+
+  private fun scrollNeedsCapture(view: View, source: Content): Boolean {
+    source.scrollSources.add(view)
+    val previous = previousScrollOffsets[view]
+    val offset = scrollOffsets.getOrPut(view) {
+      val x = view.scrollX
+      val y = view.scrollY
+      ScrollOffset(x, y, previous != null && (previous.x != x || previous.y != y))
+    }
+    // Record the settled position too. Only fingerprint if another stationary
+    // frame is requested; a scroll can end without requesting any more draws.
+    return offset.moved || previous?.moved == true
+  }
+
+  private fun recording(view: View, local: Long, source: Content): Long {
+    val scrolling = view is ScrollView || view is HorizontalScrollView
+    if (scrolling || view.hasTransientState() || view.animation?.hasEnded() == false) {
+      source.requiresFreshSource = true
+    }
+    if (!drawable(view)) return local
+    if (view.isDirty) revisions[view] = epoch
+    if (scrolling && scrollNeedsCapture(view, source)) {
+      // Preserve dependencies and dirty revisions while recording fresh content.
+      source.scrollChanged = true
+      inspectDescendants(view, source)
+      return 0L
+    }
+    var hash = local * 31 + (revisions[view] ?: 0L)
+    if (view is EffectView) {
+      hash = hash * 31 + view.configurationVersion
+      source.effects.add(view)
+    }
+    // Fingerprint the drawing order and each child's Z. Only actual painting
+    // needs a Z-sorted list; either change already invalidates this signature.
+    if (view is ViewGroup) for (index in 0 until view.childCount) {
+      val child = view.getChildAt(view.getChildDrawingOrder(index)) ?: continue
+      hash = hash * 31 + childSignature(child, source)
+    }
+    return hash
+  }
+
+  private fun inspectDescendants(parent: ViewGroup, source: Content) {
+    for (index in 0 until parent.childCount) {
+      val child = parent.getChildAt(index) ?: continue
+      val dirty = child.isDirty
+      if (!dirty && child !is ViewGroup) continue
+      if (!drawable(child)) continue
+      if (dirty) revisions[child] = epoch
+      if (child is EffectView) source.effects.add(child)
+      if (child is ScrollView || child is HorizontalScrollView) {
+        scrollNeedsCapture(child, source)
+      }
+      if (child is ViewGroup) inspectDescendants(child, source)
+    }
+  }
+
+  private fun childSignature(child: View, source: Content): Long {
+    // A nested panel may already have fingerprinted this entire source layer.
+    val cached = contents[child]
+    if (cached != null) {
+      source.effects.addAll(cached.effects)
+      source.scrollSources.addAll(cached.scrollSources)
+      if (cached.requiresFreshSource) source.requiresFreshSource = true
+      if (cached.scrollChanged) source.scrollChanged = true
+      return cached.signature
+    }
+    val local = recordingGeometry(child)
+    return geometry(child, local) * 31 + recording(child, local, source)
+  }
+
+  fun rasterSources(): Map<View, Long> {
     val result = HashMap<View, Long>()
-    for (plan in plans) for (view in plan.layers) {
+    for ((view, source) in contents) {
       // Bound the raster without cropping overflow; native transitions and
       // scroll viewports retain fresh source nodes.
       if (view !is ReactViewGroup || view.overflow != "hidden" || view is EffectView ||
         SceneGeometry.hasAnimation(view, root)) continue
-      val source = content(view)
       if (source.effects.isEmpty() && !source.requiresFreshSource) result[view] = source.recording
     }
     return result
@@ -256,7 +333,7 @@ internal class SceneFrame(
     hash
   }
 
-  private fun recordingGeometry(view: View): Long = recordingGeometries.getOrPut(view) {
+  private fun recordingGeometry(view: View): Long {
     var hash = System.identityHashCode(view).toLong()
     hash = hash * 31 + view.width; hash = hash * 31 + view.height
     hash = hash * 31 + view.scrollX; hash = hash * 31 + view.scrollY
@@ -270,21 +347,20 @@ internal class SceneFrame(
       hash = hash * 31 + if (view.clipToPadding) 1 else 0
     }
     if (view is ReactViewGroup) hash = hash * 31 + (view.overflow?.hashCode() ?: 0)
-    hash
+    return hash
   }
 
-  private fun geometry(view: View, recording: Long = recordingGeometry(view)): Long =
-    geometries.getOrPut(view) {
-      var hash = recording
-      hash = hash * 31 + view.left; hash = hash * 31 + view.top
-      hash = hash * 31 + view.alpha.toBits(); hash = hash * 31 + view.z.toBits()
-      val matrix = view.matrix
-      if (!matrix.isIdentity) {
-        matrix.getValues(values)
-        for (value in values) hash = hash * 31 + value.toBits()
-      }
-      hash
+  private fun geometry(view: View, recording: Long): Long {
+    var hash = recording
+    hash = hash * 31 + view.left; hash = hash * 31 + view.top
+    hash = hash * 31 + view.alpha.toBits(); hash = hash * 31 + view.z.toBits()
+    val matrix = view.matrix
+    if (!matrix.isIdentity) {
+      matrix.getValues(values)
+      for (value in values) hash = hash * 31 + value.toBits()
     }
+    return hash
+  }
 
   private fun sampleBounds(effect: EffectView): Rect = sampleRects.getOrPut(effect) {
     val padding = effect.capturePadding
@@ -316,6 +392,9 @@ internal class SceneFrame(
   }
 
   private fun coversBackground(view: View, area: Rect): Boolean {
+    // Every opaque region below is bounded by this view's visible rectangle.
+    // A child may still overflow, so this rejects only the background proof.
+    if (view.background == null || !visibleRect(view).contains(area)) return false
     val coverage = opaqueRegion(view) ?: return false
     if (coverage.quickContains(area)) return true
     intersection.set(area)

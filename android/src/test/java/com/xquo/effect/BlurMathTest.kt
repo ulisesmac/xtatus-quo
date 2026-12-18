@@ -26,4 +26,27 @@ class BlurMathTest {
   @Test fun zeroAmountHasZeroTargetSigma() {
     assertEquals(0f, BlurMath.sigmaPixels(0f, 3f), 0f)
   }
+
+  @Test fun onlyScrollingBackdropsIncreaseReductionAtSkiaThresholds() {
+    assertEquals(4f, BlurMath.reduction(46f, false), 0f)
+    assertEquals(4f, BlurMath.reduction(-1f, true), 0f)
+    assertEquals(4f, BlurMath.reduction(14f, true), 0f)
+    assertEquals(8f, BlurMath.reduction(14.01f, true), 0f)
+    assertEquals(16f, BlurMath.reduction(BlurMath.sigmaPixels(40f, 2.625f), true), 0f)
+  }
+
+  @Test fun scrollPhaseWrapsAcrossZeroAndRepeatsOnTheSameGrid() {
+    for (factor in listOf(4f, 8f, 16f, 32f)) {
+      assertEquals(factor - 0.25f, BlurMath.scrollPhase(-0.25f, factor), 0f)
+      assertEquals(0f, BlurMath.scrollPhase(-factor, factor), 0f)
+      assertEquals(0.25f, BlurMath.scrollPhase(factor * 3 + 0.25f, factor), 0f)
+    }
+  }
+
+  @Test fun paddedInputCoversBothEdgesWithoutAddingAnExtraAlignedTile() {
+    assertEquals(4, BlurMath.alignedExtent(1, 0, 4f))
+    assertEquals(16, BlurMath.alignedExtent(10, 3, 16f))
+    assertEquals(32, BlurMath.alignedExtent(11, 3, 16f))
+    assertEquals(1344, BlurMath.alignedExtent(1029, 155, 16f))
+  }
 }
