@@ -2,12 +2,12 @@
   (:require [xquo.context :as context]
             [xquo.foundations.colors :as colors]
             [xquo.foundations.typography :as typography]
-            [react-native.utils :as rn.utils]))
+            [react-native.utils :as rn.utils :refer [defstyle]]))
 
-(def light-text-style
+(defstyle light-text-style
   {:color (colors/get-color :color/neutral-100)})
 
-(def dark-text-style
+(defstyle dark-text-style
   {:color (colors/get-color :color/white-100)})
 
 (defn text [{:keys [font style]

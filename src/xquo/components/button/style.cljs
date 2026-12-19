@@ -7,178 +7,178 @@
 (def ^:private type-styles
   {:theme/light {:primary   {:text-color (colors/get-color :color/white-100)
                              :icon-color (colors/get-color :color/white-70)
-                             :default    {:background-color (colors/get-color :color/primary-50)}
-                             :pressed    {:background-color (colors/get-color :color/primary-60)}
-                             :disabled   {:background-color (colors/get-color :color/primary-50)
-                                          :opacity          0.3}}
+                             :default    (style {:background-color (colors/get-color :color/primary-50)})
+                             :pressed    (style {:background-color (colors/get-color :color/primary-60)})
+                             :disabled   (style {:background-color (colors/get-color :color/primary-50)
+                                                 :opacity          0.3})}
                  :positive  {:text-color (colors/get-color :color/white-100)
                              :icon-color (colors/get-color :color/white-70)
-                             :default    {:background-color (colors/get-color :color/success-50)}
-                             :pressed    {:background-color (colors/get-color :color/success-60)}
-                             :disabled   {:background-color (colors/get-color :color/success-50)
-                                          :opacity          0.3}}
+                             :default    (style {:background-color (colors/get-color :color/success-50)})
+                             :pressed    (style {:background-color (colors/get-color :color/success-60)})
+                             :disabled   (style {:background-color (colors/get-color :color/success-50)
+                                                 :opacity          0.3})}
                  :grey      {:text-color (colors/get-color :color/neutral-100)
                              :icon-color (colors/get-color :color/neutral-50)
-                             :default    {:background-color (colors/get-color :color/neutral-10)}
-                             :pressed    {:background-color (colors/get-color :color/neutral-20)}
-                             :disabled   {:background-color (colors/get-color :color/neutral-10)
-                                          :opacity          0.3}}
+                             :default    (style {:background-color (colors/get-color :color/neutral-10)})
+                             :pressed    (style {:background-color (colors/get-color :color/neutral-20)})
+                             :disabled   (style {:background-color (colors/get-color :color/neutral-10)
+                                                 :opacity          0.3})}
                  :dark-grey {:text-color (colors/get-color :color/neutral-100)
                              :icon-color (colors/get-color :color/neutral-50)
-                             :default    {:background-color (colors/get-color :color/neutral-20)}
-                             :pressed    {:background-color (colors/get-color :color/neutral-30)}
-                             :disabled   {:background-color (colors/get-color :color/neutral-20)
-                                          :opacity          0.3}}
+                             :default    (style {:background-color (colors/get-color :color/neutral-20)})
+                             :pressed    (style {:background-color (colors/get-color :color/neutral-30)})
+                             :disabled   (style {:background-color (colors/get-color :color/neutral-20)
+                                                 :opacity          0.3})}
                  :outline   {:text-color (colors/get-color :color/neutral-100)
                              :icon-color (colors/get-color :color/neutral-50)
-                             :default    {:background-color :transparent
-                                          :border-color     (colors/get-color :color/neutral-30)
-                                          :border-width     1}
-                             :pressed    {:background-color :transparent
-                                          :border-color     (colors/get-color :color/neutral-40)
-                                          :border-width     1}
-                             :disabled   {:background-color :transparent
-                                          :border-color     (colors/get-color :color/neutral-30)
-                                          :border-width     1
-                                          :opacity          0.3}}
+                             :default    (style {:background-color :transparent
+                                                 :border-color     (colors/get-color :color/neutral-30)
+                                                 :border-width     1})
+                             :pressed    (style {:background-color :transparent
+                                                 :border-color     (colors/get-color :color/neutral-40)
+                                                 :border-width     1})
+                             :disabled   (style {:background-color :transparent
+                                                 :border-color     (colors/get-color :color/neutral-30)
+                                                 :border-width     1
+                                                 :opacity          0.3})}
                  :ghost     {:text-color (colors/get-color :color/neutral-100)
                              :icon-color (colors/get-color :color/neutral-50)
-                             :default    {:background-color :transparent}
-                             :pressed    {:background-color (colors/get-color :color/neutral-10)}
-                             :disabled   {:background-color :transparent
-                                          :opacity          0.3}}
+                             :default    (style {:background-color :transparent})
+                             :pressed    (style {:background-color (colors/get-color :color/neutral-10)})
+                             :disabled   (style {:background-color :transparent
+                                                 :opacity          0.3})}
                  :black     {:text-color (colors/get-color :color/white-100)
                              :icon-color (colors/get-color :color/white-70)
-                             :default    {:background-color (colors/get-color :color/neutral-100)}
-                             :pressed    {:background-color (colors/get-color :color/neutral-80)}
-                             :disabled   {:background-color (colors/get-color :color/neutral-100)
-                                          :opacity          0.3}}
+                             :default    (style {:background-color (colors/get-color :color/neutral-100)})
+                             :pressed    (style {:background-color (colors/get-color :color/neutral-80)})
+                             :disabled   (style {:background-color (colors/get-color :color/neutral-100)
+                                                 :opacity          0.3})}
                  :danger    {:text-color (colors/get-color :color/white-100)
                              :icon-color (colors/get-color :color/white-70)
-                             :default    {:background-color (colors/get-color :color/danger-50)}
-                             :pressed    {:background-color (colors/get-color :color/danger-60)}
-                             :disabled   {:background-color (colors/get-color :color/danger-50)
-                                          :opacity          0.3}}}
+                             :default    (style {:background-color (colors/get-color :color/danger-50)})
+                             :pressed    (style {:background-color (colors/get-color :color/danger-60)})
+                             :disabled   (style {:background-color (colors/get-color :color/danger-50)
+                                                 :opacity          0.3})}}
    :theme/dark  {:primary   {:text-color (colors/get-color :color/white-100)
                              :icon-color (colors/get-color :color/white-70)
-                             :default    {:background-color (colors/get-color :color/primary-60)}
-                             :pressed    {:background-color (colors/get-color :color/primary-50)}
-                             :disabled   {:background-color (colors/get-color :color/primary-60)
-                                          :opacity          0.3}}
+                             :default    (style {:background-color (colors/get-color :color/primary-60)})
+                             :pressed    (style {:background-color (colors/get-color :color/primary-50)})
+                             :disabled   (style {:background-color (colors/get-color :color/primary-60)
+                                                 :opacity          0.3})}
                  :positive  {:text-color (colors/get-color :color/white-100)
                              :icon-color (colors/get-color :color/white-70)
-                             :default    {:background-color (colors/get-color :color/success-60)}
-                             :pressed    {:background-color (colors/get-color :color/success-50)}
-                             :disabled   {:background-color (colors/get-color :color/success-60)
-                                          :opacity          0.3}}
+                             :default    (style {:background-color (colors/get-color :color/success-60)})
+                             :pressed    (style {:background-color (colors/get-color :color/success-50)})
+                             :disabled   (style {:background-color (colors/get-color :color/success-60)
+                                                 :opacity          0.3})}
                  :grey      {:text-color (colors/get-color :color/white-100)
                              :icon-color (colors/get-color :color/neutral-40)
-                             :default    {:background-color (colors/get-color :color/neutral-80)}
-                             :pressed    {:background-color (colors/get-color :color/neutral-60)}
-                             :disabled   {:background-color (colors/get-color :color/neutral-80)
-                                          :opacity          0.3}}
+                             :default    (style {:background-color (colors/get-color :color/neutral-80)})
+                             :pressed    (style {:background-color (colors/get-color :color/neutral-60)})
+                             :disabled   (style {:background-color (colors/get-color :color/neutral-80)
+                                                 :opacity          0.3})}
                  :dark-grey {:text-color (colors/get-color :color/white-100)
                              :icon-color (colors/get-color :color/neutral-40)
-                             :default    {:background-color (colors/get-color :color/neutral-90)}
-                             :pressed    {:background-color (colors/get-color :color/neutral-60)}
-                             :disabled   {:background-color (colors/get-color :color/neutral-90)
-                                          :opacity          0.3}}
+                             :default    (style {:background-color (colors/get-color :color/neutral-90)})
+                             :pressed    (style {:background-color (colors/get-color :color/neutral-60)})
+                             :disabled   (style {:background-color (colors/get-color :color/neutral-90)
+                                                 :opacity          0.3})}
                  :outline   {:text-color (colors/get-color :color/white-100)
                              :icon-color (colors/get-color :color/neutral-40)
-                             :default    {:background-color :transparent
-                                          :border-color     (colors/get-color :color/neutral-70)
-                                          :border-width     1}
-                             :pressed    {:background-color :transparent
-                                          :border-color     (colors/get-color :color/neutral-60)
-                                          :border-width     1}
-                             :disabled   {:background-color :transparent
-                                          :border-color     (colors/get-color :color/neutral-70)
-                                          :border-width     1
-                                          :opacity          0.3}}
+                             :default    (style {:background-color :transparent
+                                                 :border-color     (colors/get-color :color/neutral-70)
+                                                 :border-width     1})
+                             :pressed    (style {:background-color :transparent
+                                                 :border-color     (colors/get-color :color/neutral-60)
+                                                 :border-width     1})
+                             :disabled   (style {:background-color :transparent
+                                                 :border-color     (colors/get-color :color/neutral-70)
+                                                 :border-width     1
+                                                 :opacity          0.3})}
                  :ghost     {:text-color (colors/get-color :color/white-100)
                              :icon-color (colors/get-color :color/neutral-40)
-                             :default    {:background-color :transparent}
-                             :pressed    {:background-color (colors/get-color :color/neutral-80)}
-                             :disabled   {:background-color :transparent
-                                          :opacity          0.3}}
+                             :default    (style {:background-color :transparent})
+                             :pressed    (style {:background-color (colors/get-color :color/neutral-80)})
+                             :disabled   (style {:background-color :transparent
+                                                 :opacity          0.3})}
                  :black     {:text-color (colors/get-color :color/white-100)
                              :icon-color (colors/get-color :color/neutral-40)
-                             :default    {:background-color (colors/get-color :color/neutral-90)}
-                             :pressed    {:background-color (colors/get-color :color/neutral-80)}
-                             :disabled   {:background-color (colors/get-color :color/neutral-90)
-                                          :opacity          0.3}}
+                             :default    (style {:background-color (colors/get-color :color/neutral-90)})
+                             :pressed    (style {:background-color (colors/get-color :color/neutral-80)})
+                             :disabled   (style {:background-color (colors/get-color :color/neutral-90)
+                                                 :opacity          0.3})}
                  :danger    {:text-color (colors/get-color :color/white-100)
                              :icon-color (colors/get-color :color/white-70)
-                             :default    {:background-color (colors/get-color :color/danger-60)}
-                             :pressed    {:background-color (colors/get-color :color/danger-50)}
-                             :disabled   {:background-color (colors/get-color :color/danger-60)
-                                          :opacity          0.3}}}})
+                             :default    (style {:background-color (colors/get-color :color/danger-60)})
+                             :pressed    (style {:background-color (colors/get-color :color/danger-50)})
+                             :disabled   (style {:background-color (colors/get-color :color/danger-60)
+                                                 :opacity          0.3})}}})
 
 (def ^:private background-type-styles
   {:photo {:theme/light {:grey    {:icon-color (colors/get-color :color/neutral-80-40)
-                                   :default    {:background-color (colors/get-color :color/white-40)}
-                                   :pressed    {:background-color (colors/get-color :color/white-50)}
-                                   :disabled   {:background-color (colors/get-color :color/white-40)
-                                                :opacity          0.3}}
+                                   :default    (style {:background-color (colors/get-color :color/white-40)})
+                                   :pressed    (style {:background-color (colors/get-color :color/white-50)})
+                                   :disabled   (style {:background-color (colors/get-color :color/white-40)
+                                                       :opacity          0.3})}
                          :outline {:icon-color (colors/get-color :color/neutral-80-40)
-                                   :default    {:background-color :transparent
-                                                :border-color     (colors/get-color :color/white-40)
-                                                :border-width     1}
-                                   :pressed    {:background-color :transparent
-                                                :border-color     (colors/get-color :color/white-50)
-                                                :border-width     1}
-                                   :disabled   {:background-color :transparent
-                                                :border-color     (colors/get-color :color/white-40)
-                                                :border-width     1
-                                                :opacity          0.3}}}
+                                   :default    (style {:background-color :transparent
+                                                       :border-color     (colors/get-color :color/white-40)
+                                                       :border-width     1})
+                                   :pressed    (style {:background-color :transparent
+                                                       :border-color     (colors/get-color :color/white-50)
+                                                       :border-width     1})
+                                   :disabled   (style {:background-color :transparent
+                                                       :border-color     (colors/get-color :color/white-40)
+                                                       :border-width     1
+                                                       :opacity          0.3})}}
            :theme/dark  {:grey    {:icon-color (colors/get-color :color/white-40)
-                                   :default    {:background-color (colors/get-color :color/neutral-80-40)}
-                                   :pressed    {:background-color (colors/get-color :color/neutral-80-50)}
-                                   :disabled   {:background-color (colors/get-color :color/neutral-80-40)
-                                                :opacity          0.3}}
+                                   :default    (style {:background-color (colors/get-color :color/neutral-80-40)})
+                                   :pressed    (style {:background-color (colors/get-color :color/neutral-80-50)})
+                                   :disabled   (style {:background-color (colors/get-color :color/neutral-80-40)
+                                                       :opacity          0.3})}
                          :outline {:icon-color (colors/get-color :color/white-100)
-                                   :default    {:background-color :transparent
-                                                :border-color     (colors/get-color :color/white-20)
-                                                :border-width     1}
-                                   :pressed    {:background-color :transparent
-                                                :border-color     (colors/get-color :color/white-30)
-                                                :border-width     1}
-                                   :disabled   {:background-color :transparent
-                                                :border-color     (colors/get-color :color/white-20)
-                                                :border-width     1
-                                                :opacity          0.3}}}}
+                                   :default    (style {:background-color :transparent
+                                                       :border-color     (colors/get-color :color/white-20)
+                                                       :border-width     1})
+                                   :pressed    (style {:background-color :transparent
+                                                       :border-color     (colors/get-color :color/white-30)
+                                                       :border-width     1})
+                                   :disabled   (style {:background-color :transparent
+                                                       :border-color     (colors/get-color :color/white-20)
+                                                       :border-width     1
+                                                       :opacity          0.3})}}}
    :blur  {:theme/light {:grey    {:icon-color (colors/get-color :color/neutral-80-40)
-                                   :default    {:background-color (colors/get-color :color/neutral-80-5)}
-                                   :pressed    {:background-color (colors/get-color :color/neutral-80-10)}
-                                   :disabled   {:background-color (colors/get-color :color/neutral-80-5)
-                                                :opacity          0.3}}
+                                   :default    (style {:background-color (colors/get-color :color/neutral-80-5)})
+                                   :pressed    (style {:background-color (colors/get-color :color/neutral-80-10)})
+                                   :disabled   (style {:background-color (colors/get-color :color/neutral-80-5)
+                                                       :opacity          0.3})}
                          :outline {:icon-color (colors/get-color :color/neutral-80-40)
-                                   :default    {:background-color :transparent
-                                                :border-color     (colors/get-color :color/neutral-80-10)
-                                                :border-width     1}
-                                   :pressed    {:background-color :transparent
-                                                :border-color     (colors/get-color :color/neutral-80-20)
-                                                :border-width     1}
-                                   :disabled   {:background-color :transparent
-                                                :border-color     (colors/get-color :color/neutral-80-10)
-                                                :border-width     1
-                                                :opacity          0.3}}}
+                                   :default    (style {:background-color :transparent
+                                                       :border-color     (colors/get-color :color/neutral-80-10)
+                                                       :border-width     1})
+                                   :pressed    (style {:background-color :transparent
+                                                       :border-color     (colors/get-color :color/neutral-80-20)
+                                                       :border-width     1})
+                                   :disabled   (style {:background-color :transparent
+                                                       :border-color     (colors/get-color :color/neutral-80-10)
+                                                       :border-width     1
+                                                       :opacity          0.3})}}
            :theme/dark  {:grey    {:icon-color (colors/get-color :color/white-70)
-                                   :default    {:background-color (colors/get-color :color/white-5)}
-                                   :pressed    {:background-color (colors/get-color :color/white-10)}
-                                   :disabled   {:background-color (colors/get-color :color/white-5)
-                                                :opacity          0.3}}
+                                   :default    (style {:background-color (colors/get-color :color/white-5)})
+                                   :pressed    (style {:background-color (colors/get-color :color/white-10)})
+                                   :disabled   (style {:background-color (colors/get-color :color/white-5)
+                                                       :opacity          0.3})}
                          :outline {:icon-color (colors/get-color :color/white-70)
-                                   :default    {:background-color :transparent
-                                                :border-color     (colors/get-color :color/white-10)
-                                                :border-width     1}
-                                   :pressed    {:background-color :transparent
-                                                :border-color     (colors/get-color :color/white-20)
-                                                :border-width     1}
-                                   :disabled   {:background-color :transparent
-                                                :border-color     (colors/get-color :color/white-5)
-                                                :border-width     1
-                                                :opacity          0.3}}}}})
+                                   :default    (style {:background-color :transparent
+                                                       :border-color     (colors/get-color :color/white-10)
+                                                       :border-width     1})
+                                   :pressed    (style {:background-color :transparent
+                                                       :border-color     (colors/get-color :color/white-20)
+                                                       :border-width     1})
+                                   :disabled   (style {:background-color :transparent
+                                                       :border-color     (colors/get-color :color/white-5)
+                                                       :border-width     1
+                                                       :opacity          0.3})}}}})
 
 (def ^:private background-type-state-icon-colors
   {:blur {:theme/dark {:grey    {:default  (colors/get-color :color/white-70)
