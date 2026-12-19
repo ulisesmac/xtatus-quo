@@ -161,6 +161,7 @@
         pressable?                             (or selector? on-press on-long-press)
         pressed?                               (and pressable? pressed? (not disabled?))
         component                              (if pressable? :rn/pressable :rn/view)
+        row-component                          (if pressable? :animated/view :rn/view)
         content-type                           (:type content)
         tags?                                  (seq tags)
         press!                                 (react/use-callback (fn [event]
@@ -195,12 +196,13 @@
                                    :on-press-in   press-in!
                                    :on-press-out  press-out!
                                    :on-long-press on-long-press))
-     [:animated/view {:pointer-events :none :style [(styles/overlay-color (:dark-theme? theme-color) blur?) (styles/overlay pressed?)]}]
-     [:animated/view {:style [(styles/row content-type description tags?)
-                              (when pressable?
-                                (if pressed?
-                                  button-style/pressable-pressed-state-style
-                                  button-style/pressable-default-state-style))]}
+     (when pressable?
+       [:animated/view {:pointer-events :none :style [(styles/overlay-color (:dark-theme? theme-color) blur?) (styles/overlay pressed?)]}])
+     [row-component {:style [(styles/row content-type description tags?)
+                             (when pressable?
+                               (if pressed?
+                                 button-style/pressable-pressed-state-style
+                                 button-style/pressable-default-state-style))]}
       (when content
         [:rn/view {:style (styles/leading content-type description tags?)}
          [leading-view {:content content :theme-color theme-color :blur? blur? :pressed? pressed?}]])

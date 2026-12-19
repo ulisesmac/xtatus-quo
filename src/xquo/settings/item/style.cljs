@@ -124,26 +124,55 @@
           :border-radius    (/ size 2)
           :background-color color}))
 
+(defstyle ^:private overlay-color-dark-blur
+  {:background-color (colors/get-color :color/white-10)})
+
+(defstyle ^:private overlay-color-dark
+  {:background-color (colors/get-color :color/white-5)})
+
+(defstyle ^:private overlay-color-light-blur
+  {:background-color (colors/get-color :color/neutral-80-10)})
+
+(defstyle ^:private overlay-color-light
+  {:background-color (colors/get-color :color/neutral-80-5)})
+
 (defn overlay-color [dark-theme? blur?]
-  (let [token (cond
-                (and dark-theme? blur?) :color/white-10
-                dark-theme?             :color/white-5
-                blur?                   :color/neutral-80-10
-                :else                   :color/neutral-80-5)]
-    (style {:background-color (colors/get-color token)})))
+  (cond
+    (and dark-theme? blur?) overlay-color-dark-blur
+    dark-theme?             overlay-color-dark
+    blur?                   overlay-color-light-blur
+    :else                   overlay-color-light))
+
+(defstyle ^:private overlay-default
+  {:position                   :absolute
+   :top                        0
+   :right                      0
+   :bottom                     0
+   :left                       0
+   :opacity                    0
+   :transition-property        :opacity
+   :transition-duration        (:default-duration animations/press-feedback)
+   :transition-timing-function (:default-timing-function animations/press-feedback)})
+
+(defstyle ^:private overlay-pressed
+  {:position                   :absolute
+   :top                        0
+   :right                      0
+   :bottom                     0
+   :left                       0
+   :opacity                    1
+   :transition-property        :opacity
+   :transition-duration        (:pressed-duration animations/press-feedback)
+   :transition-timing-function (:pressed-timing-function animations/press-feedback)})
 
 (defn overlay [pressed?]
-  (let [duration-key (if pressed? :pressed-duration :default-duration)
-        easing-key   (if pressed? :pressed-timing-function :default-timing-function)]
-    (style {:position                   :absolute
-            :top                        0
-            :right                      0
-            :bottom                     0
-            :left                       0
-            :opacity                    (if pressed? 1 0)
-            :transition-property        :opacity
-            :transition-duration        (get animations/press-feedback duration-key)
-            :transition-timing-function (get animations/press-feedback easing-key)})))
+  (if pressed? overlay-pressed overlay-default))
+
+(defstyle ^:private disabled-style
+  {:opacity 0.3})
+
+(defstyle ^:private enabled-style
+  {:opacity 1})
 
 (defn disabled [disabled?]
-  (style {:opacity (if disabled? 0.3 1)}))
+  (if disabled? disabled-style enabled-style))
