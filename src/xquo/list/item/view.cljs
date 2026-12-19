@@ -1,7 +1,7 @@
 (ns xquo.list.item.view
   (:require [applied-science.js-interop :as j]
             [react-native.react.core :as react]
-            [react-native.utils :as rn.utils :refer [style]]
+            [react-native.utils :as rn.utils]
             [xquo.components.avatar.view :as avatar]
             [xquo.components.button.style :as button-style]
             [xquo.components.button.view :as button]
@@ -29,13 +29,10 @@
        value]
       value)))
 
-(defn- icon-slot [{:keys [theme blur? disabled? props]}]
-  (let [{:keys          [on-press on-press-in on-press-out hit-slop size color]
+(defn- pressable-icon-slot [{:keys [disabled? props size color]}]
+  (let [{:keys          [on-press on-press-in on-press-out hit-slop]
          icon-disabled? :disabled?
-         :or            {hit-slop 6
-                         size     20
-                         color    (styles/icon-color theme blur?)}} props
-        component               (if on-press :animated/pressable :rn/view)
+         :or            {hit-slop 6}} props
         [pressed? set-pressed!] (react/use-state false)
         press!                  (react/use-callback (fn [event]
                                                       (j/call event :stopPropagation)
@@ -51,22 +48,33 @@
                                                       (set-pressed! false)
                                                       (when on-press-out (on-press-out event)))
                                                     [on-press-out])]
-    [component
-     (cond-> {}
-       :always (assoc :style [styles/icon
-                              (when on-press
-                                (if (and pressed? (not disabled?))
-                                  button-style/pressable-pressed-state-style
-                                  button-style/pressable-default-state-style))])
-       on-press (assoc :on-press     press!
-                       :on-press-in  press-in!
-                       :on-press-out press-out!
-                       :hit-slop     hit-slop
-                       :disabled     (or disabled? icon-disabled?)))
+    [:animated/pressable {:style        [styles/icon
+                                         (if (and pressed? (not disabled?))
+                                           button-style/pressable-pressed-state-style
+                                           button-style/pressable-default-state-style)]
+                          :on-press     press!
+                          :on-press-in  press-in!
+                          :on-press-out press-out!
+                          :hit-slop     hit-slop
+                          :disabled     (or disabled? icon-disabled?)}
      [icon/view (-> props
                     (dissoc :on-press :on-press-in :on-press-out :hit-slop :disabled?)
                     (assoc :size  size
                            :color color))]]))
+
+(defn- icon-slot [{:keys [theme blur? disabled? props]}]
+  (let [{:keys [on-press size color]
+         :or   {size  20
+                color (styles/icon-color theme blur?)}} props]
+    (if on-press
+      [pressable-icon-slot {:disabled? disabled?
+                            :props     props
+                            :size      size
+                            :color     color}]
+      [icon/view (-> props
+                     (dissoc :on-press :on-press-in :on-press-out :hit-slop :disabled?)
+                     (assoc :size  size
+                            :color color))])))
 
 (defn- button-slot [{:keys [blur? disabled? props]}]
   (let [{:keys            [on-press type size photo? label style]
@@ -166,16 +174,57 @@
     nil))
 
 (defn- cluster [{:keys [theme blur? disabled? entries balanced?]}]
-  (let [pair? (and (= (count entries) 2)
-                   (#{:counter :icon} (:type (first entries)))
-                   (= (:type (second entries)) :icon))
-        gap   (if pair? 2 8)]
-    (into [:rn/view {:style (rn.utils/add-styles styles/slots
-                                                 (style {:gap gap})
-                                                 (when balanced? styles/balanced-values))}]
-          (map (fn [entry]
-                 [slot-view {:theme theme :blur? blur? :disabled? disabled? :entry entry}]))
-          entries)))
+  (if (and (= (count entries) 1) (not balanced?))
+    [slot-view {:theme theme :blur? blur? :disabled? disabled? :entry (first entries)}]
+    (let [pair? (and (= (count entries) 2)
+                     (#{:counter :icon} (:type (first entries)))
+                     (= (:type (second entries)) :icon))
+          gap   (if pair? 2 8)]
+      (into [:rn/view {:style (rn.utils/add-styles styles/slots
+                                                   (styles/gap-style gap)
+                                                   (when balanced? styles/balanced-values))}]
+            (map (fn [entry]
+                   [slot-view {:theme theme :blur? blur? :disabled? disabled? :entry entry}]))
+            entries))))
+
+(defn- row-content [{:keys [theme blur? color disabled? content? content left right selected?
+                            caption measure-leading! gap title title-font title-props
+                            description description-props primary-color balanced?]}]
+  [:<>
+   (cond
+     content?
+     [:rn/view {:style (rn.utils/add-styles styles/info (styles/gap-style gap))}
+      [:rn/view {:on-layout (when caption measure-leading!) :style styles/leading-group}
+       (when (seq left)
+         [cluster {:theme theme :blur? blur? :disabled? disabled? :entries left}])
+       (when content
+         [leading-view {:theme theme :blur? blur? :disabled? disabled? :content content}])]
+      [:rn/view {:style styles/text-column}
+       [text-view {:value title :font title-font :color primary-color :props title-props}]
+       (when description
+         [text-view {:value description
+                     :font  :font/regular-13
+                     :color (styles/secondary theme blur?)
+                     :props description-props}])]]
+
+     (and (not description) (string? title) (nil? (:style title-props)))
+     [text-view {:value title
+                 :font  title-font
+                 :color primary-color
+                 :props (assoc title-props :style styles/text-column)}]
+
+     :else
+     [:rn/view {:style styles/text-column}
+      [text-view {:value title :font title-font :color primary-color :props title-props}]
+      (when description
+        [text-view {:value description
+                    :font  :font/regular-13
+                    :color (styles/secondary theme blur?)
+                    :props description-props}])])
+   (when (seq right)
+     [cluster {:theme theme :blur? blur? :disabled? disabled? :entries right :balanced? balanced?}])
+   (when (and selected? (not (seq right)))
+     [icon/view {:name :icon/check :size 20 :color (colors/themed theme color)}])])
 
 (defn item [{:keys      [type compact? title description title-props description-props content left right caption
                          active? selected? disabled? blur? on-press on-long-press on-press-in on-press-out
@@ -187,7 +236,8 @@
         [pressed? set-pressed!]               (react/use-state false)
         [leading-width set-leading-width!]    (react/use-state nil)
         pressable?                            (or on-press on-long-press)
-        component                             (if pressable? :animated/pressable :animated/view)
+        component                             (if pressable? :animated/pressable :rn/view)
+        border-component                      (if pressable? :animated/view :rn/view)
         pressed?                              (and pressable? pressed? (not disabled?))
         press-in!                             (react/use-callback (fn [event]
                                                                     (set-pressed! true)
@@ -206,6 +256,7 @@
                                                    (#{:counter :icon} (:type (first right)))
                                                    (= (:type (second right)) :icon))
         balanced?                             (= (get-in (first right) [:values :layout]) :balanced)
+        inline-row?                           (and (nil? caption) (nil? item-style))
         leading-size                          (case (:type content)
                                                 :avatar (get-in content [:avatar :size] 32)
                                                 :image 40
@@ -225,34 +276,73 @@
                                                              (if pressed?
                                                                button-style/pressable-pressed-state-style
                                                                button-style/pressable-default-state-style))
-                                                           (styles/container type compact? disabled? (seq right))
-                                                           (styles/appearance theme-color color type compact? blur? pressed? active? selected?)
+                                                           (if inline-row?
+                                                             (styles/container type compact? disabled? (seq right) (seq left) paired? balanced?)
+                                                             (styles/container type compact? disabled? (seq right)))
+                                                           (styles/appearance theme-color color type compact? blur? pressed? active? selected? pressable?)
                                                            (styles/shadow theme-color type blur? pressed?)
                                                            item-style))
        pressable? (assoc :disabled     disabled?
                          :on-press-in  press-in!
                          :on-press-out press-out!))
      (when (= type :outline)
-       [:animated/view {:pointer-events :none :style (styles/border theme type compact? blur? pressed?)}])
-     [:rn/view {:style (styles/row type compact? (seq left) paired? balanced?)}
-      [:rn/view {:style (rn.utils/add-styles styles/info (style {:gap gap}))}
-       (when content?
-         [:rn/view {:on-layout (when caption measure-leading!) :style styles/leading-group}
-          (when (seq left)
-            [cluster {:theme theme :blur? blur? :disabled? disabled? :entries left}])
-          (when content
-            [leading-view {:theme theme :blur? blur? :disabled? disabled? :content content}])])
-       [:rn/view {:style styles/text-column}
-        [text-view {:value title :font title-font :color primary-color :props title-props}]
-        (when description
-          [text-view {:value description
-                      :font  :font/regular-13
-                      :color (styles/secondary theme blur?)
-                      :props description-props}])]]
-      (when (seq right)
-        [cluster {:theme theme :blur? blur? :disabled? disabled? :entries right :balanced? balanced?}])
-      (when (and selected? (not (seq right)))
-        [icon/view {:name :icon/check :size 20 :color (colors/themed theme color)}])]
+       [border-component {:pointer-events :none :style (styles/border theme type compact? blur? pressed? pressable?)}])
+     (if inline-row?
+       [:<>
+        (cond
+          content?
+          [:rn/view {:style (rn.utils/add-styles styles/info (styles/gap-style gap))}
+           [:rn/view {:style styles/leading-group}
+            (when (seq left)
+              [cluster {:theme theme :blur? blur? :disabled? disabled? :entries left}])
+            (when content
+              [leading-view {:theme theme :blur? blur? :disabled? disabled? :content content}])]
+           [:rn/view {:style styles/text-column}
+            [text-view {:value title :font title-font :color primary-color :props title-props}]
+            (when description
+              [text-view {:value description
+                          :font  :font/regular-13
+                          :color (styles/secondary theme blur?)
+                          :props description-props}])]]
+
+          (and (not description) (string? title) (nil? (:style title-props)))
+          [text-view {:value title
+                      :font  title-font
+                      :color primary-color
+                      :props (assoc title-props :style styles/text-column)}]
+
+          :else
+          [:rn/view {:style styles/text-column}
+           [text-view {:value title :font title-font :color primary-color :props title-props}]
+           (when description
+             [text-view {:value description
+                         :font  :font/regular-13
+                         :color (styles/secondary theme blur?)
+                         :props description-props}])])
+        (when (seq right)
+          [cluster {:theme theme :blur? blur? :disabled? disabled? :entries right :balanced? balanced?}])
+        (when (and selected? (not (seq right)))
+          [icon/view {:name :icon/check :size 20 :color (colors/themed theme color)}])]
+       [:rn/view {:style (styles/row type compact? (seq left) paired? balanced?)}
+        [row-content {:theme             theme
+                      :blur?             blur?
+                      :color             color
+                      :disabled?         disabled?
+                      :content?          content?
+                      :content           content
+                      :left              left
+                      :right             right
+                      :selected?         selected?
+                      :caption           caption
+                      :measure-leading!  measure-leading!
+                      :gap               gap
+                      :title             title
+                      :title-font        title-font
+                      :title-props       title-props
+                      :description       description
+                      :description-props description-props
+                      :primary-color     primary-color
+                      :balanced?         balanced?}]])
      (when caption
        (let [{:keys [icon text text-props]} caption]
          [:rn/view {:style (styles/caption caption-indent)}
@@ -264,4 +354,4 @@
                       :font  :font/regular-11
                       :color (styles/secondary theme blur?)
                       :props (assoc text-props
-                                    :style (rn.utils/add-styles (style {:flex 1}) (:style text-props)))}]]))]))
+                                    :style (rn.utils/add-styles styles/caption-text (:style text-props)))}]]))]))

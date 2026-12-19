@@ -24,21 +24,49 @@
     (and (= type :default) compact?)   12
     :else                             8))
 
-(defn container [type compact? disabled? right?]
-  (let [radius  (if compact? 12 (corner-radius type))
-        inset?  (and compact? (#{:outline :grey} type))
-        padding (if inset? 8 12)]
-    (style {:align-self       :stretch
-            :min-width        0
-            :border-radius    radius
-            :padding-left     padding
-            :padding-right    (cond
-                                (and inset? right?) 12
-                                inset?             8
-                                :else              12)
-            :padding-vertical (vertical-padding type compact?)
-            :opacity          (if disabled? 0.3 1)
-            :gap              8})))
+(defn- row-gap [type compact? left? paired? balanced?]
+  (cond
+    left?                                      8
+    (= type :elevated)                          10
+    (and compact? (= type :outline))           8
+    (or compact? paired? balanced?
+        (#{:outline :grey} type))               12
+    :else                                      16))
+
+(defn container
+  ([type compact? disabled? right?]
+   (let [radius  (if compact? 12 (corner-radius type))
+         inset?  (and compact? (#{:outline :grey} type))
+         padding (if inset? 8 12)]
+     (style {:align-self       :stretch
+             :min-width        0
+             :border-radius    radius
+             :padding-left     padding
+             :padding-right    (cond
+                                 (and inset? right?) 12
+                                 inset?             8
+                                 :else              12)
+             :padding-vertical (vertical-padding type compact?)
+             :opacity          (if disabled? 0.3 1)
+             :gap              8})))
+  ([type compact? disabled? right? left? paired? balanced?]
+   (let [radius  (if compact? 12 (corner-radius type))
+         inset?  (and compact? (#{:outline :grey} type))
+         padding (if inset? 8 12)]
+     (style {:align-self       :stretch
+             :min-width        0
+             :flex-direction   :row
+             :align-items      :center
+             :min-height       (if compact? 48 56)
+             :border-radius    radius
+             :padding-left     padding
+             :padding-right    (cond
+                                 (and inset? right?) 12
+                                 inset?             8
+                                 :else              12)
+             :padding-vertical (vertical-padding type compact?)
+             :opacity          (if disabled? 0.3 1)
+             :gap              (row-gap type compact? left? paired? balanced?)}))))
 
 (defn- background [{:keys [theme dark-theme?]} color type compact? blur? pressed? active? selected?]
   (cond
@@ -87,53 +115,93 @@
     :else
     "transparent"))
 
-(defn appearance [theme-color color type compact? blur? pressed? active? selected?]
-  (let [duration-key (if pressed? :pressed-duration :default-duration)
-        easing-key   (if pressed? :pressed-timing-function :default-timing-function)]
-    (style {:background-color           (background theme-color color type compact? blur? pressed? active? selected?)
-            :transition-property        [:transform :backgroundColor]
-            :transition-duration        (get animations/press-feedback duration-key)
-            :transition-timing-function (get animations/press-feedback easing-key)})))
+(defn appearance
+  ([theme-color color type compact? blur? pressed? active? selected?]
+   (appearance theme-color color type compact? blur? pressed? active? selected? true))
+  ([theme-color color type compact? blur? pressed? active? selected? animated?]
+   (let [bg (background theme-color color type compact? blur? pressed? active? selected?)]
+     (if animated?
+       (let [duration-key (if pressed? :pressed-duration :default-duration)
+             easing-key   (if pressed? :pressed-timing-function :default-timing-function)]
+         (style {:background-color           bg
+                 :transition-property        [:transform :backgroundColor]
+                 :transition-duration        (get animations/press-feedback duration-key)
+                 :transition-timing-function (get animations/press-feedback easing-key)}))
+       (style {:background-color bg})))))
 
-(defn border [theme type compact? blur? pressed?]
-  (let [duration-key (if pressed? :pressed-duration :default-duration)
-        easing-key   (if pressed? :pressed-timing-function :default-timing-function)]
-    (when (and (= type :outline) (not (and compact? blur?)))
-      (style {:position                   :absolute
-              :top                        0
-              :right                      0
-              :bottom                     0
-              :left                       0
-              :border-radius              (if compact? 12 (corner-radius type))
-              :border-width               1
-              :border-color               (cond
-                                            (and blur? pressed?) (colors/themed theme :color/neutral-80-10 :color/white-10)
-                                            blur?                (colors/themed theme :color/neutral-80-5 :color/white-5)
-                                            pressed?             (colors/themed theme :color/neutral-20 :color/neutral-70)
-                                            :else                (colors/themed theme :color/neutral-10 :color/neutral-80))
-              :transition-property        :borderColor
-              :transition-duration        (get animations/press-feedback duration-key)
-              :transition-timing-function (get animations/press-feedback easing-key)}))))
+(defn border
+  ([theme type compact? blur? pressed?]
+   (border theme type compact? blur? pressed? true))
+  ([theme type compact? blur? pressed? animated?]
+   (when (and (= type :outline) (not (and compact? blur?)))
+     (let [radius (if compact? 12 (corner-radius type))
+           color  (cond
+                    (and blur? pressed?) (colors/themed theme :color/neutral-80-10 :color/white-10)
+                    blur?                (colors/themed theme :color/neutral-80-5 :color/white-5)
+                    pressed?             (colors/themed theme :color/neutral-20 :color/neutral-70)
+                    :else                (colors/themed theme :color/neutral-10 :color/neutral-80))]
+       (if animated?
+         (let [duration-key (if pressed? :pressed-duration :default-duration)
+               easing-key   (if pressed? :pressed-timing-function :default-timing-function)]
+           (style {:position                   :absolute
+                   :top                        0
+                   :right                      0
+                   :bottom                     0
+                   :left                       0
+                   :border-radius              radius
+                   :border-width               1
+                   :border-color               color
+                   :transition-property        :borderColor
+                   :transition-duration        (get animations/press-feedback duration-key)
+                   :transition-timing-function (get animations/press-feedback easing-key)}))
+         (style {:position      :absolute
+                 :top           0
+                 :right         0
+                 :bottom        0
+                 :left          0
+                 :border-radius radius
+                 :border-width  1
+                 :border-color  color}))))))
+
+(defstyle ^:private shadow-light
+  {:box-shadow [{:offset-x        0
+                 :offset-y        8
+                 :blur-radius     30
+                 :spread-distance 0
+                 :color           (colors/get-color :color/neutral 100 12)}]})
+
+(defstyle ^:private shadow-dark
+  {:box-shadow [{:offset-x        0
+                 :offset-y        8
+                 :blur-radius     40
+                 :spread-distance 0
+                 :color           (colors/get-color :color/neutral 100 64)}]})
 
 (defn shadow [{:keys [dark-theme?]} type blur? pressed?]
   (when (and (= type :elevated) (not blur?) (not pressed?))
-    (style {:box-shadow #js [(style {:offset-x        0
-                                     :offset-y        8
-                                     :blur-radius     (if dark-theme? 40 30)
-                                     :spread-distance 0
-                                     :color           (colors/get-color :color/neutral 100 (if dark-theme? 64 12))})]})))
+    (if dark-theme? shadow-dark shadow-light)))
 
 (defn row [type compact? left? paired? balanced?]
   (style {:flex-direction :row
           :align-items    :center
           :min-height     (- (if compact? 48 56) (* 2 (vertical-padding type compact?)))
-          :gap            (cond
-                            left?                                      8
-                            (= type :elevated)                          10
-                            (and compact? (= type :outline))           8
-                            (or compact? paired? balanced?
-                                (#{:outline :grey} type))               12
-                            :else                                      16)}))
+          :gap            (row-gap type compact? left? paired? balanced?)}))
+
+(defstyle ^:private gap-2 {:gap 2})
+(defstyle ^:private gap-8 {:gap 8})
+(defstyle ^:private gap-10 {:gap 10})
+(defstyle ^:private gap-12 {:gap 12})
+
+(defn gap-style [gap]
+  (case gap
+    2  gap-2
+    8  gap-8
+    10 gap-10
+    12 gap-12
+    (style {:gap gap})))
+
+(defstyle caption-text
+  {:flex 1})
 
 (defstyle info
   {:flex           1
