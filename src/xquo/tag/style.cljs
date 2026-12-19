@@ -18,7 +18,7 @@
   {:flex-direction :row :align-items :center})
 
 (defstyle label
-  {:include-font-padding false :flex-shrink 1})
+  {:include-font-padding false :min-width 0 :flex-shrink 1})
 
 (defstyle label-group
   {:flex-direction :row :align-items :center :min-width 0 :flex-shrink 1})
