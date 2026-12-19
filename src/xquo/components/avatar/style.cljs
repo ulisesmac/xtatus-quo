@@ -17,22 +17,58 @@
    :align-items     :center
    :justify-content :center})
 
+(defn native-surface [size border-radius fill border-color]
+  (style {:width            size
+          :height           size
+          :border-radius    border-radius
+          :overflow         :hidden
+          :background-color fill
+          :border-width     (when border-color 1)
+          :border-color     border-color}))
+
+(defn native-border [border-radius border-color]
+  (style {:position      :absolute
+          :top           0
+          :right         0
+          :bottom        0
+          :left          0
+          :border-radius border-radius
+          :border-width  1
+          :border-color  border-color}))
+
+(defn press-overlay-surface [border-radius]
+  (style {:border-radius    border-radius
+          :background-color (colors/get-color :color/neutral-80-20)}))
+
+(defstyle ^:private press-state-default
+  {:transform                  [{:scale (:default-scale animations/press-feedback)}]
+   :transition-property        :transform
+   :transition-duration        (:default-duration animations/press-feedback)
+   :transition-timing-function (:default-timing-function animations/press-feedback)})
+
+(defstyle ^:private press-state-pressed
+  {:transform                  [{:scale (:pressed-scale animations/press-feedback)}]
+   :transition-property        :transform
+   :transition-duration        (:pressed-duration animations/press-feedback)
+   :transition-timing-function (:pressed-timing-function animations/press-feedback)})
+
 (defn press-state [pressed?]
-  (let [scale-key    (if pressed? :pressed-scale :default-scale)
-        duration-key (if pressed? :pressed-duration :default-duration)
-        easing-key   (if pressed? :pressed-timing-function :default-timing-function)]
-    (style {:transform                  [{:scale (get animations/press-feedback scale-key)}]
-            :transition-property        :transform
-            :transition-duration        (get animations/press-feedback duration-key)
-            :transition-timing-function (get animations/press-feedback easing-key)})))
+  (if pressed? press-state-pressed press-state-default))
+
+(defstyle ^:private press-overlay-default
+  {:opacity                    0
+   :transition-property        :opacity
+   :transition-duration        (:default-duration animations/press-feedback)
+   :transition-timing-function (:default-timing-function animations/press-feedback)})
+
+(defstyle ^:private press-overlay-pressed
+  {:opacity                    1
+   :transition-property        :opacity
+   :transition-duration        (:pressed-duration animations/press-feedback)
+   :transition-timing-function (:pressed-timing-function animations/press-feedback)})
 
 (defn press-overlay [pressed?]
-  (let [duration-key (if pressed? :pressed-duration :default-duration)
-        easing-key   (if pressed? :pressed-timing-function :default-timing-function)]
-    (style {:opacity                    (if pressed? 1 0)
-            :transition-property        :opacity
-            :transition-duration        (get animations/press-feedback duration-key)
-            :transition-timing-function (get animations/press-feedback easing-key)})))
+  (if pressed? press-overlay-pressed press-overlay-default))
 
 (def ^:private soft-fill-opacity
   {:circle 20 :rounded-square 5 :hexagon 20})

@@ -29,7 +29,7 @@
   (let [badge-size   (:size badge-metrics)
         badge-center (when badge-metrics
                        (- size (:offset badge-metrics) (/ badge-size 2)))]
-    [:svg/svg {:key [shape size radius] :width size :height size :view-box (str "0 0 " size " " size)}
+    [:svg/svg {:key (str (name shape) "-" size "-" radius) :width size :height size :view-box (str "0 0 " size " " size)}
      [:svg/defs
       [:svg/clip-path {:id "avatar-shape"}
        [outline {:shape shape :size size :radius radius}]]
@@ -149,8 +149,19 @@
                                                (style/image-badge size)
 
                                                (:icon badge)
-                                               (style/icon-badge size))]
-    [(if on-press :animated/pressable :rn/view)
+                                               (style/icon-badge size))
+        svg-surface?                         (or (= shape :hexagon)
+                                                 (= border :dashed)
+                                                 (some? badge-metrics))
+        native-radius                        (if (= shape :circle) (/ size 2) radius)
+        fill                                 (if (= :image (:type content))
+                                               (colors/get-color color)
+                                               (style/fill-color theme blur? color variant shape (:type content)))
+        border-color                         (when border
+                                               (style/border-color theme blur? border content color))
+        image                                (when (= :image (:type content)) (:image content))
+        root-component                       (if on-press :animated/pressable :rn/view)]
+    [root-component
      (cond-> {:style (rn.utils/add-styles (style/frame size)
                                           caller-style
                                           (when on-press (style/press-state pressed?)))}
@@ -158,28 +169,40 @@
                        :on-press-in  on-press-in!
                        :on-press-out on-press-out!))
      [:rn/view {:pointer-events :none}
-      [surface {:size          size
-                :shape         shape
-                :radius        radius
-                :border        border
-                :fill          (if (= :image (:type content))
-                                 (colors/get-color color)
-                                 (style/fill-color theme blur? color variant shape (:type content)))
-                :border-color  (style/border-color theme blur? border content color)
-                :image         (when (= :image (:type content)) (:image content))
-                :badge-metrics badge-metrics}]
-      [:rn/view {:style style/content}
-       [content-view {:content content
-                      :shape   shape
-                      :size    size
-                      :variant variant
-                      :color   (style/foreground-color theme color variant (:type content) shape)}]]
+      (if svg-surface?
+        [surface {:size          size
+                  :shape         shape
+                  :radius        radius
+                  :border        border
+                  :fill          fill
+                  :border-color  border-color
+                  :image         image
+                  :badge-metrics badge-metrics}]
+        [:rn/view {:style (style/native-surface size native-radius fill (when (and border (not image)) border-color))}
+         (when image
+           [:rn/image {:source      (or (:source image) {:uri (:url image)})
+                       :resize-mode :cover
+                       :style       (rn.utils/add-styles (style/frame size) (:style image))}])
+         (when (and border image)
+           [:rn/view {:pointer-events :none
+                      :style          (style/native-border native-radius border-color)}])])
+      (when (and content (not= :image (:type content)))
+        [:rn/view {:style style/content}
+         [content-view {:content content
+                        :shape   shape
+                        :size    size
+                        :variant variant
+                        :color   (style/foreground-color theme color variant (:type content) shape)}]])
       (when on-press
-        [:animated/view {:style [style/content (style/press-overlay pressed?)]}
-         [surface {:size          size
-                   :shape         shape
-                   :radius        radius
-                   :fill          (colors/get-color :color/neutral-80-20)
-                   :badge-metrics badge-metrics}]])]
+        (if svg-surface?
+          [:animated/view {:style [style/content (style/press-overlay pressed?)]}
+           [surface {:size          size
+                     :shape         shape
+                     :radius        radius
+                     :fill          (colors/get-color :color/neutral-80-20)
+                     :badge-metrics badge-metrics}]]
+          [:animated/view {:style [style/content
+                                   (style/press-overlay-surface native-radius)
+                                   (style/press-overlay pressed?)]}]))]
      (when badge-metrics
        [badge-view {:badge badge :metrics badge-metrics :theme theme :blur? blur? :color context-color}])]))
