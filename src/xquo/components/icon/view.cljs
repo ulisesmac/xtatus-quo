@@ -88,10 +88,15 @@
     [svg-icon props]
     (let [component (family-component size icon-name)]
       (if component
-        [:rn/view {:style style} ;; TODO: remove the view for styles
-         [component {:name             icon-name
-                     :size             size
-                     :color            color
-                     :allowFontScaling false}]]
+        (if style
+          [:rn/view {:style style} ;; Keep wrapper when styled so NanoIconView fitToBounds never rescales glyphs
+           [component {:name             icon-name
+                       :size             size
+                       :color            color
+                       :allowFontScaling false}]]
+          [component {:name             icon-name
+                      :size             size
+                      :color            color
+                      :allowFontScaling false}])
         [:rn/view {:style {:background-color :red}}
          [:rn/text (str (name icon-name) size)]]))))
