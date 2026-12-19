@@ -22,9 +22,6 @@ import java.util.WeakHashMap
 @RequiresApi(31)
 internal class SceneFrame(
   private val root: View,
-  private val revisions: WeakHashMap<View, Long>,
-  private val epoch: Long,
-  private val previousScrollOffsets: Map<View, ScrollOffset>,
 ) {
   class ScrollOffset(val x: Int, val y: Int, val moved: Boolean)
 
@@ -52,7 +49,11 @@ internal class SceneFrame(
     var requiresFreshSource = false
     var scrollChanged = false
   }
-  val scrollOffsets = HashMap<View, ScrollOffset>()
+  private lateinit var revisions: WeakHashMap<View, Long>
+  private var epoch = 0L
+  private lateinit var previousScrollOffsets: Map<View, ScrollOffset>
+  lateinit var scrollOffsets: HashMap<View, ScrollOffset>
+    private set
   private val children = HashMap<ViewGroup, List<View>>()
   private val contents = HashMap<View, Content>()
   private val backgrounds = HashMap<View, Long>()
@@ -65,13 +66,43 @@ internal class SceneFrame(
   private val visibleRegions = HashMap<View, Region>()
   private val sampleRects = HashMap<EffectView, Rect>()
   private val values = FloatArray(9)
-  private val window = Rect().also { root.getGlobalVisibleRect(it) }
+  private val scratchMatrix = Matrix()
+  private val window = Rect()
+
+  fun reset(
+    revisions: WeakHashMap<View, Long>,
+    epoch: Long,
+    previousScrollOffsets: Map<View, ScrollOffset>,
+    scrollOffsets: HashMap<View, ScrollOffset>,
+  ) {
+    this.revisions = revisions
+    this.epoch = epoch
+    this.previousScrollOffsets = previousScrollOffsets
+    this.scrollOffsets = scrollOffsets
+    children.clear()
+    contents.clear()
+    backgrounds.clear()
+    ancestorGeometries.clear()
+    opaqueRegions.clear()
+    opaquePaths.clear()
+    visibleRects.clear()
+    visibleRegions.clear()
+    sampleRects.clear()
+    window.setEmpty()
+    root.getGlobalVisibleRect(window)
+  }
 
   fun orderedChildren(parent: ViewGroup): List<View> = children.getOrPut(parent) {
-    ArrayList<View>(parent.childCount).apply {
+    val count = parent.childCount
+    if (count == 0) return@getOrPut emptyList()
+    if (count == 1) {
+      val single = parent.getChildAt(0)
+      return@getOrPut if (single != null) listOf(single) else emptyList()
+    }
+    ArrayList<View>(count).apply {
       var needsSort = false
       var previousZ = Float.NEGATIVE_INFINITY
-      for (index in 0 until parent.childCount) {
+      for (index in 0 until count) {
         parent.getChildAt(parent.getChildDrawingOrder(index))?.let { child ->
           val z = child.z
           if (java.lang.Float.compare(z, previousZ) < 0) needsSort = true
@@ -98,7 +129,7 @@ internal class SceneFrame(
       // A leaf cannot contain a blur. Its only visibility contribution is a
       // proven opaque background; ordinary text/images need no global-rect walk.
       if (view !is ViewGroup) {
-        opaqueRegion(view)?.let { needed.op(it, Region.Op.DIFFERENCE) }
+        if (view.background != null) opaqueRegion(view)?.let { needed.op(it, Region.Op.DIFFERENCE) }
         return
       }
       val visible = visibleRect(view)
@@ -107,7 +138,13 @@ internal class SceneFrame(
       if ((!onScreen || !intersects(needed, visible)) &&
         (view.clipChildren ||
           (view is ReactViewGroup && view.overflow?.let { it != "visible" } == true))) return
-      orderedChildren(view).asReversed().forEach(::visit)
+      val count = view.childCount
+      if (count == 1) {
+        view.getChildAt(0)?.let(::visit)
+      } else if (count > 1) {
+        val ordered = orderedChildren(view)
+        for (i in ordered.lastIndex downTo 0) visit(ordered[i])
+      }
       if (view is EffectView) remaining.remove(view)
       if (view is EffectView && view.needsCapture && onScreen &&
         intersects(needed, visibleRegion(view))) {
@@ -115,7 +152,7 @@ internal class SceneFrame(
         // A visible upper blur can need a lower effect that is otherwise covered.
         needed.op(sampleBounds(view), Region.Op.UNION)
       }
-      opaqueRegion(view)?.let { needed.op(it, Region.Op.DIFFERENCE) }
+      if (view.background != null) opaqueRegion(view)?.let { needed.op(it, Region.Op.DIFFERENCE) }
     }
     visit(root)
     // Build every content signature before recording: View.draw can clear dirty flags.
@@ -320,10 +357,10 @@ internal class SceneFrame(
     }
     if (drawable != null && view is ReactViewGroup) {
       hash = hash * 31 + (BackgroundStyleApplicator.getBackgroundColor(view) ?: 0)
-      for (corner in BorderRadiusProp.entries) {
+      for (corner in BORDER_RADII) {
         hash = hash * 31 + (BackgroundStyleApplicator.getBorderRadius(view, corner)?.hashCode() ?: 0)
       }
-      for (edge in LogicalEdge.entries) {
+      for (edge in LOGICAL_EDGES) {
         hash = hash * 31 + (BackgroundStyleApplicator.getBorderWidth(view, edge)?.toBits() ?: 0)
         hash = hash * 31 + (BackgroundStyleApplicator.getBorderColor(view, edge) ?: 0)
       }
@@ -402,20 +439,21 @@ internal class SceneFrame(
   }
 
   private fun opaqueRegion(view: View): Region? {
+    val bg = view.background ?: return null
     if (opaqueRegions.containsKey(view)) return opaqueRegions[view]
     val color = if (view is ReactViewGroup) BackgroundStyleApplicator.getBackgroundColor(view)
-      else (view.background as? ColorDrawable)?.color
+      else (bg as? ColorDrawable)?.color
     val coverage = when {
       color != null && Color.alpha(color) == 255 &&
-        view.background?.alpha == 255 && opaquePath(view) -> Region(visibleRect(view))
+        bg.alpha == 255 && opaquePath(view) -> Region(visibleRect(view))
 
-      view.background is ShapeDrawable && view.alpha == 1f && view.matrix.rectStaysRect() &&
+      bg is ShapeDrawable && view.alpha == 1f && view.matrix.rectStaysRect() &&
         view.animation?.hasEnded() != false &&
         (view === root || (view.parent as? View)?.let(::opaquePath) == true) -> {
-        OpaqueShape.path(view, view.background as ShapeDrawable)?.let { path ->
-          val matrix = Matrix()
-          view.transformMatrixToGlobal(matrix)
-          path.transform(matrix)
+        OpaqueShape.path(view, bg)?.let { path ->
+          scratchMatrix.reset()
+          view.transformMatrixToGlobal(scratchMatrix)
+          path.transform(scratchMatrix)
           Region().apply { setPath(path, Region(visibleRect(view))) }
         }
       }
@@ -427,11 +465,16 @@ internal class SceneFrame(
   }
 
   private fun opaquePath(view: View): Boolean = opaquePaths.getOrPut(view) {
-    view.alpha == 1f && view.matrix.rectStaysRect() && !view.clipToOutline &&
-      view.animation?.hasEnded() != false &&
-      (view !is ReactViewGroup || BorderRadiusProp.entries.none {
-        (BackgroundStyleApplicator.getBorderRadius(view, it)?.resolve(1f) ?: 0f) != 0f
-      }) && (view === root || (view.parent as? View)?.let(::opaquePath) != false)
+    if (view.alpha < 1f || view.clipToOutline || !view.matrix.rectStaysRect() ||
+      view.animation?.hasEnded() == false) return@getOrPut false
+    if (view is ReactViewGroup && view.background != null) {
+      for (corner in BORDER_RADII) {
+        if ((BackgroundStyleApplicator.getBorderRadius(view, corner)?.resolve(1f) ?: 0f) != 0f) {
+          return@getOrPut false
+        }
+      }
+    }
+    view === root || (view.parent as? View)?.let(::opaquePath) != false
   }
 
   private fun intersects(region: Region, bounds: Rect): Boolean {
@@ -450,4 +493,9 @@ internal class SceneFrame(
   private fun drawable(view: View): Boolean =
     view.visibility == View.VISIBLE && view.alpha > 0f && view.width > 0 &&
       view.height > 0 && view.scaleX != 0f && view.scaleY != 0f
+
+  companion object {
+    private val BORDER_RADII = BorderRadiusProp.entries.toTypedArray()
+    private val LOGICAL_EDGES = LogicalEdge.entries.toTypedArray()
+  }
 }

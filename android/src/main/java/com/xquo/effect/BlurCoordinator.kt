@@ -17,8 +17,11 @@ internal class BlurCoordinator private constructor(private val root: View) : Vie
   private val signatures = HashMap<EffectView, Long>()
   private val revisions = WeakHashMap<View, Long>()
   private val rasterCache = SourceRasterCache()
+  private val sceneFrame = SceneFrame(root)
+  private val neededSet = HashSet<EffectView>()
   private var neededLastFrame = emptySet<EffectView>()
-  private var previousScrollOffsets = emptyMap<View, SceneFrame.ScrollOffset>()
+  private var previousScrollOffsets = HashMap<View, SceneFrame.ScrollOffset>()
+  private var currentScrollOffsets = HashMap<View, SceneFrame.ScrollOffset>()
   private var epoch = 0L
 
   // The framework assigns legacy animation matrices while drawing children.
@@ -57,23 +60,28 @@ internal class BlurCoordinator private constructor(private val root: View) : Vie
     if (!root.isHardwareAccelerated || attached.none { it.needsCapture }) {
       rasterCache.retain(emptySet())
       neededLastFrame = emptySet()
-      previousScrollOffsets = emptyMap()
+      previousScrollOffsets.clear()
+      currentScrollOffsets.clear()
       return true
     }
     Trace.beginSection("BlurView.compose")
     try {
       for (effect in attached) effect.beginBackdropFrame()
-      val frame = SceneFrame(root, revisions, ++epoch, previousScrollOffsets)
-      val plans = frame.plans(attached)
-      previousScrollOffsets = frame.scrollOffsets
-      val needed = plans.mapTo(HashSet()) { it.effect }
+      currentScrollOffsets.clear()
+      sceneFrame.reset(revisions, ++epoch, previousScrollOffsets, currentScrollOffsets)
+      val plans = sceneFrame.plans(attached)
+      val swapped = previousScrollOffsets
+      previousScrollOffsets = currentScrollOffsets
+      currentScrollOffsets = swapped
+      neededSet.clear()
+      for (plan in plans) neededSet.add(plan.effect)
       var retainSources = false
       for (effect in attached) {
         val retaining = effect.retainBackdrop(root)
         retainSources = retainSources || retaining
-        effect.setBackdropNeeded(effect in needed || retaining)
+        effect.setBackdropNeeded(effect in neededSet || retaining)
       }
-      val capture = SceneCapture(frame, rasterCache, retainSources)
+      val capture = SceneCapture(sceneFrame, rasterCache, retainSources)
       for (plan in plans) {
         val effect = plan.effect
         // Lower stages refresh first; their versions propagate only to consumers.
@@ -95,9 +103,11 @@ internal class BlurCoordinator private constructor(private val root: View) : Vie
         // when its source commands can be reused.
         effect.prepareBackdrop(root)
       }
-      for (effect in attached) effect.positionBackdrop(root)
+      for (effect in attached) {
+        if (effect !in neededSet) effect.positionBackdrop(root)
+      }
       if (attached.any { SceneGeometry.hasAnimation(it, root) }) placementUpdater.invalidateSelf()
-      neededLastFrame = needed
+      neededLastFrame = HashSet(neededSet)
     } finally { Trace.endSection() }
     return true
   }
