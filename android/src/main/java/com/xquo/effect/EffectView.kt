@@ -416,13 +416,15 @@ internal class EffectView(context: ThemedReactContext) : ReactViewGroup(context)
           if (aligned && Build.VERSION.SDK_INT >= 33) {
             val sampling = scrollSampling ?: ScrollSampling().also { scrollSampling = it }
             // Aligned inputs are multiples of the final reduction (at least 4x).
-            currentWidth = inputWidth / BlurMath.BASE_REDUCTION
-            currentHeight = inputHeight / BlurMath.BASE_REDUCTION
+            // Use 8x directly when reduction >= 8 to eliminate an intermediate reduction FBO pass.
+            val factor = if (reduction >= 8f) 8 else BlurMath.BASE_REDUCTION
+            currentWidth = inputWidth / factor
+            currentHeight = inputHeight / factor
             sampling.record(
-              rasterized, currentWidth, currentHeight, guard + phaseX, guard + phaseY, padding == 0f,
+              rasterized, currentWidth, currentHeight, factor, guard + phaseX, guard + phaseY, padding == 0f,
             )
             input = sampling.node
-            scale = BlurMath.BASE_REDUCTION * 2f
+            scale = factor * 2f
           }
           var level = 0
           while (scale < reduction) {
