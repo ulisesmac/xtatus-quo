@@ -27,13 +27,11 @@
 (defstyle surface
   {:position :absolute})
 
-(defn container-style [color size layout-key type dark-theme? blur? characters]
+(defn container-style [size layout-key characters]
   (let [width (:width (get-in layouts [size layout-key]))]
-    (style {:width            (when (<= characters 4) width)
-            :min-width        width
-            :border-radius    (radius size)
-            :background-color (when (and (= size :default) (= type :default) dark-theme? blur?)
-                                (colors/get-color color 60))})))
+    (style {:width         (when (<= characters 4) width)
+            :min-width     width
+            :border-radius (radius size)})))
 
 (defn- outline-border-color [dark-theme? blur?]
   (cond

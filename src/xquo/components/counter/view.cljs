@@ -33,7 +33,7 @@
     [:rn/view (-> props
                   (dissoc :blur? :size :type :style)
                   (assoc :style (rn.utils/add-styles style/container
-                                                     (style/container-style color size layout-key type dark-theme? blur? (count label))
+                                                     (style/container-style size layout-key (count label))
                                                      (:style props))))
      [:rn/view {:style [style/surface
                         (style/surface-style color size layout-key type dark-theme? blur?)]}]
