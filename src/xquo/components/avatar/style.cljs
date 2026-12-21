@@ -26,6 +26,11 @@
           :border-width     (when border-color 1)
           :border-color     border-color}))
 
+(defn native-image [size border-radius]
+  (style {:width         size
+          :height        size
+          :border-radius border-radius}))
+
 (defn native-border [border-radius border-color]
   (style {:position      :absolute
           :top           0

@@ -154,7 +154,14 @@
          [text/text {:font font :number-of-lines 1 :style (styles/text-style foreground height)} (str "+" value)]
          [icon/view {:name :icon/options :size (styles/more-size size) :color foreground}]))
      (cond
-       right-seq
+       (and (not right-seq) (or (string? label) (number? label)))
+       [text/text (assoc label-props
+                         :font font
+                         :number-of-lines (:number-of-lines label-props 1)
+                         :style (rn.utils/add-styles styles/label (styles/text-style foreground height) (:style label-props)))
+        label]
+
+       (or label right-seq)
        (into [:rn/view {:style styles/label-group}
               (when label
                 (if (or (string? label) (number? label))
@@ -165,16 +172,7 @@
                    label]
                   label))]
              (map (fn [entry] [media/view entry (assoc options :foreground foreground)]))
-             right-seq)
-
-       label
-       (if (or (string? label) (number? label))
-         [text/text (assoc label-props
-                           :font font
-                           :number-of-lines (:number-of-lines label-props 1)
-                           :style (rn.utils/add-styles styles/label (styles/text-style foreground height) (:style label-props)))
-          label]
-         label))
+             right-seq))
      (when badge
        [:rn/view {:pointer-events :none :style [styles/badge (styles/badge-position size border-inset)]}
         [icon/view (assoc (:icon badge) :size (get-in badge [:icon :size] 20))]])]))

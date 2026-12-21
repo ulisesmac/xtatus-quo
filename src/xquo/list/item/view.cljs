@@ -174,7 +174,7 @@
     nil))
 
 (defn- cluster [{:keys [theme blur? disabled? entries balanced?]}]
-  (if (and (= (count entries) 1) (not balanced?))
+  (if (and (= (count entries) 1) (not balanced?) (= (:type (first entries)) :icon))
     [slot-view {:theme theme :blur? blur? :disabled? disabled? :entry (first entries)}]
     (let [pair? (and (= (count entries) 2)
                      (#{:counter :icon} (:type (first entries)))

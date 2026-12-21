@@ -126,6 +126,20 @@
                            :size  (:size props (max 8 (- size 4)))
                            :color (:color props (colors/themed theme :color/neutral-50 :color/neutral-40)))]))]))
 
+(defn- native-image-surface [{:keys [size border-radius fill border border-color image]}]
+  (let [[loaded? set-loaded!] (react/use-state false)
+        on-load!              (react/use-callback #(set-loaded! true) [])
+        on-error!             (react/use-callback #(set-loaded! false) [])]
+    [:rn/view {:style (style/native-surface size border-radius (when-not loaded? fill) nil)}
+     [:rn/image {:source      (or (:source image) {:uri (:url image)})
+                 :resize-mode :cover
+                 :on-load     on-load!
+                 :on-error    on-error!
+                 :style       (rn.utils/add-styles (style/native-image size border-radius) (:style image))}]
+     (when border
+       [:rn/view {:pointer-events :none
+                  :style          (style/native-border border-radius border-color)}])]))
+
 (defn avatar [{:keys        [size shape content color variant border blur? badge on-press]
                caller-style :style
                :or          {size 32 shape :circle variant :soft}}]
@@ -169,7 +183,8 @@
                        :on-press-in  on-press-in!
                        :on-press-out on-press-out!))
      [:rn/view {:pointer-events :none}
-      (if svg-surface?
+      (cond
+        svg-surface?
         [surface {:size          size
                   :shape         shape
                   :radius        radius
@@ -178,14 +193,17 @@
                   :border-color  border-color
                   :image         image
                   :badge-metrics badge-metrics}]
-        [:rn/view {:style (style/native-surface size native-radius fill (when (and border (not image)) border-color))}
-         (when image
-           [:rn/image {:source      (or (:source image) {:uri (:url image)})
-                       :resize-mode :cover
-                       :style       (rn.utils/add-styles (style/frame size) (:style image))}])
-         (when (and border image)
-           [:rn/view {:pointer-events :none
-                      :style          (style/native-border native-radius border-color)}])])
+
+        image
+        [native-image-surface {:size          size
+                               :border-radius native-radius
+                               :fill          fill
+                               :border        border
+                               :border-color  border-color
+                               :image         image}]
+
+        :else
+        [:rn/view {:style (style/native-surface size native-radius fill (when border border-color))}])
       (when (and content (not= :image (:type content)))
         [:rn/view {:style style/content}
          [content-view {:content content

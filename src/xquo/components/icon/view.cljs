@@ -1,6 +1,6 @@
 (ns xquo.components.icon.view
   (:require [applied-science.js-interop :as j]
-            [react-native.utils :as rn.utils]
+            [react-native.utils :as rn.utils :refer [defstyle style]]
             ["react-native-nano-icons" :as nano-icons]
             [reagent.core :as r]
             [xquo.components.icon.svg :as svg]))
@@ -77,9 +77,21 @@
                                    ;:style style
                                    }])
 
+(defstyle ^:private height-12 {:height 12})
+(defstyle ^:private height-16 {:height 16})
+(defstyle ^:private height-20 {:height 20})
+
+(defn- locked-height-style [size]
+  (case size
+    12 height-12
+    16 height-16
+    20 height-20
+    (style {:height size})))
+
 (defn view
   "Icon component"
-  [{:keys     [color size style]
+  [{:keys     [color size]
+    icon-style :style
     icon-name :name
     :or       {icon-name :icon/placeholder
                size      20}
@@ -88,8 +100,8 @@
     [svg-icon props]
     (let [component (family-component size icon-name)]
       (if component
-        (if style
-          [:rn/view {:style style} ;; Keep wrapper when styled so NanoIconView fitToBounds never rescales glyphs
+        (if icon-style
+          [:rn/view {:style icon-style} ;; Keep wrapper when styled so NanoIconView fitToBounds never rescales glyphs
            [component {:name             icon-name
                        :size             size
                        :color            color
@@ -97,6 +109,7 @@
           [component {:name             icon-name
                       :size             size
                       :color            color
+                      :style            (locked-height-style size)
                       :allowFontScaling false}])
         [:rn/view {:style {:background-color :red}}
          [:rn/text (str (name icon-name) size)]]))))
