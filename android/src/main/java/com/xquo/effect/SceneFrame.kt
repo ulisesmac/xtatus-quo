@@ -69,6 +69,18 @@ internal class SceneFrame(
   private val scratchMatrix = Matrix()
   private val window = Rect()
 
+  fun clear() {
+    children.clear()
+    contents.clear()
+    backgrounds.clear()
+    ancestorGeometries.clear()
+    opaqueRegions.clear()
+    opaquePaths.clear()
+    visibleRects.clear()
+    visibleRegions.clear()
+    sampleRects.clear()
+  }
+
   fun reset(
     revisions: WeakHashMap<View, Long>,
     epoch: Long,
@@ -79,15 +91,7 @@ internal class SceneFrame(
     this.epoch = epoch
     this.previousScrollOffsets = previousScrollOffsets
     this.scrollOffsets = scrollOffsets
-    children.clear()
-    contents.clear()
-    backgrounds.clear()
-    ancestorGeometries.clear()
-    opaqueRegions.clear()
-    opaquePaths.clear()
-    visibleRects.clear()
-    visibleRegions.clear()
-    sampleRects.clear()
+    clear()
     window.setEmpty()
     root.getGlobalVisibleRect(window)
   }

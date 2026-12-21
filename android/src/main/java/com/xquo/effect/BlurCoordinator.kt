@@ -50,6 +50,10 @@ internal class BlurCoordinator private constructor(private val root: View) : Vie
     neededLastFrame = neededLastFrame - view
     if (attached.isEmpty()) {
       rasterCache.retain(emptySet())
+      sceneFrame.clear()
+      previousScrollOffsets.clear()
+      currentScrollOffsets.clear()
+      neededSet.clear()
       if (root.viewTreeObserver.isAlive) root.viewTreeObserver.removeOnPreDrawListener(this)
       root.overlay.remove(placementUpdater)
       coordinators.remove(root)
@@ -60,6 +64,7 @@ internal class BlurCoordinator private constructor(private val root: View) : Vie
     if (!root.isHardwareAccelerated || attached.none { it.needsCapture }) {
       rasterCache.retain(emptySet())
       neededLastFrame = emptySet()
+      sceneFrame.clear()
       previousScrollOffsets.clear()
       currentScrollOffsets.clear()
       return true
@@ -103,12 +108,14 @@ internal class BlurCoordinator private constructor(private val root: View) : Vie
         // when its source commands can be reused.
         effect.prepareBackdrop(root)
       }
-      for (effect in attached) {
-        if (effect !in neededSet) effect.positionBackdrop(root)
-      }
+      for (effect in attached) effect.positionBackdrop(root)
       if (attached.any { SceneGeometry.hasAnimation(it, root) }) placementUpdater.invalidateSelf()
       neededLastFrame = HashSet(neededSet)
-    } finally { Trace.endSection() }
+    } finally {
+      sceneFrame.clear()
+      currentScrollOffsets.clear()
+      Trace.endSection()
+    }
     return true
   }
 

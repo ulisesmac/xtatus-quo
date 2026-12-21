@@ -75,7 +75,7 @@ private class OverlayRoot(private val reactContext: ThemedReactContext) : ReactV
   private var ownsTouch = false
   private var lastEventTime = -1L
   private var lastEventAction = -1
-  private val dispatcher get() = UIManagerHelper.getEventDispatcherForReactTag(reactContext, id)
+  private val dispatcher get() = UIManagerHelper.getEventDispatcher(reactContext)
 
   init {
     pointerEvents = PointerEvents.BOX_NONE

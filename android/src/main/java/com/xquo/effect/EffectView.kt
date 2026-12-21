@@ -372,6 +372,10 @@ internal class EffectView(context: ThemedReactContext) : ReactViewGroup(context)
         val guard = if (aligned) ceil(sigma * 3f + reduction).toInt() else 0
         val phaseX = if (aligned) BlurMath.scrollPhase((scrollOffset[0] + sampledBounds.left) * rasterScaleX, reduction) else 0f
         val phaseY = if (aligned) BlurMath.scrollPhase((scrollOffset[1] + sampledBounds.top) * rasterScaleY, reduction) else 0f
+        // Snap the bilinear ScrollSampling offset to integer texels so stride-2 taps
+        // always average full 2x2 quads instead of landing on pixel centers at frac=0.5.
+        val sampleOffsetX = if (aligned) floor(guard + phaseX) else 0f
+        val sampleOffsetY = if (aligned) floor(guard + phaseY) else 0f
         val inputWidth = if (aligned) BlurMath.alignedExtent(rasterWidth, guard, reduction) else rasterWidth
         val inputHeight = if (aligned) BlurMath.alignedExtent(rasterHeight, guard, reduction) else rasterHeight
         val width = ceil(inputWidth / reduction).toInt().coerceAtLeast(1)
@@ -380,8 +384,8 @@ internal class EffectView(context: ThemedReactContext) : ReactViewGroup(context)
         val scaleY = height.toFloat() / inputHeight * rasterScaleY
         sampleScaleX = scaleX
         sampleScaleY = scaleY
-        sampleOriginX = sampledBounds.left - (guard + phaseX) / rasterScaleX
-        sampleOriginY = sampledBounds.top - (guard + phaseY) / rasterScaleY
+        sampleOriginX = sampledBounds.left - sampleOffsetX / rasterScaleX
+        sampleOriginY = sampledBounds.top - sampleOffsetY / rasterScaleY
         val blurX = if (sigma >= 0f) BlurMath.renderEffectRadius(sigma * scaleX)
           else (radius * scaleX).coerceAtLeast(0.01f)
         val blurY = if (sigma >= 0f) BlurMath.renderEffectRadius(sigma * scaleY)
@@ -421,7 +425,7 @@ internal class EffectView(context: ThemedReactContext) : ReactViewGroup(context)
             currentWidth = inputWidth / factor
             currentHeight = inputHeight / factor
             sampling.record(
-              rasterized, currentWidth, currentHeight, factor, guard + phaseX, guard + phaseY, padding == 0f,
+              rasterized, currentWidth, currentHeight, factor, sampleOffsetX, sampleOffsetY, padding == 0f,
             )
             input = sampling.node
             scale = factor * 2f
