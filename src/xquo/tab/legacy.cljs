@@ -6,6 +6,7 @@
             [react-native.safe-area-context.core :as safe-area]
             [xquo.tab.pager.style :as style]
             [xquo.tab.segmented.view :as segmented]
+            [xquo.tab.selection :as selection]
             [xquo.worklets.unified-tab :as unified-tab-worklets]))
 
 (defn- create-pan-gesture
@@ -28,12 +29,6 @@
                                                                       gesture-start-index))
     gesture))
 
-(defn- selected-tab-index [items selected-tab]
-  (first (keep-indexed (fn [index {:keys [id]}]
-                         (when (= id selected-tab)
-                           index))
-                       items)))
-
 (defn unified-tab-content [{:keys [active-index translate-x]} & children]
   (let [content-count (count children)
         track-state   (if translate-x
@@ -50,30 +45,29 @@
 
 (defn- tabs-section
   [{:keys [blur? current-selected-tab items select-tab! size tab-progress type]}]
-  (let [indicator-x   (unified-tab-worklets/use-indicator-translate-x tab-progress)
-        indicator-gap (unified-tab-worklets/use-indicator-gap-translate-x tab-progress)
-        press!        (rn/use-callback (fn [id index]
-                                         (unified-tab-worklets/select-tab tab-progress index)
-                                         (select-tab! id index))
-                                       [tab-progress select-tab!])
-        items         (mapv (fn [{:keys [id content icon emoji selected-icon] :as item}]
-                              (-> item
-                                  (dissoc :content :icon :emoji :selected-icon)
-                                  (assoc :label content
-                                         :content (cond
-                                                    icon {:type :icon
-                                                          :icon (cond-> icon
-                                                                  (= id current-selected-tab) (into selected-icon))}
-                                                    emoji {:type :emoji :text emoji}))))
-                            items)]
+  (let [press! (rn/use-callback
+                (fn [id index]
+                  (unified-tab-worklets/select-tab tab-progress index)
+                  (select-tab! id index))
+                [tab-progress select-tab!])
+        items  (map (fn [{:keys [id content icon emoji selected-icon] :as item}]
+                      (let [media (cond
+                                    icon  {:type :icon
+                                           :icon (cond-> icon
+                                                   (= id current-selected-tab) (into selected-icon))}
+                                    emoji {:type :emoji :text emoji})]
+                        (-> item
+                            (dissoc :icon :emoji :selected-icon)
+                            (assoc :label   content
+                                   :content media))))
+                    items)]
     [segmented/control {:items     items
                         :selected  current-selected-tab
+                        :progress  tab-progress
                         :on-select press!
                         :size      (or size 32)
                         :type      (or type :grey)
-                        :blur?     blur?}
-     {:translate-x     indicator-x
-      :gap-translate-x (if (= size 24) 0 indicator-gap)}]))
+                        :blur?     blur?}]))
 
 (defn- content-section
   [{:keys [items select-tab! selected-index tab-progress]}
@@ -107,7 +101,7 @@
   (let [[internal-selected-tab
          set-internal-selected-tab!] (rn/use-state (or initial-selected (:id (first items))))
         current-selected-tab         (or selected-tab internal-selected-tab)
-        selected-index               (selected-tab-index items current-selected-tab)
+        selected-index               (selection/index-of items current-selected-tab)
         tab-progress                 (rnr/use-shared-value selected-index)
         select-tab!                  (rn/use-callback
                                       (fn [id index]

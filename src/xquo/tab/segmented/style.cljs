@@ -1,6 +1,5 @@
 (ns xquo.tab.segmented.style
-  (:require [react-native.utils :as rn.utils :refer [defstyle style]]
-            [xquo.foundations.animations :as animations]
+  (:require [react-native.utils :refer [defstyle style]]
             [xquo.tab.style :as tab]))
 
 (def gap {24 0 32 2})
@@ -19,22 +18,19 @@
 (defstyle item
   {:flex 1 :min-width 0 :background-color :transparent})
 
-(defn indicator-frame [size]
-  (style {:position :absolute :left 2 :right 2 :top 2 :bottom 2 :flex-direction :row :gap (gap size)}))
+(defstyle indicator-frame
+  {:position :absolute :left 2 :right 2 :top 2 :bottom 2 :overflow :hidden})
 
-(defstyle slot
-  {:flex 1 :min-width 0})
+(defn indicator [theme-color size type blur? width offset]
+  (style {:width            width
+          :height           "100%"
+          :overflow         :hidden
+          :border-radius    (tab/radius (- size 4))
+          :background-color (tab/fill theme-color type blur? true)
+          :transform        [{:translate-x offset}]}))
 
-(defn indicator [theme-color size type blur? index position]
-  (let [{:keys [translate-x gap-translate-x]} position]
-    (rn.utils/add-styles (style {:width            "100%"
-                                 :height           "100%"
-                                 :border-radius    (tab/radius (- size 4))
-                                 :background-color (tab/fill theme-color type blur? true)})
-                         (if position
-                           (style {:transform [{:translate-x translate-x} {:translate-x gap-translate-x}]})
-                           (style {:transform                  [{:translate-x (str (* 100 index) "%")}
-                                                                {:translate-x (* (gap size) index)}]
-                                   :transition-property        :transform
-                                   :transition-duration        (:toggle-duration animations/state-change)
-                                   :transition-timing-function (:transition-timing-function animations/state-change)})))))
+(defn selected-row [width gap offset]
+  (style {:width          width
+          :flex-direction :row
+          :gap            gap
+          :transform      [{:translate-x offset}]}))
