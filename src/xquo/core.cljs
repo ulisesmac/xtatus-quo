@@ -35,6 +35,7 @@
             [xquo.progress-bar.view]
             [xquo.tab.item.view]
             [xquo.tab.list.view]
+            [xquo.tab.pager]
             [xquo.tab.segmented-item.view]
             [xquo.tab.segmented.view]
             [xquo.card.wallet.view]
@@ -226,8 +227,16 @@
 (def tab-segmented
   ":items (tab-item maps plus :id/:label), :selected/:default-selected,
   :on-select (id index), :size 24/32, :type, :blur?, :disabled?, :style.
-  Animates a shared selection indicator; parent owns blur and page content."
+  Optional :progress is a Reanimated shared value in page units (0 = first tab).
+  Without it, the indicator animates to the selected item. Parent owns blur."
   xquo.tab.segmented.view/control)
+
+(def use-tab-pager
+  "Takes :items, :width (one page), optional :selected/:default-selected, :disabled?,
+  :on-select (id index) after landing, and an optional :on-reveal UI worklet.
+  Returns :tab-props for tab-segmented, :gesture for gesture-detector,
+  the settled :index and a shared :translate-x for the page track."
+  xquo.tab.pager/use-tab-pager)
 
 (def segmented-tab
   "Segmented tab [props label] with numeric :size 28/20, :type :grey/:dark-grey,

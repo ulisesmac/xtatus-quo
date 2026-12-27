@@ -1,5 +1,15 @@
-import { Easing, useDerivedValue, withTiming } from 'react-native-reanimated';
-import { scheduleOnRN } from 'react-native-worklets';
+import {useCallback, useMemo} from 'react';
+import {usePanGesture} from 'react-native-gesture-handler';
+import {
+  cancelAnimation,
+  clamp,
+  Easing,
+  useDerivedValue,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
+import {scheduleOnRN, scheduleOnUI} from 'react-native-worklets';
 
 const tabTransition = {
   duration: 300,
@@ -85,6 +95,75 @@ export function panOnUpdate(tabProgress, startIndex, lastIndex, pageWidth) {
     const translationX = resistedTranslation(event.translationX, currentIndex, lastIndex);
     tabProgress.value = currentIndex - translationX / pageWidth;
   };
+}
+
+export function useTabSwipe(
+  progress,
+  index,
+  disabledTabs,
+  width,
+  select,
+  reveal,
+) {
+  const start = useSharedValue(index);
+  const settle = useCallback(
+    (target, velocity, activate) => {
+      'worklet';
+      if (activate && reveal) {
+        reveal();
+      }
+      progress.value = withSpring(
+        target,
+        {
+          velocity,
+          mass: 1,
+          stiffness: 400,
+          damping: 40,
+          overshootClamping: true,
+          energyThreshold: 1e-6,
+        },
+        finished => {
+          if (finished && target !== index) {
+            scheduleOnRN(select, target);
+          }
+        },
+      );
+    },
+    [index, progress, reveal, select],
+  );
+  const pressTab = useCallback(
+    (_, target) => scheduleOnUI(settle, target, 0, true),
+    [settle],
+  );
+  const config = useMemo(() => {
+    const last = disabledTabs.length - 1;
+    return {
+      enabled: last > 0 && width > 0 && !disabledTabs.every(Boolean),
+      maxPointers: 1,
+      // Yield to the vertical list before a diagonal drag can change tabs.
+      activeOffsetX: [-14, 14],
+      failOffsetY: [-8, 8],
+      cancelsJSResponder: true,
+      onActivate: () => {
+        'worklet';
+        cancelAnimation(progress);
+        start.value = progress.value;
+      },
+      onUpdate: panOnUpdate(progress, start, last, width),
+      onDeactivate: ({canceled, translationX, velocityX}) => {
+        'worklet';
+        const current = clamp(Math.round(start.value), 0, last);
+        const next = canceled
+          ? index
+          : nextIndex(current, last, translationX, velocityX, width);
+        const target = disabledTabs[next] ? index : next;
+        // Progress increases by one page when the finger moves left.
+        settle(target, canceled ? 0 : -velocityX / width, target !== index);
+      },
+    };
+  }, [progress, start, index, disabledTabs, width, settle]);
+  const gesture = usePanGesture(config);
+  return [gesture, pressTab];
 }
 
 export function panOnEnd(tabProgress, startIndex, pageWidth, lastIndex, onSelectIndex) {

@@ -8,6 +8,7 @@
 (def pan-on-finalize (.-panOnFinalize worklets))
 (def pan-on-update (.-panOnUpdate worklets))
 (def select-tab (.-selectTab worklets))
+(def use-tab-swipe (.-useTabSwipe worklets))
 (def use-content-translate-x (.-useContentTranslateX worklets))
 (def use-indicator-gap-translate-x (.-useIndicatorGapTranslateX worklets))
 (def use-indicator-translate-x (.-useIndicatorTranslateX worklets))

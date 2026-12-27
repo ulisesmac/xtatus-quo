@@ -60,11 +60,36 @@ native fading edge beside actions; this fade is not implemented on iOS.
                            {:icon {:name :icon/options} :on-press options!}]}]
 ```
 
-`tab-segmented` owns 20px horizontal/8px vertical outer padding and a shared track
-with 2px inset. Size32 uses 28px segments and 2px gaps; size24 uses 20px segments
-without gaps. The single selection indicator slides for 300ms using the shared
-state-change timing. Segment backgrounds stay transparent inside the track,
-avoiding doubled opacity on blur. Selection is independent of page navigation.
+`tab-segmented` has 20px horizontal and 8px vertical padding, with a 2px track
+inset. Size 32 uses 28px segments and 2px gaps. Size 24 uses 20px segments
+without gaps. The highlight reveals the selected colors as it moves across
+the labels, icons and counters. Ordinary selection changes animate for 300ms.
+
+## Swipeable pages
+
+Call `xquo/use-tab-pager` with the same items and the width of one page.
+Attach its gesture to a parent of the controls and pages. Pass `tab-props` to
+the control and use `translate-x` for the pages.
+
+```clojure
+(defn pages [{:keys [items width]} children]
+  (let [{:keys [gesture tab-props translate-x]}
+        (xquo/use-tab-pager {:items items :width width})]
+    [:gh/gesture-detector {:gesture gesture}
+     [:rn/view {:style style/pages}
+      [xquo/tab-segmented tab-props]
+      (into [xquo/unified-tab-content {:translate-x translate-x}] children)]]))
+```
+
+Give `style/pages` the available space. The hook accepts `:default-selected` or
+a controlled `:selected` ID. It updates `:index` and calls `:on-select` with
+the ID and index when a new page lands. Set `:disabled?` on the hook or on an
+item to disable both taps and swipes. An optional `:on-reveal` UI worklet
+can bring the control into view when a tab is pressed or a swipe commits.
+
+If you already have a pager, pass its Reanimated shared value as `:progress`
+directly to `tab-segmented`. It uses zero-based page units, so 0.5 places the
+highlight halfway between the first two tabs. The pager owns that value.
 
 ## Migration
 
