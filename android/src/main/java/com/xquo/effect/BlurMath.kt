@@ -2,6 +2,7 @@ package com.xquo.effect
 
 import kotlin.math.ceil
 import kotlin.math.floor
+import kotlin.math.sqrt
 
 internal object BlurMath {
   // The scroll shader combines the first two 2x reductions.
@@ -22,6 +23,14 @@ internal object BlurMath {
       while (sigma / factor > 3.5f) factor *= 2f
     }
     return factor
+  }
+
+  // Box reduction and bilinear reconstruction add variance. Remove only
+  // the excess over the calibrated 4x path, in full-resolution pixels.
+  fun filterSigma(sigma: Float, reduction: Float): Float {
+    if (reduction <= BASE_REDUCTION) return sigma
+    val extraVariance = (reduction * reduction - BASE_REDUCTION * BASE_REDUCTION) * 0.25f
+    return sqrt(sigma * sigma - extraVariance)
   }
 
   fun scrollPhase(offset: Float, reduction: Float): Float =

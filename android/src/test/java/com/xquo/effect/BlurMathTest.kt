@@ -35,6 +35,20 @@ class BlurMathTest {
     assertEquals(16f, BlurMath.reduction(BlurMath.sigmaPixels(40f, 2.625f), true), 0f)
   }
 
+  @Test fun baseReductionKeepsTheOriginalFilterStrength() {
+    for (sigma in listOf(-1f, 0f, 14f, 43.05f)) {
+      assertEquals(sigma, BlurMath.filterSigma(sigma, BlurMath.reduction(sigma, false)), 0f)
+    }
+    assertEquals(14f, BlurMath.filterSigma(14f, BlurMath.reduction(14f, true)), 0f)
+  }
+
+  @Test fun scrollingCompensatesForAdditionalVarianceAtEachReductionStep() {
+    for ((sigma, extraVariance) in listOf(14.01f to 12f, 28.01f to 60f, 56.01f to 252f)) {
+      val filtered = BlurMath.filterSigma(sigma, BlurMath.reduction(sigma, true))
+      assertEquals(sigma * sigma, filtered * filtered + extraVariance, 0.001f)
+    }
+  }
+
   @Test fun scrollPhaseWrapsAcrossZeroAndRepeatsOnTheSameGrid() {
     for (factor in listOf(4f, 8f, 16f, 32f)) {
       assertEquals(factor - 0.25f, BlurMath.scrollPhase(-0.25f, factor), 0f)

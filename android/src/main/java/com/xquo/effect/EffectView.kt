@@ -386,9 +386,10 @@ internal class EffectView(context: ThemedReactContext) : ReactViewGroup(context)
         sampleScaleY = scaleY
         sampleOriginX = sampledBounds.left - sampleOffsetX / rasterScaleX
         sampleOriginY = sampledBounds.top - sampleOffsetY / rasterScaleY
-        val blurX = if (sigma >= 0f) BlurMath.renderEffectRadius(sigma * scaleX)
+        val filterSigma = BlurMath.filterSigma(sigma, reduction)
+        val blurX = if (sigma >= 0f) BlurMath.renderEffectRadius(filterSigma * scaleX)
           else (radius * scaleX).coerceAtLeast(0.01f)
-        val blurY = if (sigma >= 0f) BlurMath.renderEffectRadius(sigma * scaleY)
+        val blurY = if (sigma >= 0f) BlurMath.renderEffectRadius(filterSigma * scaleY)
           else (radius * scaleY).coerceAtLeast(0.01f)
         // Mirroring avoids the edge-pixel amplification described in CSSWG
         // filter-effects issue 374. Extended captures clamp only at scene edges.
