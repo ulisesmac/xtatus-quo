@@ -208,6 +208,7 @@
 
 (def tab-item
   "[props label]: :size 24/32, :type :grey/:dark-grey, tagged :content,
+  including {:type :avatar :avatar props} (16px compact, 20px regular),
   full :counter map plus :value, :notification?, :selected?, :disabled?, :blur?,
   :label-props, native press props and :style. Parent owns blur."
   xquo.tab.item.view/item)

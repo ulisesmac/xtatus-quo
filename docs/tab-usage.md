@@ -9,7 +9,9 @@ Account Selector is excluded. All implementations live under `xquo.tab.*`.
 Both share:
 
 - `:type`: `:grey` (default) or `:dark-grey`.
-- `:content`: tagged `:icon`, `:emoji`, `:image` or `:custom` with the normal nested map.
+- `:content` accepts `:icon`, `:emoji`, `:image`, `:avatar` or `:custom` with the normal nested map.
+  An avatar such as `{:type :avatar :avatar {:content {:type :initials :text "MA"}}}`
+  defaults to 16px in compact tabs and 20px in regular tabs and inherits the tab's blur setting.
 - `:counter`: full Counter props plus `:value`; placed after the label.
 - `:selected?`, `:disabled?`, `:blur?`; parent owns backdrop blur.
 - `:notification?`: 8px context-color dot with a transparent cutout; optional `:color` override.

@@ -2,6 +2,7 @@
   (:require [applied-science.js-interop :as j]
             [react-native.react.core :as react]
             [react-native.utils :as rn.utils :refer [style]]
+            [xquo.components.avatar.view :as avatar]
             [xquo.components.button.style :as button-style]
             [xquo.components.counter.view :as counter]
             [xquo.components.icon.view :as icon]
@@ -10,8 +11,18 @@
             [xquo.foundations.colors :as colors]
             [xquo.tab.style :as styles]))
 
-(defn- content-view [{:keys [content size label selected? theme-color blur?]}]
+(defn- content-view [{:keys [content size label selected? disabled? theme-color blur?]}]
   (case (:type content)
+    :avatar
+    (let [{avatar-size  :size
+           avatar-blur? :blur?
+           :or          {avatar-size  (styles/avatar-size size)
+                         avatar-blur? blur?}
+           :as          props} (:avatar content)]
+      [avatar/avatar (cond-> props
+                       :always (assoc :size  avatar-size
+                                      :blur? avatar-blur?)
+                       disabled? (dissoc :on-press))])
     :icon
     (let [{props :icon} content
           edge          (cond
@@ -90,6 +101,7 @@
                        :size        size
                        :label       label
                        :selected?   selected?
+                       :disabled?   disabled?
                        :theme-color theme-color
                        :blur?       blur?}])
       (when label

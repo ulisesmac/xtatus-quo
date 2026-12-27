@@ -6,6 +6,7 @@
 (def radius {20 6 24 8 28 8 32 10})
 (def text-height {20 16 24 18 28 22 32 22})
 (def media-size {20 12 24 12 28 20 32 20})
+(def avatar-size {20 16 24 16 28 20 32 20})
 (def icon-size {20 16 24 12 28 16 32 20})
 (def emoji-size {20 11 24 11 28 15 32 15})
 
