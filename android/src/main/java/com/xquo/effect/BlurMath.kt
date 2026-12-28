@@ -5,7 +5,7 @@ import kotlin.math.floor
 import kotlin.math.sqrt
 
 internal object BlurMath {
-  // The scroll shader combines the first two 2x reductions.
+  // The sampling shader combines at least the first two 2x reductions.
   const val BASE_REDUCTION = 4
 
   // Optical calibration at amount 40 against Messenger and Composer references.
@@ -16,14 +16,16 @@ internal object BlurMath {
   fun sigmaPixels(amount: Float, density: Float): Float =
     amount * density / 2f * FIGMA_SIGMA_SCALE
 
-  fun reduction(sigma: Float, hasScrollSource: Boolean): Float {
+  fun reduction(sigma: Float, shaderAvailable: Boolean): Float {
     var factor = BASE_REDUCTION.toFloat()
-    // Keep Skia from resampling again on a grid that moves independently of the list.
-    if (hasScrollSource) {
-      while (sigma / factor > 3.5f) factor *= 2f
-    }
+    // Keep the kernel below Skia's threshold for another resampling pass.
+    while (shaderAvailable && sigma / factor > 3.5f) factor *= 2f
     return factor
   }
+
+  // Cover the Gaussian kernel plus one texel each for scroll phase and interpolation.
+  fun sampleGuard(sigma: Float, reduction: Float): Int =
+    ((ceil(3f * sigma / reduction) + 2f) * reduction).toInt()
 
   // Box reduction and bilinear reconstruction add variance. Remove only
   // the excess over the calibrated 4x path, in full-resolution pixels.

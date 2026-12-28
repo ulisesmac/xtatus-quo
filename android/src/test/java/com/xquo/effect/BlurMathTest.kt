@@ -1,6 +1,8 @@
 package com.xquo.effect
 
+import kotlin.math.ceil
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class BlurMathTest {
@@ -27,7 +29,7 @@ class BlurMathTest {
     assertEquals(0f, BlurMath.sigmaPixels(0f, 3f), 0f)
   }
 
-  @Test fun onlyScrollingBackdropsIncreaseReductionAtSkiaThresholds() {
+  @Test fun shaderReductionKeepsLegacyAndSmallKernelsOnTheBaseGrid() {
     assertEquals(4f, BlurMath.reduction(46f, false), 0f)
     assertEquals(4f, BlurMath.reduction(-1f, true), 0f)
     assertEquals(4f, BlurMath.reduction(14f, true), 0f)
@@ -42,10 +44,27 @@ class BlurMathTest {
     assertEquals(14f, BlurMath.filterSigma(14f, BlurMath.reduction(14f, true)), 0f)
   }
 
-  @Test fun scrollingCompensatesForAdditionalVarianceAtEachReductionStep() {
+  @Test fun samplingCompensatesForAdditionalVarianceAtEachReductionStep() {
     for ((sigma, extraVariance) in listOf(14.01f to 12f, 28.01f to 60f, 56.01f to 252f)) {
       val filtered = BlurMath.filterSigma(sigma, BlurMath.reduction(sigma, true))
       assertEquals(sigma * sigma, filtered * filtered + extraVariance, 0.001f)
+    }
+  }
+
+  @Test fun fullKernelFitsInsideThePaddedSourceAtEveryScrollPhase() {
+    for (sigma in listOf(8f, 14f, 14.01f, 28f, 28.01f, 46.125f, 56.01f)) {
+      val factor = BlurMath.reduction(sigma, shaderAvailable = true)
+      val guard = BlurMath.sampleGuard(sigma, factor)
+      val radius = ceil(3f * BlurMath.filterSigma(sigma, factor) / factor)
+      val margin = (radius + 0.5f) * factor
+      for (pixels in listOf(1, 113, 440, 1080)) {
+        val extent = BlurMath.alignedExtent(pixels, guard, factor)
+        for (phase in 0 until factor.toInt()) {
+          val start = guard + phase
+          assertTrue(start >= margin)
+          assertTrue(extent - start - pixels >= margin)
+        }
+      }
     }
   }
 

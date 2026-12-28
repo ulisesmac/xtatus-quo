@@ -310,7 +310,7 @@ internal class EffectView(context: ThemedReactContext) : ReactViewGroup(context)
 
     fun prepare(root: View, view: EffectView, nextRadius: Float, nextSigma: Float): Boolean {
       val nextPadding = view.capturePadding
-      val nextReduction = BlurMath.reduction(nextSigma, hasScrollSource)
+      val nextReduction = BlurMath.reduction(nextSigma, shaderAvailable = Build.VERSION.SDK_INT >= 33)
       if (radius != nextRadius || sigma != nextSigma || padding != nextPadding || reduction != nextReduction) {
         radius = nextRadius
         sigma = nextSigma
@@ -368,10 +368,13 @@ internal class EffectView(context: ThemedReactContext) : ReactViewGroup(context)
         val rasterHeight = ceil(sampledBounds.height()).toInt().coerceAtLeast(1)
         val rasterScaleX = rasterWidth / sampledBounds.width()
         val rasterScaleY = rasterHeight / sampledBounds.height()
-        val aligned = hasScrollSource && sigma >= 0f && Build.VERSION.SDK_INT >= 33
-        val guard = if (aligned) ceil(sigma * 3f + reduction).toInt() else 0
-        val phaseX = if (aligned) BlurMath.scrollPhase((scrollOffset[0] + sampledBounds.left) * rasterScaleX, reduction) else 0f
-        val phaseY = if (aligned) BlurMath.scrollPhase((scrollOffset[1] + sampledBounds.top) * rasterScaleY, reduction) else 0f
+        // Fixed backdrops can also avoid Skia's extra resampling at large radii.
+        // Only a scroller moves the sampling grid.
+        val trackScroll = hasScrollSource && sigma >= 0f
+        val aligned = trackScroll || reduction > BlurMath.BASE_REDUCTION
+        val guard = if (aligned) BlurMath.sampleGuard(sigma, reduction) else 0
+        val phaseX = if (trackScroll) BlurMath.scrollPhase((scrollOffset[0] + sampledBounds.left) * rasterScaleX, reduction) else 0f
+        val phaseY = if (trackScroll) BlurMath.scrollPhase((scrollOffset[1] + sampledBounds.top) * rasterScaleY, reduction) else 0f
         // Snap the bilinear ScrollSampling offset to integer texels so stride-2 taps
         // always average full 2x2 quads instead of landing on pixel centers at frac=0.5.
         val sampleOffsetX = if (aligned) floor(guard + phaseX) else 0f
@@ -391,9 +394,13 @@ internal class EffectView(context: ThemedReactContext) : ReactViewGroup(context)
           else (radius * scaleX).coerceAtLeast(0.01f)
         val blurY = if (sigma >= 0f) BlurMath.renderEffectRadius(filterSigma * scaleY)
           else (radius * scaleY).coerceAtLeast(0.01f)
-        // Mirroring avoids the edge-pixel amplification described in CSSWG
-        // filter-effects issue 374. Extended captures clamp only at scene edges.
-        val tileMode = if (padding == 0f) Shader.TileMode.MIRROR else Shader.TileMode.CLAMP
+        // The shader already mirrors or clamps the full kernel's guard pixels.
+        // DECAL avoids a second edge pass for that padded input.
+        val tileMode = when {
+          aligned -> Shader.TileMode.DECAL
+          padding == 0f -> Shader.TileMode.MIRROR
+          else -> Shader.TileMode.CLAMP
+        }
         if (blurX != filterX || blurY != filterY || tileMode != filterMode) {
           blurred.setRenderEffect(RenderEffect.createBlurEffect(blurX, blurY, tileMode))
           filterX = blurX
