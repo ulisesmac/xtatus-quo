@@ -25,6 +25,8 @@
                           :EffectView animated-effect-view
                           :EffectPressable animated-effect-pressable)
    :svg          svg
+   :emoji        #js {:Row (when (= "android" (.-OS react-native/Platform))
+                             (.-default (js/require "xquo/specs/EmojiRowNativeComponent")))}
    :effect       effect
    :notification notification/overlay})
 

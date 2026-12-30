@@ -6,14 +6,24 @@
 (defstyle root
   {:flex 1})
 
-(def ^:private footer-height 56)
+(def header-height (+ 20 32 12))
 
 (defstyle search-input-container
   {:padding-horizontal 20
    :padding-top        20
    :padding-bottom     12
-   :height             (+ 32 20 12)})
+   :height             header-height})
 
+(defstyle list-under-header
+  {:padding-top header-height})
+
+(defn backdrop [theme bottom]
+  (style {:position         :absolute
+          :top              0
+          :left             0
+          :right            0
+          :bottom           (- bottom)
+          :background-color (colors/themed theme :color/white-70 :color/neutral-95-70)}))
 
 (defn sheet-region-background [{:keys [theme dark-theme?]}]
   (style {:background-color (cond
@@ -26,12 +36,18 @@
                               :else
                               (colors/themed theme :color/white-95 :color/neutral-95-95))}))
 
+(def cell-gap 18.5)
+(def row-inset 20)
+
 (defstyle emoji-row
   {:flex-direction     :row
-   :column-gap         18.5
+   :column-gap         cell-gap
    :justify-content    :flex-start
    :padding-vertical   8
-   :padding-horizontal 20})
+   :padding-horizontal row-inset})
+
+(defn native-row [height]
+  (style {:height height :margin-horizontal row-inset}))
 
 (defstyle emoji-pressable-base
   {:justify-content :center
@@ -45,17 +61,20 @@
   {:font-size            50
    :include-font-padding false})
 
+(defn android-emoji [size]
+  (style {:width                size
+          :height               size
+          :font-size            (min 50 (* size 0.8))
+          :text-align           :center
+          :text-align-vertical  :center
+          :include-font-padding false}))
+
 (defstyle list-root
   {:flex 1})
 
-(defn list-content [bottom-safe-area searching?]
-  (style {:padding-bottom (+ bottom-safe-area
-                             (if searching? 0 footer-height))}))
-
-(defn category-footer-container [bottom-safe-area]
-  (style {:flex-direction     :row
-          :align-items        :center
-          :justify-content    :space-between
-          :padding-horizontal 20
-          :padding-top        12
-          :padding-bottom     (+ 12 bottom-safe-area)}))
+(defstyle category-footer-container
+  {:flex-direction     :row
+   :align-items        :center
+   :justify-content    :space-between
+   :padding-horizontal 20
+   :padding-vertical   12})
