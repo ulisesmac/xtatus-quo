@@ -474,7 +474,7 @@
 
 (def drawer-action
   ":title, :description, tagged :content (icon/image), :action
-  (nil/:arrow/:toggle/:input), :input, :selected?, :on-select, press callbacks,
+  (nil/:arrow/:external/:toggle/:input), :input, :selected?, :on-select, press callbacks,
   :blur?, :style. Button/input maps retain their props."
   xquo.drawer.action.view/action)
 

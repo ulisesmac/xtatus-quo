@@ -224,6 +224,9 @@
    :align-items    :center
    :flex-shrink    0})
 
+(defstyle tag
+  {:align-self :center})
+
 (defstyle balanced-values
   {:flex 1 :min-width 0 :justify-content :flex-end})
 

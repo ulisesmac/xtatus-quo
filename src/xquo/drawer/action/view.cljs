@@ -105,8 +105,8 @@
                      :size  20
                      :color selected-color}]
 
-         (= action :arrow)
-         [icon/view {:name  :icon/chevron-right
+         (#{:arrow :external} action)
+         [icon/view {:name  (if (= action :external) :icon/external :icon/chevron-right)
                      :size  20
                      :style styles/arrow
                      :color (styles/icon-color theme-color icon-color blur?)}])]

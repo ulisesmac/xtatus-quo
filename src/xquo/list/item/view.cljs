@@ -166,7 +166,12 @@
 
     :tag
     (let [{:keys [label] tag-blur? :blur? :or {tag-blur? blur?} :as props} (:tag entry)]
-      [tag/tag (-> props (dissoc :label) (assoc :variant (:variant props :filled) :blur? tag-blur?)) label])
+      [tag/tag (-> props
+                   (dissoc :label)
+                   (assoc :variant (:variant props :filled)
+                          :blur?   tag-blur?
+                          :style   (rn.utils/add-styles styles/tag (:style props))))
+       label])
 
     :custom
     (:view entry)
