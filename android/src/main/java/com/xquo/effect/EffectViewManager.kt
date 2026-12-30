@@ -22,6 +22,9 @@ class EffectViewManager : ReactViewManager() {
   @ReactProp(name = "blurEdgeMode")
   fun setBlurEdgeMode(view: ReactViewGroup, value: String?) { (view as EffectView).blurEdgeMode = value ?: "clamp" }
 
+  @ReactProp(name = "blurScope")
+  fun setBlurScope(view: ReactViewGroup, value: String?) { (view as EffectView).sheetScope = value == "sheet" }
+
   @ReactProp(name = "intensity")
   fun setIntensity(view: ReactViewGroup, value: String?) { (view as EffectView).material = value ?: "regular" }
 

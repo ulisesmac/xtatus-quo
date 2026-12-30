@@ -42,6 +42,16 @@ internal class EffectView(context: ThemedReactContext) : ReactViewGroup(context)
     set(value) { field = value; changed() }
   var blurEdgeMode = "clamp"
     set(value) { field = value; changed() }
+  var sheetScope = false
+    set(value) {
+      if (value == field) return
+      field = value
+      if (Build.VERSION.SDK_INT >= 31 && isAttachedToWindow) {
+        coordinator?.detach(this)
+        gpu?.clear()
+        attachBackdrop()
+      }
+    }
   var material = "regular"
     set(value) { field = value; changed() }
   var theme = "system"
@@ -105,10 +115,18 @@ internal class EffectView(context: ThemedReactContext) : ReactViewGroup(context)
 
   override fun onAttachedToWindow() {
     super.onAttachedToWindow()
-    if (Build.VERSION.SDK_INT >= 31) {
-      val scene = rootView.findViewById<View>(android.R.id.content) ?: rootView
-      coordinator = BlurCoordinator.attach(scene, this)
+    if (Build.VERSION.SDK_INT >= 31) attachBackdrop()
+  }
+
+  @RequiresApi(31)
+  private fun attachBackdrop() {
+    // An opaque sheet's header and footer only sample the sheet itself.
+    // Use their common native container so both see the scrolling content.
+    var scene: View? = if (sheetScope) parent as? View else null
+    while (scene != null && scene.javaClass.name != "com.lodev09.truesheet.TrueSheetContainerView") {
+      scene = scene.parent as? View
     }
+    coordinator = BlurCoordinator.attach(scene ?: rootView.findViewById<View>(android.R.id.content) ?: rootView, this)
   }
 
   override fun onDetachedFromWindow() {
@@ -364,25 +382,29 @@ internal class EffectView(context: ThemedReactContext) : ReactViewGroup(context)
           }
         }
         pendingEffects.removeAll { it.includeIfNeeded(sampledBounds) }
-        val rasterWidth = ceil(sampledBounds.width()).toInt().coerceAtLeast(1)
-        val rasterHeight = ceil(sampledBounds.height()).toInt().coerceAtLeast(1)
+        // For wide kernels, fold the first 2x reduction into the source draw.
+        // Keep the same final sample grid and Gaussian radius in screen pixels.
+        val sourceStep = if (reduction >= 16f) 2f else 1f
+        val rasterReduction = reduction / sourceStep
+        val rasterWidth = ceil(sampledBounds.width() / sourceStep).toInt().coerceAtLeast(1)
+        val rasterHeight = ceil(sampledBounds.height() / sourceStep).toInt().coerceAtLeast(1)
         val rasterScaleX = rasterWidth / sampledBounds.width()
         val rasterScaleY = rasterHeight / sampledBounds.height()
         // Fixed backdrops can also avoid Skia's extra resampling at large radii.
         // Only a scroller moves the sampling grid.
         val trackScroll = hasScrollSource && sigma >= 0f
         val aligned = trackScroll || reduction > BlurMath.BASE_REDUCTION
-        val guard = if (aligned) BlurMath.sampleGuard(sigma, reduction) else 0
-        val phaseX = if (trackScroll) BlurMath.scrollPhase((scrollOffset[0] + sampledBounds.left) * rasterScaleX, reduction) else 0f
-        val phaseY = if (trackScroll) BlurMath.scrollPhase((scrollOffset[1] + sampledBounds.top) * rasterScaleY, reduction) else 0f
+        val guard = if (aligned) BlurMath.sampleGuard(sigma / sourceStep, rasterReduction) else 0
+        val phaseX = if (trackScroll) BlurMath.scrollPhase((scrollOffset[0] + sampledBounds.left) * rasterScaleX, rasterReduction) else 0f
+        val phaseY = if (trackScroll) BlurMath.scrollPhase((scrollOffset[1] + sampledBounds.top) * rasterScaleY, rasterReduction) else 0f
         // Snap the bilinear ScrollSampling offset to integer texels so stride-2 taps
         // always average full 2x2 quads instead of landing on pixel centers at frac=0.5.
         val sampleOffsetX = if (aligned) floor(guard + phaseX) else 0f
         val sampleOffsetY = if (aligned) floor(guard + phaseY) else 0f
-        val inputWidth = if (aligned) BlurMath.alignedExtent(rasterWidth, guard, reduction) else rasterWidth
-        val inputHeight = if (aligned) BlurMath.alignedExtent(rasterHeight, guard, reduction) else rasterHeight
-        val width = ceil(inputWidth / reduction).toInt().coerceAtLeast(1)
-        val height = ceil(inputHeight / reduction).toInt().coerceAtLeast(1)
+        val inputWidth = if (aligned) BlurMath.alignedExtent(rasterWidth, guard, rasterReduction) else rasterWidth
+        val inputHeight = if (aligned) BlurMath.alignedExtent(rasterHeight, guard, rasterReduction) else rasterHeight
+        val width = ceil(inputWidth / rasterReduction).toInt().coerceAtLeast(1)
+        val height = ceil(inputHeight / rasterReduction).toInt().coerceAtLeast(1)
         val scaleX = width.toFloat() / inputWidth * rasterScaleX
         val scaleY = height.toFloat() / inputHeight * rasterScaleY
         sampleScaleX = scaleX
@@ -429,7 +451,7 @@ internal class EffectView(context: ThemedReactContext) : ReactViewGroup(context)
             val sampling = scrollSampling ?: ScrollSampling().also { scrollSampling = it }
             // Aligned inputs are multiples of the final reduction (at least 4x).
             // Use 8x directly when reduction >= 8 to eliminate an intermediate reduction FBO pass.
-            val factor = if (reduction >= 8f) 8 else BlurMath.BASE_REDUCTION
+            val factor = if (rasterReduction >= 8f) 8 else BlurMath.BASE_REDUCTION
             currentWidth = inputWidth / factor
             currentHeight = inputHeight / factor
             sampling.record(
@@ -439,7 +461,7 @@ internal class EffectView(context: ThemedReactContext) : ReactViewGroup(context)
             scale = factor * 2f
           }
           var level = 0
-          while (scale < reduction) {
+          while (scale < rasterReduction) {
             if (level == reductions.size) {
               reductions.add(RenderNode("BlurView.reduction/$level").apply {
                 setUseCompositingLayer(true, null)

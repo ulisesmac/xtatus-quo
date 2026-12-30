@@ -24,6 +24,7 @@ type NativeProps = $ReadOnly<{|
   blurIntensity?: CodegenTypes.WithDefault<CodegenTypes.Int32, 100>,
   blurAmount?: CodegenTypes.WithDefault<CodegenTypes.Float, -1>,
   blurEdgeMode?: CodegenTypes.WithDefault<'clamp' | 'extend', 'clamp'>,
+  blurScope?: CodegenTypes.WithDefault<'window' | 'sheet', 'window'>,
   effect?: CodegenTypes.WithDefault<EffectKind, 'blur'>,
   intensity?: CodegenTypes.WithDefault<EffectIntensity, 'regular'>,
   theme?: CodegenTypes.WithDefault<EffectTheme, 'system'>,

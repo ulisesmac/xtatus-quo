@@ -149,8 +149,8 @@ internal class SceneFrame(
         val ordered = orderedChildren(view)
         for (i in ordered.lastIndex downTo 0) visit(ordered[i])
       }
-      if (view is EffectView) remaining.remove(view)
-      if (view is EffectView && view.needsCapture && onScreen &&
+      // Nested sheet effects have their own capture root and coordinator.
+      if (view is EffectView && remaining.remove(view) && onScreen &&
         intersects(needed, visibleRegion(view))) {
         effects.add(view)
         // A visible upper blur can need a lower effect that is otherwise covered.

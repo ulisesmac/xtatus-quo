@@ -156,7 +156,8 @@ internal class SceneCapture(
     type == ReactViewGroup::class.java ||
       type == FrameLayout::class.java ||
       type.name.let { name ->
-        name == "com.swmansion.rnscreens.ScreenContainer" ||
+        name == "com.lodev09.truesheet.TrueSheetHeaderView" ||
+          name == "com.swmansion.rnscreens.ScreenContainer" ||
           name == "com.swmansion.rnscreens.Screen" ||
           name == "com.swmansion.rnscreens.ScreenContentWrapper"
       }
