@@ -25,7 +25,7 @@
                                    :corner-radius 100
                                    :color         (colors/themed theme :color/neutral-100-5 :color/white-10)
                                    :adaptive      false})
-               :dimmed-background-color (:dimmed-background-color options
-                                         (colors/get-color :color/neutral-100-70))
+               :dim-color (:dim-color options (colors/get-color :color/neutral-100))
+               :dim-opacity (:dim-opacity options 0.7)
                :inset-adjustment :automatic)
         (rn.utils/->js-prop-obj))))
